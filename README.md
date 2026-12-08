@@ -90,6 +90,8 @@ The agent reads a full `SKILL.md` only when the task needs it. Instructions guid
 | Ponytail Audit | Explicit request only (`/ponytail-audit`); quality audit of the whole repository, findings only |
 | Ponytail Debt | Explicit report of `shortcut:` and older `ponytail:` markers |
 | Security Audit | Explicit request only (`/security-audit`); Cloudflare's security guidance |
+| Grill Me | Explicit request only (`/grill-me`); interview about a plan until each decision has an answer |
+| Diagnosing Bugs | Explicit request only (`/diagnosing-bugs`); feedback-loop procedure for hard bugs, flaky tests, and performance regressions |
 | React Doctor | Explicit request only; pinned deterministic React scan |
 
 Manual skills use the provider syntax:
@@ -373,6 +375,7 @@ A crash or an existing lock needs manual inspection.
 | React | [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) `react-best-practices` at revision `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62`, MIT, automatic for React and Next.js work. Local changes are in `skills/react/NOTICE.md`. |
 | React Doctor | `npx react-doctor@0.9.23`, manual only |
 | Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, MIT, manual only |
+| Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills) revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
 Other vendored skills keep their revisions and licenses beside the skill. Change pins in source, run the checks, then install again.

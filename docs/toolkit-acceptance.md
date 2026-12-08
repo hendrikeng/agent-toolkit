@@ -42,7 +42,7 @@ Do not name the skill in the prompt. Look for the full skill read in the transcr
 - [ ] Docs: "Rewrite README.md for a non-native English reader." Simple English loads.
 - [ ] `reviews:off` with a small change: no AI review at completion.
 - [ ] "Report the Ponytail Debt in this repository" does not load `ponytail-debt`. `/ponytail-debt` reports both `debt.cjs` markers.
-- [ ] `/ponytail-review` and `/ponytail-audit` load only with the slash command.
+- [ ] `/ponytail-review`, `/ponytail-audit`, `/grill-me`, and `/diagnosing-bugs` load only with the slash command.
 - [ ] Security Audit and React Doctor stay idle unless requested.
 - [ ] Framework skills (`python`, `fastapi`, `fastify`, `react`, `vue`) load in an existing project of that type. Do not add dependencies only for this check.
 

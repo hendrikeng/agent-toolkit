@@ -39,6 +39,7 @@ Reject or audit tests with these patterns unless they independently protect a re
 - tests that exist only to preserve test-only exports, globals, wrappers, or flags;
 - dead production code whose only callers are tests;
 - expected values made by the helper or renderer under test;
+- expected values that the test recomputes with the same logic as the code, for example `expect(add(a, b)).toBe(a + b)`; use a literal, a worked example, or the spec;
 - mocks that implement the asserted behavior;
 - one identical mock that stands in for different APIs;
 - fixtures that supply the receipt, admission, persistence, or callback order that the owner must produce;
