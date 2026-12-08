@@ -320,7 +320,7 @@ if (require.main === module) {
   try {
     const args = process.argv.slice(2)
     if ((args.length && (args.length !== 1 || args[0] !== '--preserve-permissions')) || !process.stdin.isTTY || !process.stdout.isTTY) throw Error('Run ./install.sh [--preserve-permissions] from a trusted human terminal.')
-    if (Number(process.versions.node.split('.')[0]) !== 26) throw Error('Node.js 26 is required.')
+    if (Number(process.versions.node.split('.')[0]) !== 26) throw Error(`Node.js 26 is required. Found ${process.version} at ${process.execPath}.`)
     const home = os.homedir(), repo = path.resolve(__dirname, '..')
     execFileSync('npm', ['ci', '--prefix', __dirname, '--ignore-scripts', '--no-audit', '--no-fund'], { stdio: 'inherit' })
     const plan = planInstall({ repo, home, reviewNetwork: !args.includes('--preserve-permissions'), codexHome: process.env.CODEX_HOME, claudeDir: process.env.CLAUDE_CONFIG_DIR, paseoHome: process.env.PASEO_HOME })
