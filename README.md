@@ -69,7 +69,7 @@ Run installation again after you create a new account home.
 ### Startup instructions and full skills
 
 The [shared block](shared/AGENTS.md) loads through the native instruction files.
-It tells the agent to load Ponytail full for coding, Test Audit for test work, and Simple English (pragmatic) before Markdown documentation work. It also sets review gates, database-test precautions, and host guidance.
+It tells the agent to load Ponytail full for coding, Test Audit for test work, and Simple English (Plain mode) before Markdown documentation work. It also sets review gates, database-test precautions, and host guidance.
 The agent reads a full `SKILL.md` only when the task needs it. Instructions guide the model. They do not enforce permissions.
 
 | Provider | Ponytail | Test Audit |

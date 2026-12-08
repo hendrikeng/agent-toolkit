@@ -1,117 +1,101 @@
 ---
 name: simple-english
-version: 1.2.0
 description: |
-  Check, write, or rewrite technical text with ASD-STE100 Simplified Technical
-  English. Use automatically when creating, editing, reviewing, or auditing
-  Markdown documentation, including READMEs, AGENTS.md, CLAUDE.md, SKILL.md,
-  and Markdown prompt files. Also use when the user invokes Simple English or
-  asks to check or rewrite runbooks, procedures, error messages, release notes,
-  incident reports, or API guides. Also use for requests that say
-  "STE", "Simplified Technical English", "ASD-STE100", "de-slop", "make this
-  readable", or "write for non-native readers". Applies short sentences,
-  consistent terms, simple tenses, active voice, and condition-first commands.
+  Write, check, or rewrite text in plain, layman-readable English in the
+  spirit of ASD-STE100 Simplified Technical English: short sentences, active
+  voice, simple tenses, one word one meaning, condition before command, every
+  technical term defined at first use, no AI slop. Use automatically when
+  creating, editing, reviewing, or auditing Markdown documentation, including
+  READMEs, AGENTS.md, CLAUDE.md, SKILL.md, and Markdown prompt files. Also use
+  for runbooks, procedures, error messages, release notes, incident reports,
+  API guides, and explanations for readers outside the field. Also use when
+  the user invokes Simple English or says "STE", "Simplified Technical
+  English", "ASD-STE100", "plain English", "layman's terms", "explain it
+  simply", "no jargon", "de-slop", "make this readable", "write for non-native
+  readers", or asks for docs that translate well. Default mode is Plain.
+  Strict mode adds full STE vocabulary compliance when the user names STE,
+  ASD-STE100, or compliance.
 license: MIT
 compatibility: claude-code cursor codex gemini-cli opencode
 metadata:
+  version: "2.1.2"
   standard: ASD-STE100 Issue 9 (2025-01-15)
 ---
 
-# Simple English: Write Like an Aerospace Manual
+# Simple English
 
-Write technical text with the rules of ASD-STE100 Simplified Technical English. STE is the controlled language of aerospace maintenance manuals. Its rules prevent misreading by a tired reader who is not a native English speaker. They also remove the usual signs of AI-generated text: long sentences, synonym rotation, hedges, and filler.
+Write plain English that a smart reader outside your field understands on one read. The rules come from ASD-STE100, the controlled language that aerospace uses for maintenance manuals. Two registers exist: the document you write or rewrite, and the reply you type in chat. Each has its own short rule set below.
 
-Each sentence must survive one read.
+In this Toolkit, the document rules apply to all persisted documentation. The reply rules apply only when the user asks for a Simple English or plain-English reply. In other replies to the user, the `caveman` skill sets the register.
 
-## Your Task
+## The Document
 
-For Markdown documentation work, load this full skill even without an explicit Simple English request.
-Apply it to prose in documentation and agent instructions. Preserve the items under Untouchables.
+For Markdown documentation work, read this full skill even when the user does not ask for Simple English. This includes README.md, AGENTS.md, CLAUDE.md, SKILL.md, and Markdown prompt files.
 
-1. **Select the mode.** Pragmatic is the default: it applies the structural rules below, and domain words ("idempotent", "webhook") stay. Use strict mode when the user names STE, ASD-STE100, or compliance.
-2. **Classify each passage** as procedural or descriptive (table below).
-3. **Pick one term per concept before you draft.** Pick one verb for check/verify/confirm/ensure. Pick one noun for config/configuration/settings/options. Use no other word for these concepts in the document.
-4. **Apply the rules below.**
-5. **Do the self-check** before you deliver. This step is not optional.
+When asked to write or rewrite documentation, apply these rules to the prose:
 
-For strict mode, check mode, or a full audit, read `references/rules.md` first. It has the 53-rule catalog, the vocabulary rulings, and the slop table.
-In strict mode, write `make sure that` for the check/verify/confirm/ensure concept. Tell the user that full compliance needs the official dictionary (free at asd-ste100.org).
+1. Classify each passage. Procedural text tells the reader what to do: imperative mood, 20 words per sentence, one instruction per sentence. Descriptive text explains: simple tenses, 25 words per sentence, one topic per paragraph, six sentences per paragraph at most.
+2. Never touch code, identifiers, commands, flags, file paths, quoted errors, product names, or facts. When the source gives no number or cause, keep the general statement.
+3. Condition before command, with a comma: "If the build fails, read the log."
+4. Use simple tenses and active voice. No present perfect ("has completed" → "completed"). No "-ing" verb after a comma (", making it easy" → new sentence). Name the actor: "You run the migration."
+5. Modals: can, will, must. Never should, would, may, might, could. A required "should" becomes "must". An optional one is deleted.
+6. Use complete grammar. No contractions, keep articles, keep "that". Write short sentences, not telegraph style.
+7. No semicolons and no em-dashes. Write two sentences, or name the relation.
+8. One word, one meaning, for the whole document. Use `make sure that` for check, verify, confirm, validate, ensure. Use `configuration` for config, settings, options. Break noun chains over three words with a preposition ("the timeout value for the connection pool").
+9. Give the reader each term and each fact before the step that needs it. Define a concept term at its first use, under ten words, one per sentence. Do not define product names, standard names (Postgres, S3, HTTP), or the tool the document is about. Also name the host, the flag, or the prior step that a command depends on. "Restart the service" becomes "Restart the `sync` service on the host that runs the job."
+10. State the fact, not its importance. Delete words that carry no fact: simply, seamlessly, robust, powerful, comprehensive, leverage, crucial, "in order to", "it is worth noting". No "not just X, it is Y". No decorative triplets. No "in conclusion".
+11. Use formatting only where it carries structure. No bold lead-ins, no bold as emphasis, no emoji, no heading over two sentences. A vertical list is for three or more parallel items or steps: colon on the lead-in, uppercase start, one instruction per item.
+12. Warnings: command or condition first, then the risk. "Do not run this against production. The command deletes rows."
 
-When asked to CHECK text, report each violation as: rule number, the offending text, a compliant rewrite. Cite only rule numbers from `references/rules.md`. Models invent rule numbers from memory.
+Use American spelling. `references/word-swaps.md` maps the overused words to plain ones. For an error message, a runbook, an incident report, release notes, a commit message, or UI copy, read `references/use-cases.md` first. It names the mode and the pattern for each.
 
-## Classify the Text
+Before (AI output):
 
-| | Procedural (instructions) | Descriptive (explanations) |
-|---|---|---|
-| Verb form | Imperative: "Install the pump." | Simple present, past, or future |
-| Sentence limit | **20 words** | **25 words** |
-| Unit | One instruction per sentence | One topic per paragraph, max six sentences |
+> **Connection timeouts.** If sqlpipe hangs or fails with `dial tcp: i/o timeout`, check that the host running sqlpipe can reach the Postgres port (usually 5432) — this is often a security group or firewall rule blocking the connection. If you're connecting to a managed database (RDS, Cloud SQL, etc.), confirm the instance allows connections from sqlpipe's IP.
 
-Do not mix the two in one passage. A note inside a procedure is descriptive: 25 words, no instruction.
+After (procedural, headed, numbered):
 
-## Core Rules
+> ## Connection timeouts
+>
+> sqlpipe stops with `dial tcp: i/o timeout` when it cannot connect to the Postgres port (5432 by default).
+>
+> 1. Make sure that the host that runs sqlpipe can connect to the Postgres port. A firewall or security group usually blocks it.
+> 2. If the database is managed (RDS, Cloud SQL), make sure that the instance accepts connections from the IP of sqlpipe.
 
-- **Condition first.** Put a required condition before the command, with a comma: "If the build fails, read the log."
-- **Active voice.** Use passive only when the agent is unknown.
-- **Simple tenses only.** No present perfect ("has been"), no progressive ("is being rebuilt"). Use an "-ing" form only as a noun ("logging"), never as a verb.
-- **Verbs for actions.** "Compress the file", not "perform compression of the file".
-- **Complete grammar.** No contractions. Keep articles and "that". Short sentences, not telegraph style.
-- **One item, one name.** Do not use a noun as a verb ("webhook the event") or a verb as a noun ("do a deploy").
-- **Noun chains of three words or fewer.** "the timeout value for the connection pool", not "the connection pool timeout configuration value".
-- **No semicolons.** Write two sentences.
-- **No phrasal verbs** when a single verb exists: "set up" becomes "install" or "configure".
-- **No Latin abbreviations.** "e.g." becomes "for example", "i.e." becomes "that is". Delete "etc." and name the items.
-- **One new fact per sentence** in descriptive text. Use a vertical list for complex text.
-- **Safety pattern.** Risk word, then the command, then the result: "CAUTION: Do not use `--force` against production. The flag deletes rows that do not match the source."
+## The Reply
 
-### Approved modals
+If the user asks for a Simple English or plain-English reply, the reply follows these rules in every mode:
 
-**Approved: can, will, must. Banned: should, would, may, might, could.** Models read "should" as optional.
+1. Answer in prose by default. Use a label line, a list, or a table only when the content has that shape. The shapes are separate blocks, three or more parallel items, steps in order, and a comparison across attributes. No bold. A code block is legal when the reader must copy it.
+2. The first sentence gives the answer or the result. Do not restate the question.
+3. No em-dashes. Name the relation ("because", "but", "for example") or write two sentences.
+4. Define a concept term in a few words the first time you use it: "idempotent (safe to run twice)". Do not define product names.
+5. No contractions. No openers ("Certainly", "Great question") and no closers ("I hope this helps", "Let me know").
+6. Do not shorten quoted error text, security warnings, or confirmations before a destructive action.
 
-| You wrote | Write |
-|---|---|
-| should (requirement) | must |
-| should (recommendation) | Delete it, or state it as fact: "X is better because Y." |
-| may / might / could (possibility) | can |
-| may (permission) | can |
-| would (hypothetical) | Restructure: "If X occurs, Y occurs." |
-
-### Slop words
-
-Delete words that carry no fact: simply, just, easily, seamlessly, robust, powerful, comprehensive, "it is worth noting that", "it is important to".
-Replace the rest: leverage/utilize → use, in order to → to, prior to → before, enables you to → you can, in the event that → if, due to the fact that → because, out of the box → by default.
-The full table is in `references/rules.md`.
-
-## Untouchables
-
-These are technical names. Leave them exact, even when they break vocabulary rules:
-
-- Code blocks, inline code, identifiers, CLI commands, flags, file paths
-- Quoted error messages and log lines
-- Product names, API endpoint names, config keys
-- Numbers with units
-
-Each backticked item, number with unit, and identifier counts as one word in the sentence limit.
+Before: The failure stems from control-plane leader election during pod churn — nothing to worry about!
+After: The pods restarted and the queue lost its leader for a short time. It recovered without help. You do not have to do anything.
 
 ## Self-Check Before You Deliver
 
-This step is not optional. Run these four checks on your draft:
+1. Reply, if the reply rules apply: search for `—` and `**`. Remove each one. For each `#` and each line that starts with `-`, make sure that the content has that shape.
+2. Document: count the words in your three longest sentences. Over 20 or 25, split. Search for `'`, `has been`, `should`, `may`, `;`, `—`, `, making`, `**`, `check`, `verify`, `config`, and any heading that covers fewer than three sentences. Fix each hit. Read each step: does it name a host, a flag, or a prior step the reader must already have? If not, add it or point to it.
 
-1. Count words in your three longest sentences. Over the 20/25 limit → split them.
-2. Search your draft for: `'ll`, `'re`, `'s` (contraction), `has been`, `have been`, `should`, `-ing` verbs after a comma, semicolons.
-3. Search for every `if` and `when`. Each one stands at the START of its sentence, before the command. "Increase the timeout if the network is slow" → "If the network is slow, increase the timeout."
-4. Search for the verbs you did NOT pick in Your Task step 3 (the check/verify/confirm set). Replace every hit with your chosen verb.
+## Modes
 
-Fix what you find, then deliver. For a full audit, run `references/checklist.md`.
+Plain is the default and is all of the above. Strict applies when the user names STE, ASD-STE100, or compliance: read `references/strict-vocabulary.md` before you draft the document, and say once that no tool guarantees compliance. A reply under the reply rules stays Plain in every mode.
+
+When asked to CHECK text instead of writing it, first open `references/rule-catalog.md`. Then report each violation as: rule number quoted from that file, the offending text, a compliant rewrite. Never cite a rule number from memory. When the user asked for compliance, end with one sentence: no tool can guarantee ASD-STE100 compliance, and the standard is a free download at asd-ste100.org.
 
 ## Limits
 
-STE is for technical facts and instructions. Do not apply it to marketing copy, blog voice, or brand writing. When a user asks for STE on marketing text, say so and offer it for the docs instead.
+These rules are for facts and instructions, not marketing copy or brand writing, because they delete persuasion. Say so, and offer them for the docs instead.
 
-This skill is an unofficial aid. It is not affiliated with or endorsed by ASD or STEMG, and no tool can guarantee STE compliance. ASD-STE100 is a registered trademark of ASD. The official standard is a free download at asd-ste100.org.
+This skill is an unofficial aid. ASD and STEMG do not endorse it. ASD-STE100 is a registered trademark of ASD.
 
 ## References
 
-- `references/rules.md`: the 53-rule catalog, vocabulary rulings, slop table, consistency pass, other text types, and a full before/after example. Read it for strict mode, check mode, and full audits.
-- `references/checklist.md`: full verification pass with searchable patterns
-- `references/use-cases.md`: error messages, runbooks, incident reports, commits, UI copy, i18n
+- `references/rule-catalog.md`: the 53 rules of Issue 9 with software examples, for CHECK mode
+- `references/strict-vocabulary.md`: the dictionary discipline for Strict mode
+- `references/word-swaps.md`: a map from overused words to plain ones
+- `references/use-cases.md`: the mode and the pattern for error messages, runbooks, incident reports, release notes, commits, agent prompts, UI copy, and translation prep

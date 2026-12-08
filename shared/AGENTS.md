@@ -8,7 +8,7 @@ For coding tasks, load `ponytail` and use full mode unless the user selects anot
 Load the full Python, FastAPI, Fastify, Vue, or React skill when the task uses that language or framework.
 Use skill descriptions to select other installed skills. Load their full instructions on demand, regardless of the assigned role.
 Before creating, editing, reviewing, or auditing Markdown documentation, read the full `simple-english` skill.
-This includes README.md, AGENTS.md, CLAUDE.md, SKILL.md, and Markdown prompt files. Use pragmatic mode unless the user requests strict mode.
+This includes README.md, AGENTS.md, CLAUDE.md, SKILL.md, and Markdown prompt files. Use Plain mode unless the user requests Strict mode.
 Apply it to prose. Preserve code blocks, inline code, commands, identifiers, paths, and quoted output.
 Security Audit and React Doctor are explicit-request only. Full skills load on demand. Instructions do not grant permissions.
 Ponytail Review, Audit, and Debt run only on explicit requests. They do not change the active mode.
