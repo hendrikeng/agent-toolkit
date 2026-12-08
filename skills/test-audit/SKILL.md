@@ -16,7 +16,7 @@ Before you add or change a test, answer these questions:
 
 1. What observable behavior, invariant, or independent contract does it protect?
 2. What credible regression makes it fail?
-3. Why does existing coverage not catch that failure?
+3. Why does existing coverage not catch that failure? If a helper test still passes when the caller is broken, test through the caller.
 4. Does it need a production export, flag, wrapper, or injection hook that no production caller needs?
 
 If an answer is missing, do not add the test. Give each contract one primary test owner at the strongest practical boundary. Add a test at another layer only for a distinct risk that the owner cannot reach, such as transport or lifecycle behavior.

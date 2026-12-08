@@ -7,3 +7,5 @@ Pinned revision: `b74bd07a2fb073d04b1f2de3687513d495d26f11`.
 This version keeps the authoring gate and focused audit workflow. It removes OpenClaw-specific commands, campaign orchestration, and mandatory AI review. The Toolkit review policy remains authoritative.
 
 Reviewed against revision `3195fba90643c3897c538f2f6891c405331bee9c`. That revision compresses the same rules into a telegraphic style and moves the audit workflow to `references/audit.md`, with links to OpenClaw-only documents. The Toolkit keeps its plain-English version. It adds two generic rules from that revision: report a pre-fix failure that you cannot show, and run the dead-code check after you remove tests.
+
+Reviewed against revision `caf6a4006332c9ecb42d67640de4247a20947c4e`. The Toolkit adds its rule to test through the caller when a helper test cannot catch a broken caller. The Toolkit keeps one primary test owner for each contract and no repeated regression at each layer, which upstream removed. It also adds a pattern for expected values that a test recomputes with the logic of the code, from `mattpocock/skills` `tdd`.
