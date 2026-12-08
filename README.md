@@ -10,7 +10,7 @@ Tool arguments, delegation briefs, agent messages, worker reports, and handoffs 
 
 ## Install and start
 
-Use Node.js 24, npm, Git, Python 3.11+, and your chosen provider CLIs. The Toolkit does not install or upgrade provider CLIs. Install the official Paseo skills through Paseo.
+Use Node.js 26, npm, Git, Python 3.11+, and your chosen provider CLIs. The Toolkit does not install or upgrade provider CLIs. Install the official Paseo skills through Paseo.
 
 From a trusted human terminal:
 
