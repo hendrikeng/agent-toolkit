@@ -13,5 +13,5 @@ Local changes:
 - The headless browser item points to the trace commands and the trace guide that the installed Playwright ships.
 - Sleeps and repeat loops are only for the repro harness, never for the fix.
 - Phase 5 loads `test-audit` and follows the Toolkit rule to stop after three failed fix attempts.
-- Phase 6 states the hypothesis in a commit message only if the user asked for a commit.
+- Phase 6 states the hypothesis in a commit message only if the user asked for a commit. It also removes captured artifacts and temporary directories, stops servers and `pg-test` fixtures, and runs the cleanup on an early stop.
 - The prose follows the Toolkit Simple English rules. Code, the hypothesis format, and the `[DEBUG-...]` prefix stay as upstream wrote them.

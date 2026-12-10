@@ -190,7 +190,7 @@ function releaseStoppedFiles(root, state, candidates) {
  if (hasData) fs.rmSync(data, { recursive: true })
  if (hasLog) fs.unlinkSync(log)
 }
-// automatic: the cleanup before a start. It never stops a running ownerless cluster; only a human gc does that.
+// automatic: the cleanup before a start. It stops a running ownerless cluster only after one day; a human gc does after two hours.
 function garbageCollect(candidates, automatic = false) {
  const summary = { status: 'complete', checked: 0, stopped: [], deleted: [], preserved: [] }
  for (const candidate of candidates) {
@@ -211,7 +211,11 @@ function garbageCollect(candidates, automatic = false) {
    try {
     const root = directory(candidateRoot)
     const record = path.join(root, 'pg-test.json')
-    if (!fs.existsSync(record)) throw Error('Missing test database record.')
+    if (!fs.existsSync(record)) {
+     // A start that ended before its first save leaves an empty directory. rmdirSync fails if it has content.
+     if (fs.readdirSync(root).length === 0 && Date.now() - fs.statSync(root).mtimeMs > 2 * 60 * 60 * 1000) { fs.rmdirSync(root); summary.deleted.push({ id, path: root }); continue }
+     throw Error('Missing test database record.')
+    }
     const major = id.slice(2, 4)
     const state = JSON.parse(fs.readFileSync(file(root, 'pg-test.json'), 'utf8'))
     if (!validState(state, major)) throw Error('Invalid or changed test database record.')
@@ -219,9 +223,8 @@ function garbageCollect(candidates, automatic = false) {
     if (running) {
      let reclaim = state.owner ? !ownerIsRunning(root, state.owner) : false
      if (!state.owner) {
-      if (automatic) continue
       if (!/^\d+$/.test(running.started)) throw Error('Postmaster start time is invalid.')
-      reclaim = Date.now() - Number(running.started) * 1000 > 2 * 60 * 60 * 1000
+      reclaim = Date.now() - Number(running.started) * 1000 > (automatic ? 24 : 2) * 60 * 60 * 1000
      }
      if (reclaim) {
       stop(root, state, major)

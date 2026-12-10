@@ -57,7 +57,7 @@ This skill checks worst-case data, layout shift, mobile web behavior, motion, vi
 4. Merge all findings into one table. If two checks find the same cause, write one row and name both checks.
 5. Report and stop. Wait for "fix all" or "fix 1, 3". `fix all` and `fix <n>` do not apply a row with the "Needs rule change" mark or an item under "Rule changes". Apply one of these only after the user approves its rule change.
 6. When the user chooses fixes, apply them in the conventions of the project. Change only what the chosen findings need. Then run the check that found each finding again, and report the result before and after as text. Do not commit.
-7. When the audit ends, remove the temporary directory. Keep it until then, because the layout shift check runs the same harness again after fixes. Before any commit, remove the dev-only toggle, the stories, and the worst-case fixtures, unless the user says to keep them.
+7. When the audit ends, remove the temporary directory. Do this also when the audit stops early, for example after an error. Keep it until then, because the layout shift check runs the same harness again after fixes. Before any commit, remove the dev-only toggle, the worst-case stories, and the worst-case fixtures of the data check, unless the user says to keep them. Stop each dev server that you started.
 
 ## Severity
 

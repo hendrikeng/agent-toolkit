@@ -39,7 +39,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
 | `/database-audit` | You suspect slow queries or want an index and query review of a SQL database. Findings only. It measures only on a disposable test database after you agree. |
 | `/react-doctor` | You want a deterministic scan of a React or Next.js project, for example `/react-doctor changed` |
-| `/product-readiness [assess\|drive]` | You take a project to real users. `assess` reports the journeys, a launch checklist, and a ranked plan, and changes only the readiness file. `drive` executes the approved plan in batches. |
+| `/product-readiness [assess\|drive]` | You take a project to real users. `assess` reports the journeys, a launch checklist, and a ranked plan, and changes no code. `drive` executes the approved plan in batches. |
 
 ### Simple rule
 
@@ -321,7 +321,7 @@ All start modes create PostgreSQL 18 fixtures with IDs `pg18-…`. Homebrew Post
 
 Database Audit uses `pg-test start` for PostgreSQL measurements.
 Roles are never superusers. Use the returned URL only in the test process. Files stay under the temporary directory of the session, so use the same root for `status` and `stop`.
-`stop` removes the database files, socket, and log, and is safe to repeat. Garbage collection stops ownerless fixtures after two hours. Only a human terminal runs `gc`.
+`stop` removes the database files, socket, and log, and is safe to repeat. Before each start, `pg-test` stops the ownerless fixtures in its own root that run for more than one day. It also removes empty fixture directories that are older than two hours. `gc` stops ownerless fixtures in all roots after two hours. Only a human terminal runs `gc`.
 If PostgreSQL reports denied shared-memory initialization, use the native approval path or a trusted human terminal.
 
 ### Paseo services
@@ -421,7 +421,7 @@ From `emilkowalski/skills`, UI Craft and UI Audit include 16 of 22 skills, and t
 Run `./verify.sh`.
 Fixture checks cover installation, preservation of settings and accounts, Paseo setup, refusal of unclear ownership, backups, and PostgreSQL lifecycle. They substitute downloads, PostgreSQL processes, and Paseo persistence.
 They do not prove a provider security boundary, model adherence, a live review, live Paseo CLI support, or real Docker and PostgreSQL startup. Use [Toolkit acceptance](docs/toolkit-acceptance.md) in fresh sessions for these.
-`~/Code/.agent-toolkit-scratch` is a legacy location that some project scripts still use.
+`~/Code/.agent-toolkit-scratch` is a legacy location. Nothing writes to it now. Remove it from a human terminal after `pg-test gc`.
 
 ## Layout
 

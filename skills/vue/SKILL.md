@@ -1,6 +1,6 @@
 ---
 name: vue
-description: Vue guidance. Use automatically when a task writes, reviews, or refactors .vue files, composables, Pinia stores, or Vue Router code, or when the repository depends on vue or nuxt (Vue 3, Vue 2, Nuxt). Checks the installed Vue version first and keeps Vue 2 projects on the Options API.
+description: Vue guidance. Use automatically when a task writes, reviews, or refactors .vue files, composables, Pinia stores, or Vue Router code, or when the repository depends on vue or nuxt (Vue 3, Vue 2, Nuxt). Checks the installed Vue version first and keeps Vue 2 projects on the Options API. Not for non-UI tasks.
 license: MIT
 metadata:
   author: github.com/vuejs-ai

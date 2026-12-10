@@ -147,5 +147,7 @@ Do these steps before you report that the work is complete:
 - [ ] The original repro no longer fails. Run the Phase 1 loop again.
 - [ ] The regression test passes, or you recorded that no correct seam exists.
 - [ ] You removed all `[DEBUG-...]` instrumentation. Use `grep` on the prefix.
-- [ ] You deleted the throwaway prototypes.
+- [ ] You deleted the throwaway prototypes, the captured artifacts, and each temporary directory. You stopped each server and each `pg-test` fixture that you started.
 - [ ] You stated the correct hypothesis in your report. If the user asked for a commit, also state it in the commit or pull request message.
+
+If you stop before this phase, for example after three failed fix attempts, do the cleanup steps that still apply first. List each harness, log tag, artifact, server, and fixture that you keep, with its path or ID and the reason.

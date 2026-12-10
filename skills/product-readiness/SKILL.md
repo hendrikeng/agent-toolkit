@@ -79,7 +79,7 @@ The contract is sections 1 to 8 of the readiness file. Copy [references/readines
 - Large handoff file: the reading rule names the exact heading to start from. Find the line numbers of the headings with `grep -n '^## '`, then read only that line range. Never read a large handoff file in full.
 - Journeys: each journey names the actor, the start state, the data, the environment, the test account, the widths in pixels, and the steps. The phone width is 390 px unless the contract says otherwise. Each step has an ID and a time budget. If the project has journey documents, link to their step IDs and copy no steps.
 - Done for a journey: one walk passes each step at each width, on the named environment and data. Each step stays within its time budget. No control on the journey screens is dead.
-- Done for a batch: the batch is reviewed before the merge. CI is green on the exact head commit. Each repository has one PR.
+- Done for a batch: the batch is reviewed before the merge. CI is green, or the full local gate passed, on the exact head commit. Each repository has one PR.
 - Alternatives: the contract names three or four. It can name a baseline: a previous version, a prototype, or a design specification. Use only these and the evidence that the project already has, for example an `evidence/competitors/` folder. Do not do open-ended research. Compare only on the named journeys.
 - Models: the worker profile and each adviser model follow the contract. The default is the Toolkit profiles of the current provider family and account alias. If the contract names one model only, advisers use that model too. Do not change to another model without asking.
 - Worker brief: each brief names the role, the model and effort of the contract, the repository and its worktree, the task, the journey step IDs, the acceptance criteria, the review mode, and the publication limits. It repeats the never list.
@@ -114,16 +114,17 @@ The sections, in this order:
 
 `assess` writes only the readiness file, the walk records, and one section in the handoff file. It changes no code. On a hosted environment, it does only the writes that the contract allows for a walk.
 
-1. Read the project instructions and each status source by its reading rule in the contract. For a handoff file, search the headings and read only the newest sections. Never read a large handoff file in full. List each status statement that is out of date, with the newer source. If two sources disagree and the newer one is not clear, list both under `Decisions for you:`. The user decides.
-2. Draft the contract. Ask one round of numbered questions, each with a recommended answer. If decisions stay open, name `/grill-me`.
-3. Walk each journey. Follow [references/walk.md](references/walk.md). If the walks are independent, give each journey to one worker. Use Production only when the user says so, and only to view.
-4. Fill [references/checklist.md](references/checklist.md) for the project.
-5. Compare the journeys with the baseline and the named alternatives, as the walk reference says. Send no private project data to a search.
-6. Read the existing audit reports and their dates.
-7. Build the ranked plan and the audit proposals. Use the routing table.
-8. Write the readiness file as a draft.
-9. Get one review of the draft from `Toolkit High - Claude Fable Adviser` of the same provider family and account alias, or from the adviser model that the contract names. Apply the confirmed findings.
-10. Append the handoff section, report, and stop.
+1. If the readiness file does not exist, copy the template to the default path. Fill sections 3 and 4 from the message of the user and the project instructions. If the user named no status source or no walk environment, ask for them now. Read no status file before it has a reading rule.
+2. Read the project instructions and each status source by its reading rule in the contract. For a handoff file, search the headings and read only the newest sections. Never read a large handoff file in full. List each status statement that is out of date, with the newer source. If two sources disagree and the newer one is not clear, list both under `Decisions for you:`. The user decides.
+3. Draft the other sections of the contract. Ask one round of numbered questions, each with a recommended answer. If decisions stay open, name `/grill-me`.
+4. Walk each journey. Follow [references/walk.md](references/walk.md). If the walks are independent, give each journey to one worker. Use Production only when the user says so, and only to view.
+5. Fill [references/checklist.md](references/checklist.md) for the project.
+6. Compare the journeys with the baseline and the named alternatives, as the walk reference says. Send no private project data to a search.
+7. Read the existing audit reports and their dates.
+8. Build the ranked plan and the audit proposals. Use the routing table.
+9. Write the readiness file as a draft.
+10. Get one review of the draft from `Toolkit High - Claude Fable Adviser` of the same provider family and account alias, or from the adviser model that the contract names. Apply the confirmed findings.
+11. Append the handoff section, report, and stop.
 
 ## `drive`
 
@@ -138,7 +139,8 @@ For each batch:
 5. Integrate. Open one PR for each repository. Follow the CI and gate rules of `shared/AGENTS.md`. Merge in the repository order of the contract.
 6. Bring the merged commits to the walk environment by the deploy path in the contract. If the contract does not authorize that path, stop.
 7. Walk the affected journeys again. A journey is affected when the batch changed a screen, a request, or shared code of one of its steps. An agent that did not write the fix does the walk. If the project has an end-to-end test tool, a journey that passes gets one test there, under the `test-audit` gate. If it has none, propose one.
-8. Update the readiness file and the handoff file. Then stop at a gate, or start the next batch.
+8. Clean up the batch. Archive each finished worker and its workspace as `shared/hosts/paseo.md` says, and make sure that its worktree is gone. Delete each heartbeat of the batch. Keep a blocked or open workspace, and record it with the reason in the run state.
+9. Update the readiness file and the handoff file. Then stop at a gate, or start the next batch.
 
 Stop and report when one of these happens:
 
@@ -200,3 +202,4 @@ Report these parts:
 3. The ranked plan
 4. `Decisions for you:` each product or business choice, each conflict between status sources, and each item on the propose list
 5. `Not verified:` each check that you skipped, with the reason
+6. `Left behind:` each workspace, worktree, heartbeat, temporary directory, and record on a hosted environment that this run created and that still exists, with the reason. Write `none` if nothing remains

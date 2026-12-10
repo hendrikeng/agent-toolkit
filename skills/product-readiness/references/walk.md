@@ -7,15 +7,15 @@ A walk is one pass through a journey in a real browser, as the actor of the jour
 1. Read the journey, the environment row, and the allowed writes in the readiness file.
 2. Inspect the target, the test account, the ownership, and the cleanup. If one of them is not clear, stop and ask.
 3. Record the commits that the environment serves, for example from a version endpoint of the app.
-4. Use the browser workflow of the session owner. Put scripts and captures in a directory from `mktemp -d`, and register its removal at once.
-5. Sign in with the test account of the contract. Fill the password field from the credential reference. Never print, log, or store the value.
+4. Use the browser workflow of the session owner. Put scripts and captures in a directory from `mktemp -d "${TMPDIR:?}/walk.XXXXXX"`. Remove it when the walk ends, also after a failed step. Close each browser tab that you opened.
+5. Sign in with the test account of the contract. Keep the secret value out of the session. Use a saved browser session if one exists. If not, ask the user to sign in in the browser that you open, or run a script that reads the value from the credential reference in its own process and fills the field. Never put the value in a tool argument, and never print, log, or store it.
 6. If a human check appears, for example a CAPTCHA, stop and report. Do not bypass it, and do not retry.
 
 ## Safety on hosted environments
 
 - Do only the writes that the contract allows. Open each other control that creates, sends, pays, publishes, or deletes only to read it. Then cancel.
 - Before you start an action, read its code. If it sends email, takes money, or calls a paid service, the contract must allow it.
-- Give each record that you create the prefix from the contract. List each one in the walk record. Remove it through the product at the end if the contract says so.
+- Give each record that you create the prefix from the contract, and list each one in the walk record. Before the walk, search for records with that prefix that an earlier walk left. When the walk ends, also after a failed step, remove your records through the product, unless the contract says to keep them. If you cannot remove a record, report its ID.
 - Record IDs, counts, and the text of the product. Do not record personal data or private customer content.
 - Never copy data from a hosted environment to another place.
 - Production is view only, and only when the user says so.
@@ -27,7 +27,7 @@ For each step, at each width of the contract:
 
 1. Do the action as the actor does it.
 2. Record the result: `pass` if the user gets what the step names, or `fail` with what the user sees.
-3. Measure the time from the action to the moment when the named content is visible and usable. Run the step three times. The first time is cold. The median is warm. If the contract allows the step only once, record one cold time.
+3. Measure the time from the action to the moment when the named content is visible and usable. Measure in the page with the Performance API or the Playwright of the project, not with the time of a tool call. Run the step three times. The first time is cold. The median is warm. If the contract allows the step only once, record one cold time.
 4. The step meets its budget when the warm time is within the budget and no run ends in an error.
 5. If the step misses its budget, record the slowest request: path, status, and time.
 6. Record horizontal overflow, covered controls, and cut text at this width.

@@ -19,11 +19,12 @@ This skill sends Expo and EAS work to the guide for the goal. The guides in `ref
 1. The Expo docs for the SDK of the project take precedence over this skill. Use the URL for that version, for example `https://docs.expo.dev/versions/v56.0.0/sdk/ui/` on SDK 56. The `latest` pages can describe APIs that the project does not have.
 2. For motion and gestures, load `ui-craft` and read its `references/animate-expo.md`.
 3. Project components take precedence over the rule in the guides to use `@expo/ui` first. A new dependency needs user approval.
-4. Run the project's own Expo CLI with `npx --no-install expo <command>`, and install packages with `npx --no-install expo install <package>`. If the command is not found and the task allows an install, install the dependencies with the package manager of the project, and run the command again. Never fetch the latest `expo` package with `npx`. The guides use `npx --yes @expo/agent-cli@latest`. Use the agent CLI only after the user approves it for the project. Never run `agents:setup`. It installs a plugin and writes to the home folder.
+4. Run the project's own Expo CLI with `npx --no-install expo <command>`, and install packages with `npx --no-install expo install <package>`. If the command is not found and the task allows an install, install the dependencies with the package manager of the project, and run the command again. Never fetch the latest `expo` package with `npx`. The guides use `npx --yes @expo/agent-cli@latest` and `npx --yes eas-cli@latest`. Run each one only after the user approves it for the project. Never run `agents:setup`. It installs a plugin and writes to the home folder.
 5. EAS builds, submissions, updates, and workflow runs cost money and publish the app. Each one needs explicit authorization from the user.
 6. Send feedback to Expo only after the user agrees.
 7. The `eas-workflows` guide tells you to run `scripts/fetch.js`. The Toolkit does not include that script. Fetch the URL with `curl -fsSL <url>` instead.
 8. An SDK upgrade is its own task. Use the `expo-upgrade` guide. Do not change versions by hand.
+9. Some guides use fixed paths such as `/tmp/expo-ref`. Do not use them. Create the directory with `d=$(mktemp -d "${TMPDIR:?}/expo-ref.XXXXXX")`, and remove `"${d:?}"` when you finish, also after a failure. Use the `git clone` form of the guide, not `npx degit`.
 
 ## Guides
 

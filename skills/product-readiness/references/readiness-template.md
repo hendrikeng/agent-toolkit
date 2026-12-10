@@ -30,6 +30,7 @@ Priority document: `<path>`. <One line: what it permits and what waits.>
 | `<repository>/<state file>` | Observed status | Full |
 | `<folder>/<handoff file>` | Progress log | Search the headings. Read from the last heading that starts with `## HANDOFF` to the end. |
 
+Project root: `<absolute path of the folder that holds the repositories>`.
 Handoff file: `<path>` (append only) | none.
 Walk records: `<directory>`, one file for each journey, overwritten at each walk.
 Out of date on <date>: <statement, source, newer source> | none.

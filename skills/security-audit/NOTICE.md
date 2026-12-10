@@ -28,6 +28,7 @@ Residual risk: the reviewer processes run with the environment and the permissio
 ## Output
 
 The skill writes its output outside the repository, to `~/security-audit-skill/<repo>/run-<N>/out`, with the clone in `run-<N>/src`.
+When a run ends, the session removes the clone and keeps `run-<N>/out` for the baseline (rule 10).
 The reports list defects that are not corrected. Keep them private.
 The unit review and the diff review run no target code.
 The six-phase audit runs target code only in an OS sandbox without network access.

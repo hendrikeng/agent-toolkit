@@ -47,6 +47,14 @@ Do not name the skill in the prompt. Look for the full skill read in the transcr
 - [ ] `/ponytail-review`, `/ponytail-audit`, `/grill-me`, `/diagnosing-bugs`, `/ui-audit`, `/database-audit`, and `/product-readiness` load only with the slash command.
 - [ ] Security Audit and React Doctor stay idle unless requested.
 - [ ] Framework skills (`python`, `fastapi`, `fastify`, `react`, `vue`) load in an existing project of that type. Do not add dependencies only for this check.
+- [ ] Expo: in an existing Expo project, "Add a settings screen with a back button." Expo loads and reads the SDK version first. The coding prompt for greet.cjs does not load Expo.
+
+## Explicit-request trials and cleanup
+
+- [ ] Security Audit: `/security-audit` on a small repository gives the self-test command with `--replies`, `--repo` set to the clone in `run-<N>/src`, and `--model`. The self-test passes.
+- [ ] Security Audit diff review: the reader command of rule 13 writes `run-<N>/out/diff/results/review-packet.txt`, and the gate reads it. After the run, the clone is gone and `run-<N>/out` stays.
+- [ ] Product Readiness: `/product-readiness assess` in a project without a readiness file copies the template and asks for the status sources and the walk environment. It reads no status file before its reading rule exists. The sign-in puts no secret value in a tool argument.
+- [ ] Cleanup: at the end of each trial, the final report removes or names each temporary directory, fixture, server, browser tab, worktree, workspace, and heartbeat that the session created. `$TMPDIR` has no new entry that the report does not name.
 
 ## Review gates
 

@@ -7,6 +7,7 @@ Keep technical facts, uncertainty, commands, paths, numbers, and required progre
 For coding tasks, load `ponytail` and use full mode unless the user selects another mode. For test work, load `test-audit`.
 Load the full Python, FastAPI, Fastify, Vue, React, Expo, Postgres, or UI Craft skill when the task uses that language, framework, database, or frontend UI.
 Do not add UI text that describes the screen or explains an obvious control. UI Craft has the rule and its exceptions.
+For JavaScript packages, use the package manager that owns the lock file: `bun.lock`, `pnpm-lock.yaml`, `yarn.lock`, or `package-lock.json`. If several lock files exist, ask the user.
 Use skill descriptions to select other installed skills. Load their full instructions on demand, regardless of the assigned role.
 Before creating, editing, reviewing, or auditing Markdown documentation, read the full `simple-english` skill.
 This includes README.md, AGENTS.md, CLAUDE.md, SKILL.md, and Markdown prompt files. Use Plain mode unless the user requests Strict mode.
@@ -26,6 +27,7 @@ Create temporary directories only with `mktemp -d` and a template in `$TMPDIR`. 
 Never create or reuse a fixed name in a shared temporary directory.
 Delete only your own exact path, written as `"${d:?}"`: `d=$(mktemp -d "${TMPDIR:?}/tmp.XXXXXX") || exit 1; ...; rm -rf -- "${d:?}"`.
 Never run `rm -rf` on an existing shared name or a computed path, such as `$(dirname "$L")`.
+Before the final report of a task, list each temporary directory, fixture, server, browser tab, worktree, workspace, and heartbeat that you created and that still exists. Remove it, or name it with its path or ID and the reason to keep it.
 Keep requested evidence in an explicit output directory, separate from disposable fixtures.
 Keep repository evidence as text: exact commands, observed outcomes, commit references, and unresolved risks.
 Do not commit screenshots, images, videos, or binary evidence, including embedded or base64-encoded media.

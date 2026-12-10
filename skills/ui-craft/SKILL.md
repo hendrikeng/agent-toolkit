@@ -16,7 +16,7 @@ These topics are out of scope and stay with the project:
 - Design token systems, except the easing and duration values here
 - Visual regression baselines
 - The View Transitions API
-- General React Native architecture: use the `expo` skill
+- Expo architecture: use the `expo` skill
 
 ## Guard rules
 
@@ -25,6 +25,15 @@ These topics are out of scope and stay with the project:
 3. Reuse the UI and animation libraries that the project already has. Do not hand-roll a dropdown, dialog, popover, toast, drawer, command menu, OTP input, chart, virtual list, or drag and drop. Use the component that the project has. If the project has none, read `references/libraries.md`, recommend one library with the reason, and wait for approval from the user before you add it.
 4. Upstream examples use React, Motion, and Base UI. For other stacks, use the framework mapping below.
 5. If the package has a `storybook` dependency, add or update the story of each shared component that the task adds or changes. A shared component is one that more than one screen uses. Cover the states that the task adds or changes, and follow the stories beside it. Before the first story, run `STORYBOOK_DISABLE_TELEMETRY=1 npx --no-install storybook skills --help` in that package. If the command exists, print the skill for writing stories and follow it for imports, play functions, and mocks. The Toolkit sets which stories to write. Storybook sets how to write them. Project rules take precedence. If the project has no Storybook, do not add it.
+
+## Tailwind CSS
+
+If the project uses Tailwind CSS, first read the installed `tailwindcss` version from the lock file or `node_modules/tailwindcss/package.json`.
+
+- Version 4: keep the theme in CSS as `@theme` variables, for example `--color-brand-500`, and load Tailwind with `@import "tailwindcss"`. Do not create `tailwind.config.js`. If the project has one, it loads through `@config`. Keep it.
+- Version 4 renamed utilities: v3 `shadow-sm`, `rounded-sm`, `blur-sm`, and `drop-shadow-sm` are `-xs` in v4, and the bare v3 names are `-sm`. Write `outline-hidden` for v3 `outline-none`, `ring-3` for v3 `ring`, and opacity modifiers such as `bg-black/50` for `bg-opacity-*`.
+- Version 4 applies stacked variants from left to right, for example `*:first:pt-0`. Use `var(--color-red-500)`, not `theme()`.
+- Version 3: follow the existing setup of the project. Do not upgrade Tailwind unless that is the task.
 
 ## Should it animate?
 
