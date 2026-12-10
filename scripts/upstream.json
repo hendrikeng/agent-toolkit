@@ -1,0 +1,19 @@
+[
+  { "skill": "caveman", "repo": "JuliusBrussee/caveman", "paths": ["skills/caveman"], "pin": "b4ee71d557d96e3cbc14f88fa6e953a1362865f5" },
+  { "skill": "diagnosing-bugs", "repo": "mattpocock/skills", "paths": ["skills/engineering/diagnosing-bugs"], "pin": "9169c92c5e536f285f006f878095963b4afc675e" },
+  { "skill": "fastapi", "repo": "fastapi/fastapi", "paths": ["fastapi/.agents/skills/fastapi"], "pin": "0124309edd2a59c8413716739e267c4f4e6e2d14" },
+  { "skill": "fastify", "repo": "mcollina/skills", "paths": ["skills/fastify"], "pin": "c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7" },
+  { "skill": "grill-me", "repo": "mattpocock/skills", "paths": ["skills/productivity/grill-me", "skills/productivity/grilling"], "pin": "9169c92c5e536f285f006f878095963b4afc675e" },
+  { "skill": "ponytail", "repo": "DietrichGebert/ponytail", "paths": ["skills/ponytail"], "pin": "7801d061243d7b753bad0e0b3c057cd250b11755" },
+  { "skill": "ponytail-audit", "repo": "DietrichGebert/ponytail", "paths": ["skills/ponytail-audit"], "pin": "7801d061243d7b753bad0e0b3c057cd250b11755" },
+  { "skill": "ponytail-debt", "repo": "DietrichGebert/ponytail", "paths": ["skills/ponytail-debt"], "pin": "7801d061243d7b753bad0e0b3c057cd250b11755" },
+  { "skill": "ponytail-review", "repo": "DietrichGebert/ponytail", "paths": ["skills/ponytail-review"], "pin": "7801d061243d7b753bad0e0b3c057cd250b11755" },
+  { "skill": "react", "repo": "vercel-labs/agent-skills", "paths": ["skills/react-best-practices"], "pin": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62" },
+  { "skill": "react-doctor", "npm": "react-doctor", "pin": "0.9.23" },
+  { "skill": "security-audit", "repo": "cloudflare/security-audit-skill", "paths": ["skills/security-audit"], "pin": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8" },
+  { "skill": "simple-english", "repo": "AminBlg/SimpleEnglish", "paths": ["skills/simple-english"], "pin": "300432a9e4c473229a7049ab61b8ca2522d9214c" },
+  { "skill": "test-audit", "repo": "openclaw/openclaw", "paths": [".agents/skills/test-audit"], "pin": "caf6a4006332c9ecb42d67640de4247a20947c4e" },
+  { "skill": "ui-audit", "repo": "emilkowalski/skills", "paths": ["skills/break-ui", "skills/fix-layout-shift", "skills/interrupt-ui", "skills/review-animations", "skills/improve-animations", "skills/remove-animations", "skills/find-animation-opportunities", "skills/mobile-native"], "pin": "5feb47473c2b4f0b160c7d82f5361e0669e6864f" },
+  { "skill": "ui-craft", "repo": "emilkowalski/skills", "paths": ["skills/animate", "skills/choreograph", "skills/gestures", "skills/animation-performance", "skills/mobile-native", "skills/apple-design", "skills/emil-design-eng", "skills/animate-expo", "skills/animation-vocabulary", "skills/review-animations", "skills/improve-animations", "performance-cheatsheet.md", "ui-cheatsheet.md"], "pin": "5feb47473c2b4f0b160c7d82f5361e0669e6864f" },
+  { "skill": "vue", "repo": "antfu/skills", "paths": ["skills/vue"], "pin": "d524ed287eef22757297827ce42e3cad88abd20c" }
+]

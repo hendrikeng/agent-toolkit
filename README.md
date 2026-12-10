@@ -383,6 +383,9 @@ A crash or an existing lock needs manual inspection.
 
 Other vendored skills keep their revisions and licenses beside the skill. Change pins in source, run the checks, then install again.
 
+To see upstream changes since each pin, run `node scripts/check-upstream.cjs` (add `--json` for machine-readable output). It uses your `gh` and `npm` logins and changes no files. Exit code 0 means no changes, 1 means at least one skill has upstream changes, and 2 means at least one check failed.
+Each vendored copy has local changes, so you update a skill by hand. When you change a pin in a `NOTICE.md` file, change `scripts/upstream.json` in the same commit. `./verify.sh` fails when the two files differ.
+
 ## Verification and limits
 
 ```sh
