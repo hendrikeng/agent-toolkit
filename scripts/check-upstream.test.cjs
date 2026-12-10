@@ -21,8 +21,10 @@ test('the upstream manifest and the NOTICE pins stay in step', () => {
   for (const name of fs.readdirSync(skills)) {
     const notice = path.join(skills, name, 'NOTICE.md')
     if (fs.existsSync(notice) && /github\.com\/|Source: /.test(fs.readFileSync(notice, 'utf8'))) assert.ok(names.includes(name), `${name} has an upstream entry`)
-    // An upstream update replaces SKILL.md and can drop the pointer to the Toolkit additions.
-    if (fs.existsSync(path.join(skills, name, 'toolkit-additions.md'))) assert.ok(fs.readFileSync(path.join(skills, name, 'SKILL.md'), 'utf8').includes('toolkit-additions.md'), `${name}/SKILL.md points to toolkit-additions.md`)
+    // An upstream update replaces SKILL.md and can drop the pointer to a Toolkit file.
+    for (const file of ['toolkit-additions.md', 'toolkit-launch.sh']) {
+      if (fs.existsSync(path.join(skills, name, file))) assert.ok(fs.readFileSync(path.join(skills, name, 'SKILL.md'), 'utf8').includes(file), `${name}/SKILL.md points to ${file}`)
+    }
   }
 })
 
@@ -53,8 +55,9 @@ else out([])
 `, { mode: 0o755 })
   const pin = manifest.find(e => e.npm).pin
   fs.writeFileSync(path.join(root, 'npm'), `#!/bin/sh\necho ${pin}\n`, { mode: 0o755 })
+  const runCheck = (args, changed, fail) => spawnSync(process.execPath, [path.join(root, 'check-upstream.cjs'), ...args], { env: { ...process.env, PATH: `${root}:${process.env.PATH}`, FAKE_CHANGED: changed, FAKE_FAIL: fail }, encoding: 'utf8' })
   const check = (changed, fail = '') => {
-    const result = spawnSync(process.execPath, [path.join(root, 'check-upstream.cjs'), '--json'], { env: { ...process.env, PATH: `${root}:${process.env.PATH}`, FAKE_CHANGED: changed, FAKE_FAIL: fail }, encoding: 'utf8' })
+    const result = runCheck(['--json'], changed, fail)
     return { status: result.status, stderr: result.stderr, bySkill: Object.fromEntries(JSON.parse(result.stdout).map(r => [r.skill, r])) }
   }
 
@@ -62,6 +65,10 @@ else out([])
   assert.equal(deferredOnly.status, 0, deferredOnly.stderr)
   assert.equal(deferredOnly.bySkill['deferred-fixture'].changed, true)
   assert.equal(deferredOnly.bySkill['deferred-fixture'].deferred, 'Review by 2027-01-01.')
+  // The table names the reason of each deferred entry below the rows.
+  const table = runCheck([], 'example/deferred', '')
+  assert.equal(table.status, 0, table.stderr)
+  assert.match(table.stdout, /^Deferred deferred-fixture: Review by 2027-01-01\.$/m)
 
   const vueChanged = check('vuejs-ai/skills,example/deferred')
   assert.equal(vueChanged.status, 1, vueChanged.stderr)
