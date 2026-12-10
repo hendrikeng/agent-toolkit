@@ -385,6 +385,8 @@ Other vendored skills keep their revisions and licenses beside the skill. Change
 
 To see upstream changes since each pin, run `node scripts/check-upstream.cjs` (add `--json` for machine-readable output). It uses your `gh` and `npm` logins and changes no files. Exit code 0 means no changes, 1 means at least one skill has upstream changes, and 2 means at least one check failed.
 Each vendored copy has local changes, so you update a skill by hand. When you change a pin in a `NOTICE.md` file, change `scripts/upstream.json` in the same commit. `./verify.sh` fails when the two files differ.
+A Paseo schedule, "Weekly upstream skill check", runs this check every Monday at 08:00 Berlin time. If a skill changed, an adviser reads the diff and recommends update, port one part, or skip. It also lists new skills in `emilkowalski/skills` and `mattpocock/skills`. It does not edit files. The schedule is host configuration and is not stored in this repository.
+From `emilkowalski/skills`, UI Craft and UI Audit include 16 of 22 skills. `skills/ui-craft/NOTICE.md` lists the six skills that are not vendored and the reasons.
 
 ## Verification and limits
 
