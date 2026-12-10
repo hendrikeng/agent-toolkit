@@ -42,4 +42,4 @@ Decisions belong to the user. Ask the user each decision and wait for the answer
 
 ## Completion
 
-The session is complete when the frontier is empty. Each branch of the design tree has an answer, and you assumed nothing silently. Do not start work on the plan until the user confirms the shared understanding.
+The session is complete when the frontier is empty. Each branch of the design tree has an answer, you looked up each fact, and you assumed nothing silently. Do not start work on the plan until the user confirms the shared understanding.

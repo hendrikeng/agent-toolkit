@@ -11,7 +11,7 @@ Follow the repository's supported Python, FastAPI, and Pydantic versions and its
 
 ## Compatibility First
 
-Inspect the pinned FastAPI version and available APIs before using examples below. Do not upgrade FastAPI just to use a newer pattern. In particular, `app.frontend()`, `router.frontend()`, `fastapi.sse`, directly yielding from a path operation, native OpenTelemetry support, `Depends(max_concurrency=...)`, `max_body_size`, `form_limits`, and multiple or optional parameter models are latest-version features and may be unavailable in existing projects; use the compatible alternatives noted below or the project's existing patterns.
+Inspect the pinned FastAPI version and available APIs before using examples below. Do not upgrade FastAPI just to use a newer pattern. In particular, `app.frontend()`, `router.frontend()`, `fastapi.sse`, directly yielding from a path operation, native OpenTelemetry support, `Depends(max_concurrency=...)`, `Depends(..., scope="lifespan")`, `max_body_size`, `form_limits`, and multiple or optional parameter models are latest-version features and may be unavailable in existing projects; use the compatible alternatives noted below or the project's existing patterns.
 
 ## Quick Reference
 
@@ -255,7 +255,7 @@ Apply shared dependencies at the router level via `dependencies=[Depends(...)]`.
 
 When concurrent dependency calls could exhaust a shared resource, use `Depends(max_concurrency=...)`. Read [dependency concurrency](references/dependencies.md#limit-dependency-concurrency) to choose the limit and share it across routes.
 
-See [the dependency injection reference](references/dependencies.md) for `yield` with `scope`, concurrency limits, and class dependencies.
+When the installed version provides it (FastAPI 0.166.0 or later), use `Depends(get_pool, scope="lifespan")` to share a resource across requests. See [the dependency injection reference](references/dependencies.md) for scopes, concurrency limits, and class dependencies.
 
 ## Async vs Sync *path operations*
 

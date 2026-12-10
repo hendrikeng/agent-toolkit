@@ -377,7 +377,7 @@ A crash or an existing lock needs manual inspection.
 | React | [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) `react-best-practices` at revision `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62`, MIT, automatic for React and Next.js work. Local changes are in `skills/react/NOTICE.md`. |
 | React Doctor | `npx react-doctor@0.9.23`, manual only |
 | Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, MIT, manual only |
-| Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills) revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
+| Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills): Grill Me at revision `de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e`, Diagnosing Bugs at revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
 | UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f`, MIT, UI Craft automatic, UI Audit manual only. Local changes are in each `NOTICE.md`. |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 

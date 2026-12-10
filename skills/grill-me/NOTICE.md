@@ -1,6 +1,6 @@
 # Attribution
 
-Vendored from [`mattpocock/skills`](https://github.com/mattpocock/skills), skills `grill-me` and `grilling`, at revision `9169c92c5e536f285f006f878095963b4afc675e` on 2026-12-08.
+Vendored from [`mattpocock/skills`](https://github.com/mattpocock/skills), skills `grill-me` and `grilling`, at revision `de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e`. The first pin was `9169c92c5e536f285f006f878095963b4afc675e` on 2026-12-08.
 
 The upstream skills are MIT licensed. See `LICENSE` in this directory.
 
