@@ -10,6 +10,7 @@ Local changes:
 - The `GLOSSARY.md` and ADR line is removed.
 - `scripts/hitl-loop.template.sh` and `agents/openai.yaml` are not copied. The script waits for terminal input that an agent shell does not give the user. The Toolkit version asks the user to do the steps and paste the redacted output.
 - One line points to the Toolkit rules for temporary directories, service and database tests, heavy commands, and the sandbox.
+- The headless browser item points to the trace commands and the trace guide that the installed Playwright ships.
 - Sleeps and repeat loops are only for the repro harness, never for the fix.
 - Phase 5 loads `test-audit` and follows the Toolkit rule to stop after three failed fix attempts.
 - Phase 6 states the hypothesis in a commit message only if the user asked for a commit.

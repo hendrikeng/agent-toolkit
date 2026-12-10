@@ -7,7 +7,7 @@ cd "$repo_dir"
 for script in install.sh shared/macos/agent-awake setup-paseo.sh update.sh shared/sandbox-probe.sh shared/local-config.sh scripts/apply-claude-sandbox.sh; do
   bash -n "$script"
 done
-for script in shared/install.cjs shared/paseo-setup.cjs shared/paseo-service.cjs shared/postgres/pg-test.cjs skills/security-audit/validate-findings.cjs skills/security-audit/validate-coverage-ledger.cjs scripts/check-upstream.cjs; do
+for script in shared/install.cjs shared/paseo-setup.cjs shared/paseo-service.cjs shared/postgres/pg-test.cjs skills/security-audit/*.cjs skills/security-audit/*/*.cjs scripts/check-upstream.cjs; do
   node --check "$script"
 done
 perl -c shared/agent-heavy.pl

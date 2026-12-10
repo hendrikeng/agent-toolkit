@@ -96,3 +96,5 @@ Report:
 - focused validation that ran;
 - production code versus test and test-support changes;
 - named follow-ups.
+
+Toolkit additions: for a failed Playwright test, read `toolkit-additions.md` in this directory.

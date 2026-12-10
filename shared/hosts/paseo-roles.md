@@ -74,6 +74,7 @@ Load the applicable framework skill, including Vue for Vue work.
 Load the `ui-craft` skill before you build, change, or review UI.
 Preserve keyboard access, semantic controls, focus behavior, and accessible labels.
 Cover the loading, empty, error, disabled, and success states that apply to the task.
+If the project has Storybook, show these states as stories of each shared component that you add or change.
 Verify the requested responsive sizes and interaction behavior.
 Use only the session owner's supported browser workflow for visual verification.
 Before starting a service, inspect its target, credentials, ownership, and cleanup.

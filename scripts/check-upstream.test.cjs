@@ -54,12 +54,12 @@ else out([])
     return { status: result.status, stderr: result.stderr, bySkill: Object.fromEntries(JSON.parse(result.stdout).map(r => [r.skill, r])) }
   }
 
-  const deferredOnly = check('cloudflare/security-audit-skill')
+  const deferredOnly = check('expo/skills')
   assert.equal(deferredOnly.status, 0, deferredOnly.stderr)
-  assert.equal(deferredOnly.bySkill['security-audit'].changed, true)
-  assert.ok(deferredOnly.bySkill['security-audit'].deferred)
+  assert.equal(deferredOnly.bySkill.expo.changed, true)
+  assert.ok(deferredOnly.bySkill.expo.deferred)
 
-  const vueChanged = check('vuejs-ai/skills,cloudflare/security-audit-skill')
+  const vueChanged = check('vuejs-ai/skills,expo/skills')
   assert.equal(vueChanged.status, 1, vueChanged.stderr)
   assert.deepEqual(vueChanged.bySkill.vue.changedPaths, ['skills/vue-best-practices'])
   assert.deepEqual(vueChanged.bySkill.vue.commits, [{ sha: 'a1', message: 'Update vue' }])

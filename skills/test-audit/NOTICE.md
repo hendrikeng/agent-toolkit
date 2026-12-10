@@ -13,3 +13,5 @@ Reviewed against revision `3195fba90643c3897c538f2f6891c405331bee9c`. That revis
 Reviewed against revision `caf6a4006332c9ecb42d67640de4247a20947c4e`. The Toolkit adds its rule to test through the caller when a helper test cannot catch a broken caller. The Toolkit keeps one primary test owner for each contract and no repeated regression at each layer, which upstream removed. It also adds a pattern for expected values that a test recomputes with the logic of the code, from `mattpocock/skills` `tdd`.
 
 Reviewed against revision `1d823ecb640480569c085fbe4706d194f4bd2001` on 2026-12-10. That revision removes the line-count baseline from OpenClaw campaign files that the Toolkit does not vendor. The Toolkit keeps its rule to prefer net-negative production code when it removes a test-only seam.
+
+Toolkit change: the last line of `SKILL.md` points to `toolkit-additions.md`. That file is Toolkit text, not upstream text. It points to the trace commands and the trace guide that the installed Playwright ships. When you update from upstream, keep the file and add the pointer line again.

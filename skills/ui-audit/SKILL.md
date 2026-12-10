@@ -81,7 +81,7 @@ After the table, write these short sections:
 
 - Rule changes: each project rule, guard, or exception that conflicts with UI Craft and gives a worse result. For each, give the rule and its file, what UI Craft says, why the change is better for the user, and the exact rule and guard change. Recommend keep or change. A rule with a documented reason that still holds is "keep". `fix all` and `fix <n>` do not apply these items.
 - Decisions for you: findings with more than one correct answer, one line each, with your recommendation.
-- Proposals: the motion opportunities, in the format of their procedure. They are not findings.
+- Proposals: the motion opportunities, in the format of their procedure. They are not findings. If the project has no Storybook and the worst-case states were hard to reach, you can propose Storybook in one line. Name its cost: a new dev dependency, its setup, and stories that the team must keep up to date.
 - Held up: the cases that the target already handles.
 - Not verified: what needs a real device, what you only read from code, and each check that you skipped, with the reason.
 - Cleanup: where the toggle, the stories, and the temporary directory are, and what you remove when the audit ends.

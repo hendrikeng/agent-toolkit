@@ -27,7 +27,7 @@ Put most of your effort here. Be aggressive and creative, and do not stop early.
 1. **Failing test** at the seam that reaches the bug: unit, integration, or end-to-end.
 2. **Curl or HTTP script** against a running dev server.
 3. **CLI call** with a fixture input. Compare stdout with a known-good snapshot.
-4. **Headless browser script** (Playwright or Puppeteer). Drive the UI and assert on DOM, console, or network.
+4. **Headless browser script** (Playwright or Puppeteer). Drive the UI and assert on DOM, console, or network. For a failed Playwright test with a trace, run `npx --no-install playwright trace --help`. If it lists `open` and `actions`, inspect the trace: `open <trace.zip>`, `actions --errors-only`, `action <id>`, `snapshot <id>`, `requests --failed`, `console --errors-only`, `close`. The full guide is `lib/tools/skills/playwright-trace/SKILL.md` in the installed `playwright-core`. If the command is missing, read the error context and the HTML report. Do not upgrade Playwright or install its skills for this.
 5. **Replay of a captured trace.** Save a real request, payload, or event log to disk. Replay it through the code path in isolation.
 6. **Throwaway harness.** Start a small subset of the system, for example one service with mocked dependencies. Run the bug code path with one function call.
 7. **Property or fuzz loop.** If the output is sometimes wrong, run 1000 random inputs and look for the failure mode.

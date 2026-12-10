@@ -17,7 +17,8 @@ A skill is a set of instructions that the agent loads for a type of task. Most s
 | Ponytail | Coding tasks, in full mode: the smallest change that fully solves the task |
 | Test Audit | Writing, changing, reviewing, or auditing tests |
 | Simple English | Markdown documentation, in Plain mode. Also explicit checks of other technical text. |
-| Python, FastAPI, Fastify, Vue, React | Work in that language or framework. React covers Next.js. |
+| Python, FastAPI, Fastify, Vue, React, Expo | Work in that language or framework. React covers Next.js. Expo covers Expo Router and EAS, not React Native without Expo. |
+| Postgres | Work on a PostgreSQL schema, migration, index, or SQL query |
 | UI Craft | Frontend UI work: motion, timing, polish, component choice, and UI text |
 
 To call Ponytail or Test Audit yourself, use `/ponytail full` or `$ponytail full`, and `/test-audit` or `$test-audit`.
@@ -32,7 +33,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | `/ponytail-review` | You want a quality review of one change, commit, or PR |
 | `/ponytail-audit` | You want a health check of the whole repository: every few months, or before a big refactor. It reports findings and changes nothing. |
 | `/ponytail-debt` | You want a list of the `shortcut:` and older `ponytail:` markers that the code still has |
-| `/security-audit` | Before a launch, or after changes to authentication, payment, or permissions. A full audit starts many agents and costs much, so agree on the scope and budget first. |
+| `/security-audit` | Before a launch, or after changes to authentication, payment, or permissions. Also for a security review of one change, or a first threat model file. A full audit starts one reader process for each unit of about 12 files, so agree on the scope and the number of agents first. |
 | `/ui-audit [mode] <target>` | You want a ranked list of UI problems on a screen. Modes: `all` (default), `data`, `motion`, `mobile`, `a11y`, `text`. |
 | `/diagnosing-bugs` | A hard bug, a flaky test, a performance regression, or a first fix that failed |
 | `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
@@ -51,6 +52,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 ### UI skills: when to use what
 
 UI Craft loads for each frontend UI task. It sets the rules for motion, timing, polish, and UI text. Before the agent builds a dropdown, dialog, toast, drawer, or similar component, it uses the component that the project has. If the project has none, the agent recommends one library and waits for your approval.
+If the project has Storybook, the agent adds or updates the story of each shared component that it changes.
 
 This table is adapted from the "Common situations" table of `ask-emil`.
 
@@ -381,7 +383,7 @@ A crash or an existing lock needs manual inspection.
 | Ponytail skill family (four skills) | Upstream v5.3.3, revision `7801d061243d7b753bad0e0b3c057cd250b11755`, vendored without hooks. Local changes are in each `NOTICE.md`. |
 | React | [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) `react-best-practices` at revision `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62`, MIT, automatic for React and Next.js work. Local changes are in `skills/react/NOTICE.md`. |
 | React Doctor | `npx react-doctor@0.9.23`, manual only |
-| Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, MIT, manual only |
+| Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6`, MIT, manual only. Its scripts start agent processes and use the network only after your approval. Local changes are in `skills/security-audit/NOTICE.md`. |
 | Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills): Grill Me at revision `de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e`, Diagnosing Bugs at revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
 | UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `17a34418ac3085aa806f09be5669100ad13117a5`, MIT, UI Craft automatic (with library choice from `pick-ui-library`), UI Audit manual only. Local changes are in each `NOTICE.md`. |
 | Caveman | [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) revision `b4ee71d557d96e3cbc14f88fa6e953a1362865f5`, Apache-2.0, automatic for replies to the user |
@@ -390,11 +392,14 @@ A crash or an existing lock needs manual inspection.
 | FastAPI | [`fastapi/fastapi`](https://github.com/fastapi/fastapi) official skill at revision `91a970723a78d4d7fc0ec91f67a143c5eb61a616`, MIT, automatic for FastAPI work |
 | Fastify | [`mcollina/skills`](https://github.com/mcollina/skills) `fastify`, reviewed at revision `c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7`, MIT, automatic for Fastify work |
 | Vue | [`vuejs-ai/skills`](https://github.com/vuejs-ai/skills) `vue-best-practices` at revision `198f0cd8f7f9c0a3d9b566ccc16de6677519ee78`, MIT, automatic for Vue work. Local changes, including the Vue 2 guard, are in `skills/vue/NOTICE.md`. |
+| Expo | [`expo/skills`](https://github.com/expo/skills) plugin `expo` 1.17.8 at revision `d7589dd9875ad491421babcd1cc530a330cee9d4`, MIT, automatic for Expo work. 13 of 23 skills: `expo-overview` adapted into `SKILL.md`, and 12 others as reference guides. `skills/expo/NOTICE.md` lists the kept and dropped skills. |
+| Postgres | Toolkit-owned skill. Its 12 reference files come from [`supabase/agent-skills`](https://github.com/supabase/agent-skills) `supabase-postgres-best-practices` at revision `c9be0e931b7930f7d02126d04774d904c381e7d7`, MIT, automatic for PostgreSQL schema, migration, and SQL work. Local changes are in `skills/postgres/NOTICE.md`. |
+| Storybook, Playwright | Not vendored. The agent reads the guidance that the installed package ships: `storybook skills` and `playwright-core/lib/tools/skills`. |
 | UI text rules, Database Audit, Ponytail Audit additions | Ideas from prompts by Kitze on [spellbook.to](https://spellbook.to), restated in Toolkit words. Not vendored and not tracked. |
 | uv and Ruff rules in Python | Facts from [`astral-sh/agent-plugins`](https://github.com/astral-sh/agent-plugins) at revision `5909ea5a409ca1c5cd089c5129fcd0c3467cf67f`, Apache-2.0 or MIT, restated in Toolkit words. Not vendored and not tracked. |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
-Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills (`python`, `database-audit`, `product-readiness`, and `ponytail-audit/toolkit-additions.md`) have no upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
+Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills and files (`python`, `database-audit`, `product-readiness`, `ponytail-audit/toolkit-additions.md`, and `test-audit/toolkit-additions.md`) have no upstream. The `postgres` skill is Toolkit-owned too, but its reference files have an upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
 
 ### Upstream check
 

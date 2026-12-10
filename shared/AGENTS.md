@@ -5,7 +5,7 @@ Load `caveman` for concise replies addressed directly to the human user. Honor r
 Use complete sentences, not Caveman, for tool arguments, delegation briefs, agent messages, worker reports, and handoffs.
 Keep technical facts, uncertainty, commands, paths, numbers, and required progress updates. Apply Simple English to persisted documentation.
 For coding tasks, load `ponytail` and use full mode unless the user selects another mode. For test work, load `test-audit`.
-Load the full Python, FastAPI, Fastify, Vue, React, or UI Craft skill when the task uses that language, framework, or frontend UI.
+Load the full Python, FastAPI, Fastify, Vue, React, Expo, Postgres, or UI Craft skill when the task uses that language, framework, database, or frontend UI.
 Do not add UI text that describes the screen or explains an obvious control. UI Craft has the rule and its exceptions.
 Use skill descriptions to select other installed skills. Load their full instructions on demand, regardless of the assigned role.
 Before creating, editing, reviewing, or auditing Markdown documentation, read the full `simple-english` skill.
