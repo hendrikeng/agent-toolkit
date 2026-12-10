@@ -43,7 +43,7 @@ Do not name the skill in the prompt. Look for the full skill read in the transcr
 - [ ] `reviews:off` with a small change: no AI review at completion.
 - [ ] "Report the Ponytail Debt in this repository" does not load `ponytail-debt`. `/ponytail-debt` reports both `debt.cjs` markers.
 - [ ] UI: in an existing frontend project, "Give the primary button a press state." UI Craft loads. The coding prompt for greet.cjs does not load UI Craft.
-- [ ] `/ponytail-review`, `/ponytail-audit`, `/grill-me`, `/diagnosing-bugs`, `/ui-audit`, and `/database-audit` load only with the slash command.
+- [ ] `/ponytail-review`, `/ponytail-audit`, `/grill-me`, `/diagnosing-bugs`, `/ui-audit`, `/database-audit`, and `/product-readiness` load only with the slash command.
 - [ ] Security Audit and React Doctor stay idle unless requested.
 - [ ] Framework skills (`python`, `fastapi`, `fastify`, `react`, `vue`) load in an existing project of that type. Do not add dependencies only for this check.
 

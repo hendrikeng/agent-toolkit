@@ -38,11 +38,13 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
 | `/database-audit` | You suspect slow queries or want an index and query review of a SQL database. Findings only. It measures only on a disposable test database after you agree. |
 | `/react-doctor` | You want a deterministic scan of a React or Next.js project, for example `/react-doctor changed` |
+| `/product-readiness [assess\|drive]` | You take a project to real users. `assess` reports the journeys, a launch checklist, and a ranked plan, and changes only the readiness file. `drive` executes the approved plan in batches. |
 
 ### Simple rule
 
 - Daily work: you do nothing. The automatic skills load.
 - Every few months: run `/ponytail-audit`.
+- Before real users: run `/product-readiness assess`. It names which audits to run.
 - Before a launch: run `/security-audit`.
 - Before a release: run `/ui-audit` on the changed screens.
 
@@ -387,11 +389,12 @@ A crash or an existing lock needs manual inspection.
 | Test Audit | [`openclaw/openclaw`](https://github.com/openclaw/openclaw) `.agents/skills/test-audit`, reviewed at revision `1d823ecb640480569c085fbe4706d194f4bd2001`, MIT, automatic for test work |
 | FastAPI | [`fastapi/fastapi`](https://github.com/fastapi/fastapi) official skill at revision `91a970723a78d4d7fc0ec91f67a143c5eb61a616`, MIT, automatic for FastAPI work |
 | Fastify | [`mcollina/skills`](https://github.com/mcollina/skills) `fastify`, reviewed at revision `c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7`, MIT, automatic for Fastify work |
-| Vue | [`antfu/skills`](https://github.com/antfu/skills) `vue` at revision `d524ed287eef22757297827ce42e3cad88abd20c`, MIT, automatic for Vue work |
+| Vue | [`vuejs-ai/skills`](https://github.com/vuejs-ai/skills) `vue-best-practices` at revision `198f0cd8f7f9c0a3d9b566ccc16de6677519ee78`, MIT, automatic for Vue work. Local changes, including the Vue 2 guard, are in `skills/vue/NOTICE.md`. |
 | UI text rules, Database Audit, Ponytail Audit additions | Ideas from prompts by Kitze on [spellbook.to](https://spellbook.to), restated in Toolkit words. Not vendored and not tracked. |
+| uv and Ruff rules in Python | Facts from [`astral-sh/agent-plugins`](https://github.com/astral-sh/agent-plugins) at revision `5909ea5a409ca1c5cd089c5129fcd0c3467cf67f`, Apache-2.0 or MIT, restated in Toolkit words. Not vendored and not tracked. |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
-Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills (`python`, `database-audit`, and `ponytail-audit/toolkit-additions.md`) have no upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
+Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills (`python`, `database-audit`, `product-readiness`, and `ponytail-audit/toolkit-additions.md`) have no upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
 
 ### Upstream check
 

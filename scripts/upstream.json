@@ -15,5 +15,5 @@
   { "skill": "test-audit", "repo": "openclaw/openclaw", "paths": [".agents/skills/test-audit"], "pin": "1d823ecb640480569c085fbe4706d194f4bd2001" },
   { "skill": "ui-audit", "repo": "emilkowalski/skills", "paths": ["skills/break-ui", "skills/fix-layout-shift", "skills/interrupt-ui", "skills/review-animations", "skills/improve-animations", "skills/remove-animations", "skills/find-animation-opportunities", "skills/mobile-native"], "pin": "17a34418ac3085aa806f09be5669100ad13117a5" },
   { "skill": "ui-craft", "repo": "emilkowalski/skills", "paths": ["skills/animate", "skills/choreograph", "skills/gestures", "skills/animation-performance", "skills/mobile-native", "skills/apple-design", "skills/emil-design-eng", "skills/animate-expo", "skills/animation-vocabulary", "skills/review-animations", "skills/improve-animations", "skills/pick-ui-library", "skills/ask-emil", "performance-cheatsheet.md", "ui-cheatsheet.md"], "pin": "17a34418ac3085aa806f09be5669100ad13117a5" },
-  { "skill": "vue", "repo": "antfu/skills", "paths": ["skills/vue"], "pin": "d524ed287eef22757297827ce42e3cad88abd20c" }
+  { "skill": "vue", "repo": "vuejs-ai/skills", "paths": ["skills/vue-best-practices"], "pin": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78" }
 ]

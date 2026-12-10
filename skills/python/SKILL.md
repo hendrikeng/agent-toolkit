@@ -22,8 +22,12 @@ These files set the rules below.
   Otherwise, use the documented virtual environment and pip workflow.
 - Do not run bare `python` or `pip` in a managed project. They can use the wrong interpreter.
 - Update lock files only through their owning tool. Do not edit them by hand.
+- If the lock file must not change, for example in CI or a check, use `uv sync --locked`. It fails when `uv.lock` is out of date.
+- Run a tool that the project declares through the project, for example `uv run ruff`. Use `uvx` only for a well-known standalone tool that the project does not declare. `uvx` runs packages from PyPI by name, so a wrong name can run unknown code.
 - Run only the formatter, linter, type checker, and test runner that the project configures.
   Do not add or migrate tool configuration unless the user asks.
+- Do not format a file that the project has not formatted. If `ruff format --diff` changes most of a file, the project does not use that formatter for it.
+- Apply `ruff check --fix` only to the files that you edit, unless the user asks for a wider fix.
 - Run the narrowest check first, for example `uv run pytest path/test_x.py::test_name` or `uv run ruff check path`.
 
 ## Types

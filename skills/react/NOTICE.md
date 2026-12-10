@@ -50,3 +50,4 @@ SOFTWARE.
 - All files: trailing whitespace is removed, so `git diff --check` passes.
 - `rules/advanced-use-latest.md` is removed. It said that `useEffectEvent` gives a stable callback ref, which contradicts `advanced-effect-event-deps`. `advanced-event-handler-refs` covers the same pattern. Its Quick Reference line is removed, and the rule count is 69.
 - `SKILL.md`: A line before "When to Apply" limits the rules to code that the agent writes or changes, and limits the `js-*` rules to a measured hot path.
+- `SKILL.md`: A line before "When to Apply" says that in a Next.js repository, the docs in `node_modules/next/dist/docs/` and the `nextjs-agent-rules` block in the project `AGENTS.md` take precedence over these rules. Next.js 16 writes that block with `next dev` and bundles the docs in the `next` package.

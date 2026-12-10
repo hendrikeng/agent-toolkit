@@ -11,7 +11,7 @@ Use skill descriptions to select other installed skills. Load their full instruc
 Before creating, editing, reviewing, or auditing Markdown documentation, read the full `simple-english` skill.
 This includes README.md, AGENTS.md, CLAUDE.md, SKILL.md, and Markdown prompt files. Use Plain mode unless the user requests Strict mode.
 Apply it to prose. Preserve code blocks, inline code, commands, identifiers, paths, and quoted output.
-Security Audit, React Doctor, Grill Me, Diagnosing Bugs, UI Audit, and Database Audit are explicit-request only.
+Security Audit, React Doctor, Grill Me, Diagnosing Bugs, UI Audit, Database Audit, and Product Readiness are explicit-request only.
 Full skills load on demand. Instructions do not grant permissions.
 Ponytail Review, Audit, and Debt run only on explicit requests. They do not change the active mode.
 Use blockquotes only for quotations or an explicit user request.

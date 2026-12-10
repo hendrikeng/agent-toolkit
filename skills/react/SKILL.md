@@ -11,6 +11,8 @@ metadata:
 
 Comprehensive performance optimization guide for React and Next.js applications, maintained by Vercel. Contains 69 rules across 8 categories, prioritized by impact to guide automated refactoring and code generation.
 
+In a Next.js repository, the docs that Next.js bundles in `node_modules/next/dist/docs/` and the `nextjs-agent-rules` block in the project `AGENTS.md` take precedence over these rules.
+
 Apply these rules only to code that you write or change. Use the `js-*` micro-optimization rules only on a measured hot path.
 
 ## When to Apply
