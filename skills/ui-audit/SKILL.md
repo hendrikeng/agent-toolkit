@@ -1,6 +1,6 @@
 ---
 name: ui-audit
-description: Invoke only when the user explicitly requests it. Audit a screen, route, or app for worst-case data, layout shift, mobile web problems, animation craft, design polish, interruptions, needless motion, motion opportunities, and basic accessibility. Returns one ranked findings table and waits for the user to choose fixes.
+description: Invoke only when the user explicitly requests it. Audit a screen, route, or app for worst-case data, layout shift, mobile web problems, animation craft, design polish, interruptions, needless motion, motion opportunities, basic accessibility, and needless UI text. Returns one ranked findings table and waits for the user to choose fixes.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ This skill checks a UI target and reports findings with a fix for each. It is no
 
 ## Scope
 
-This skill checks worst-case data, layout shift, mobile web behavior, motion, and visual polish. The `a11y` mode adds a short accessibility pass: the accessibility tools of the project and three manual checks. It does not replace a full accessibility audit. Except for what the project tools report, it does not check keyboard and focus order, ARIA, screen readers, color contrast, or forced-colors mode.
+This skill checks worst-case data, layout shift, mobile web behavior, motion, visual polish, and UI text. The `a11y` mode adds a short accessibility pass: the accessibility tools of the project and three manual checks. It does not replace a full accessibility audit. Except for what the project tools report, it does not check keyboard and focus order, ARIA, screen readers, color contrast, or forced-colors mode.
 
 ## Modes
 
@@ -23,6 +23,7 @@ This skill checks worst-case data, layout shift, mobile web behavior, motion, an
 | `motion` | Animation review, interruption, needless motion, motion opportunities |
 | `mobile` | Mobile web |
 | `a11y` | Accessibility |
+| `text` | UI text |
 
 | Check | Procedure |
 | --- | --- |
@@ -34,6 +35,7 @@ This skill checks worst-case data, layout shift, mobile web behavior, motion, an
 | Interruption | [references/interrupt-ui.md](references/interrupt-ui.md) |
 | Needless motion | [references/remove-animations.md](references/remove-animations.md) |
 | Accessibility | Run the accessibility tools that the project already has on the target, for example `@axe-core/playwright`, the Storybook a11y addon, `eslint-plugin-jsx-a11y`, or `eslint-plugin-vuejs-accessibility`. If the project has none, report the automated part as not done. Then check by hand: a visible focus ring (`:focus-visible`) on each control, focus that returns to the trigger after a dialog, drawer, or menu closes, and reduced motion. |
+| UI text | The remove list and the keep list in [the UI text reference of UI Craft](../ui-craft/references/ui-text.md). Read each state of the target: filled, empty, first run, error. Report each text that fails the delete test, with "delete" or the shorter text as the fix. Group the same pattern in one shared component into one row with a count. Also report a keep-list text that is missing, for example an action that cannot be undone and does not say so. Text that a project rule, a legal requirement, or a guard test requires goes under "Rule changes". |
 | Motion opportunities | [references/find-animation-opportunities.md](references/find-animation-opportunities.md) (read-only proposals) |
 
 ## Rules
@@ -62,8 +64,8 @@ This skill checks worst-case data, layout shift, mobile web behavior, motion, an
 | Severity | Meaning | Upstream labels |
 | --- | --- | --- |
 | High | Content is unreadable or wrong, an action is unreachable, a control moves while the user taps it, or motion breaks the feel (motion on keyboard or high-frequency actions, `ease-in` or `scale(0)` on UI without a documented project reason) | Broken, Mis-tap, feel-breaking regression |
-| Medium | A visible defect: a jump, a squished layout, an interruption that jumps or blocks, missing reduced motion, an animated layout property | Ugly, Jump |
-| Low | Small or future risk: jitter, no length limit, no fallback, polish | Fragile, Jitter |
+| Medium | A visible defect: a jump, a squished layout, an interruption that jumps or blocks, missing reduced motion, an animated layout property, text that pushes the main data or action off the first screen, or a missing statement of a result that cannot be undone | Ugly, Jump |
+| Low | Small or future risk: jitter, no length limit, no fallback, polish, needless text | Fragile, Jitter |
 
 Rank by severity. Inside a severity, put the surfaces that users see most often first.
 

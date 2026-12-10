@@ -1,12 +1,83 @@
 # Agent Toolkit
 
-One shared skill collection for Codex and Claude Code, in native Paseo or a terminal. Start with normal provider commands.
+One shared skill collection for Codex and Claude Code, in native Paseo or a terminal. You start sessions with the normal provider commands.
 
 The Toolkit has three parts: task skills in `skills/`, a small shared instruction block in `shared/AGENTS.md`, and host guidance in `shared/hosts/`.
-It supplies no custom permission engine, provider sandbox, Git wrapper, or executable coding-guidance hook.
+It supplies no custom permission engine, provider sandbox, Git wrapper, or executable coding-guidance hook. Instructions guide the model. They do not enforce permissions.
 
-Replies addressed directly to the human user use the pinned [Caveman skill](skills/caveman/SKILL.md) by default. Use `normal mode` to stop it.
-Tool arguments, delegation briefs, agent messages, worker reports, and handoffs use complete sentences, not Caveman. Persisted documentation uses Simple English.
+## Which skill when
+
+A skill is a set of instructions that the agent loads for a type of task. Most skills load automatically. A few run only when you call them.
+
+### Automatic: nothing to do
+
+| Skill | What it does |
+|---|---|
+| Caveman | Short replies to you. Say `normal mode` to stop it. Tool arguments, agent messages, and handoffs use complete sentences. |
+| Ponytail | Coding tasks, in full mode: the smallest change that fully solves the task |
+| Test Audit | Writing, changing, reviewing, or auditing tests |
+| Simple English | Markdown documentation, in Plain mode. Also explicit checks of other technical text. |
+| Python, FastAPI, Fastify, Vue, React | Work in that language or framework. React covers Next.js. |
+| UI Craft | Frontend UI work: motion, timing, polish, component choice, and UI text |
+| Native code review | Runs at a commit, push, PR, merge, or ship boundary that you request, only for risky changes. See [Reviews](#reviews). |
+
+### On request
+
+Call these skills with the provider syntax: `/name` in Claude Code, `$name` in Codex.
+
+| Command | Use when |
+|---|---|
+| `/ponytail-review` | You want a quality review of one change, commit, or PR |
+| `/ponytail-audit` | You want a health check of the whole repository: every few months, or before a big refactor. It reports findings and changes nothing. |
+| `/ponytail-debt` | You want a list of the `shortcut:` and older `ponytail:` markers that the code still has |
+| `/security-audit` | Before a launch, or after changes to authentication, payment, or permissions. A full audit starts many agents and costs much, so agree on the scope and budget first. |
+| `/ui-audit [mode] <target>` | You want a ranked list of UI problems on a screen. Modes: `all` (default), `data`, `motion`, `mobile`, `a11y`, `text`. |
+| `/diagnosing-bugs` | A hard bug, a flaky test, a performance regression, or a first fix that failed |
+| `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
+| `/react-doctor` | You want a deterministic scan of a React or Next.js project, for example `/react-doctor changed` |
+
+### Simple rule
+
+- Daily work: you do nothing. The automatic skills load.
+- Every few months: run `/ponytail-audit`.
+- Before a launch: run `/security-audit`.
+- Before a release: run `/ui-audit` on the changed screens.
+
+### UI skills: when to use what
+
+UI Craft loads for each frontend UI task. It sets the rules for motion, timing, polish, and UI text. Before the agent builds a dropdown, dialog, toast, drawer, or similar component, it uses the component that the project has. If the project has none, the agent recommends one library and waits for your approval.
+
+This table is adapted from the "Common situations" table of `ask-emil`.
+
+| You say | What to do |
+|---|---|
+| "Build this screen", "animate this", "it stutters", "it does not follow my finger", "what is that bouncy thing called?" | Ask the agent. UI Craft loads. |
+| "Which library should I use?" or "I need a toast" | Ask the agent. It recommends one library and waits for approval. |
+| "Give me a few options" | Ask the agent for two or three versions. The upstream `prototype` skill is not vendored. |
+| "Stop making that mistake" | Ask the agent to add the rule to the design documents of the project. The upstream `learn-taste` skill is not vendored. |
+| "Polish this screen" or "make the app feel better" | `/ui-audit <screen>` |
+| "Try the worst case" or "the page jumps while it loads" | `/ui-audit data <screen>` |
+| "Does this animation feel right?", "it jumps when I click quickly", "too much is moving" | `/ui-audit motion <screen>` |
+| "It works in Chrome but feels wrong on my phone" | `/ui-audit mobile <screen>` |
+| "Check the accessibility of this screen" | `/ui-audit a11y <screen>`. It runs the accessibility tools of the project and three manual checks. It is not a full accessibility audit. |
+| "This screen has too much text" | `/ui-audit text <screen>` |
+
+## Reviews
+
+Automatic reviews run only when you request a commit, push, PR, merge, or ship boundary. The agent first inspects the change and runs focused deterministic checks.
+
+- A native code review runs for authentication, security, secrets, money, persisted data, schemas, migrations, concurrency, public APIs, installation, upgrades, release machinery, or at least 200 changed non-test, non-documentation lines.
+- An unchanged bundle gets one review. After an accepted review fix, the agent runs the affected checks and that review again.
+- `reviews:off` stops automatic reviews and `reviews:auto` restores them. Explicit reviews stay available. There are no Git review hooks.
+
+The reviewer matches the provider family of the requesting agent. Other families use Codex. Claude uses `/code-review medium` with `opus`, the newest Opus model. Codex uses `codex exec review` with `gpt-6.1-sol` at medium reasoning. A review takes about 1 to 4 minutes.
+The [code review commands](docs/code-review.md) give the exact commands, tool limits, and the pre-push secret scan.
+Native reviews replaced AutoReview on 2026-11-14 (8 of 14 known bugs found, against 1).
+
+Findings are advice. The agent verifies each one, fixes confirmed correctness, security, and data-loss problems in scope, and reports the others as follow-ups.
+If the reviewer fails, the agent reports it. A switch to another provider needs your explicit authorization. The agent does not retry after a permission denial or rejection.
+Codex automatic approval review is separate and can reject reviewer network access.
+Normal installation adds an authorization for the normal model requests of the native reviewer to the installed instruction block. `--preserve-permissions` leaves it out. Earlier task-specific transmission blocks stay binding until the user revokes them.
 
 ## Install and start
 
@@ -22,13 +93,8 @@ npm ci --prefix shared --ignore-scripts --no-audit --no-fund
 ./install.sh
 ```
 
-To keep your current provider permissions, use:
-
-```sh
-./install.sh --preserve-permissions
-```
-
-The installer refuses noninteractive invocation. Do not run it from an agent to repair that agent's security boundary.
+To keep your current provider permissions, use `./install.sh --preserve-permissions`.
+The installer refuses noninteractive invocation. Do not run it from an agent to repair the security boundary of that agent.
 
 Normal installation changes the selected `CODEX_HOME` and `CLAUDE_CONFIG_DIR` (normal defaults when not set):
 
@@ -41,12 +107,7 @@ Normal installation changes the selected `CODEX_HOME` and `CLAUDE_CONFIG_DIR` (n
 
 `--preserve-permissions` skips the permission and network changes. A Claude deny rule for `api.anthropic.com`, Codex named permission profiles, or other Codex filesystem modes stop normal installation. Use `--preserve-permissions` or reconcile them first.
 
-Source edits do not deploy until a human installs again. Add `~/.local/bin` to `PATH` for the helpers. Restart old sessions, then use:
-
-```sh
-codex
-claude
-```
+Source edits do not deploy until a human installs again. Add `~/.local/bin` to `PATH` for the helpers. Restart old sessions, then run `codex` or `claude`.
 
 ### Provider discovery
 
@@ -57,95 +118,9 @@ claude
 
 The installer honors `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, and `PASEO_HOME`, and also adds guidance to existing `~/.codex-accounts/*/` homes.
 It stops if `AGENTS.override.md` would hide the Codex block. Install with the same overrides that you use to start a provider. Each home keeps its own links and records.
+Codex CLI account selection is independent, for example `CODEX_HOME="$HOME/.codex-accounts/work" codex`. Run installation again after you create a new account home.
 
-Codex CLI account selection is independent:
-
-```sh
-CODEX_HOME="$HOME/.codex-accounts/work" codex
-```
-
-Run installation again after you create a new account home.
-
-### Startup instructions and full skills
-
-The [shared block](shared/AGENTS.md) loads through the native instruction files.
-It tells the agent to load Ponytail full for coding, Test Audit for test work, and Simple English (Plain mode) before Markdown documentation work. It also sets review gates, database-test precautions, and host guidance.
-The agent reads a full `SKILL.md` only when the task needs it. Instructions guide the model. They do not enforce permissions.
-
-| Provider | Ponytail | Test Audit |
-|---|---|---|
-| Codex | `$ponytail full` | `$test-audit` |
-| Claude Code | `/ponytail full` | `/test-audit` |
-
-## Skills and review policy
-
-| Skill | When to use it |
-|---|---|
-| Caveman | Always on for replies to the human user; agent communication and tool arguments use complete sentences |
-| Ponytail | Coding tasks; full mode prefers the smallest correct solution |
-| Test Audit | Writing, changing, reviewing, or auditing tests |
-| Python, FastAPI, Fastify, Vue, React | Work in that language or framework. React covers Next.js. |
-| Simple English | Automatic for Markdown documentation; explicit checks of other technical text |
-| Ponytail Review | Explicit request only (`/ponytail-review`); quality review of a change |
-| Ponytail Audit | Explicit request only (`/ponytail-audit`); quality audit of the whole repository, findings only |
-| Ponytail Debt | Explicit report of `shortcut:` and older `ponytail:` markers |
-| Security Audit | Explicit request only (`/security-audit`); Cloudflare's security guidance |
-| Grill Me | Explicit request only (`/grill-me`); interview about a plan until each decision has an answer |
-| Diagnosing Bugs | Explicit request only (`/diagnosing-bugs`); feedback-loop procedure for hard bugs, flaky tests, and performance regressions |
-| UI Craft | Automatic for frontend UI work: components, styling, interactions, and motion |
-| UI Audit | Explicit request only (`/ui-audit`); worst-case data, layout shift, interruption, animation, mobile, and accessibility checks with one ranked findings table |
-| React Doctor | Explicit request only; pinned deterministic React scan |
-
-Manual skills use the provider syntax:
-
-```text
-Claude: /react-doctor changed
-Codex:  $react-doctor changed
-```
-
-### UI skills: when to use what
-
-UI Craft loads automatically for each frontend UI task. You do not call it. It sets the motion, timing, and polish rules. It also selects components: before the agent builds a dropdown, dialog, toast, drawer, or similar component, it uses the component that the project has. If the project has none, the agent recommends one library and waits for your approval.
-
-UI Audit runs only when you call it. In Codex, write `$ui-audit` instead of `/ui-audit`. The table is adapted from the "Common situations" table of `ask-emil`.
-
-| You say | What to do |
-|---|---|
-| "Build this screen" or "change this component" | Ask the agent. UI Craft loads. |
-| "Which library should I use?" or "I need a toast" | Ask the agent. It recommends one library and waits for approval. |
-| "Animate this" | Ask the agent. |
-| "These should come in one after another" | Ask the agent. |
-| "It does not follow my finger" | Ask the agent. |
-| "It stutters" | Ask the agent. |
-| "What is that bouncy thing called?" | Ask the agent. |
-| "Give me a few options" | Ask the agent for two or three versions. The upstream `prototype` skill is not vendored. |
-| "Polish this screen" or "make the app feel better" | `/ui-audit <screen>` |
-| "Try the worst case" | `/ui-audit data <screen>` |
-| "The page jumps while it loads" | `/ui-audit data <screen>` |
-| "Does this animation feel right?" | `/ui-audit motion <screen>` |
-| "It jumps when I click quickly" | `/ui-audit motion <screen>` |
-| "Too much is moving" or "what could animate here?" | `/ui-audit motion <screen>` |
-| "It works in Chrome but feels wrong on my phone" | `/ui-audit mobile <screen>` |
-| "Check the accessibility of this screen" | `/ui-audit a11y <screen>`. It runs the accessibility tools of the project and three manual checks. It is not a full accessibility audit. |
-| "Stop making that mistake" | Ask the agent to add the rule to the design documents of the project. The upstream `learn-taste` skill is not vendored. |
-
-A full Security Audit starts many agents and can cost much. Agree on the scope and budget with the user first.
-
-Automatic reviews run only when the user requests a commit, push, PR, merge, or ship boundary. First inspect the change and run focused deterministic checks.
-
-- Native code review: authentication, security, secrets, money, persisted data, schemas, migrations, concurrency, public APIs, installation, upgrades, release machinery, or at least 200 changed non-test, non-documentation lines.
-- Review an unchanged bundle once. After an accepted review fix, run the affected checks and that review again.
-- `reviews:off` stops automatic reviews and `reviews:auto` restores them. Explicit reviews stay available. There are no Git review hooks.
-
-The reviewer matches the provider family of the requesting agent. Other families use Codex. Claude uses `/code-review medium` with `opus`, the newest Opus model. Codex uses `codex exec review` with `gpt-6.1-sol` at medium reasoning.
-The [code review commands](docs/code-review.md) give the exact commands, tool limits, and the pre-push secret scan. A review takes about 1-4 minutes.
-Native reviews replaced AutoReview on 2026-11-14 (8 of 14 known bugs found, against 1).
-
-Findings are advice. Verify each one. Fix confirmed correctness, security, and data-loss problems in scope, and report the others as follow-ups.
-If the reviewer fails, report it. A switch to another provider needs explicit user authorization. Do not retry after a permission denial or rejection.
-Codex automatic approval review is separate and can reject reviewer network access.
-
-Normal installation adds an authorization for the native reviewer's normal model requests to the installed instruction block. `--preserve-permissions` leaves it out. Earlier task-specific transmission blocks stay binding until the user revokes them.
+The [shared block](shared/AGENTS.md) loads through these native instruction files. It tells the agent which skills to load, and sets review gates, database-test precautions, and host guidance. The agent reads a full `SKILL.md` only when the task needs it.
 
 ## Native Paseo
 
@@ -156,16 +131,12 @@ The startup block must reach the provider homes that Paseo uses. Inspect the ove
 printenv CODEX_HOME CLAUDE_CONFIG_DIR PASEO_HOME
 ```
 
-Host guidance comes from the ownership context of the session, not from installed binaries. If the owner is unclear, ask before delegation, browser control, handoff, or cleanup. A resumed session keeps its owner.
+Host guidance comes from the ownership context of the session, not from installed binaries. If the owner is unclear, the agent asks before delegation, browser control, handoff, or cleanup. A resumed session keeps its owner.
 The [Paseo worktree guide](docs/paseo-worktrees.md) covers project setup, cross-repository workers, previews, service pairs, and cleanup.
 
 ### Profiles and setup
 
-After installation, run this command on the daemon machine with the intended local `PASEO_HOME`:
-
-```sh
-./setup-paseo.sh
-```
+After installation, run `./setup-paseo.sh` on the daemon machine with the intended local `PASEO_HOME`.
 
 It adds up to six missing presets for each provider family. Select an account alias and a permission mode, or enter `-` to skip a family. Customized profiles stay unchanged, and private backups protect recovery.
 It also offers:
@@ -191,12 +162,12 @@ Create only the profiles that you use. In Paseo, select Codex Auto-review mode t
 | Toolkit High - Claude Fable Adviser | `claude-fable-5-2` | High | Existing non-`plan` mode | Hard decisions that the Opus Orchestrator consults |
 
 Medium is the routine default. Select High before a difficult assignment. Fable 5.2 costs two times more per API token than Opus 5.5.
-The Opus Orchestrator consults the Fable Adviser for hard decisions, after Anthropic's advisor strategy. The built-in `/advisor fable` tool is optional per session; see the [profile guide](docs/paseo-profiles.md#fable).
+The Opus Orchestrator consults the Fable Adviser for hard decisions, after the advisor strategy of Anthropic. The built-in `/advisor fable` tool is optional per session. See the [profile guide](docs/paseo-profiles.md#fable).
 To make Opus the default for native subagents, set `CLAUDE_CODE_SUBAGENT_MODEL` to `claude-opus-5-5` in the `env` block of the Claude `settings.json`.
 
 Workers use the provider family and account alias of the Orchestrator unless the user requests another.
 A profile name does not set permissions, and native Plan mode is not a read-only sandbox. Verify effective settings in a fresh session.
-The [profile guide](docs/paseo-profiles.md) gives the profile table, the steps to create and update profiles, and notes on effort and Fable. The [role instructions](shared/hosts/paseo-roles.md) give the text for each role. The [canonical presets](shared/hosts/paseo-profiles.json) supply the values.
+The [profile guide](docs/paseo-profiles.md) gives the steps to create and update profiles, and notes on effort and Fable. The [role instructions](shared/hosts/paseo-roles.md) give the text for each role. The [canonical presets](shared/hosts/paseo-profiles.json) supply the values.
 
 ### Paseo tool trust
 
@@ -208,11 +179,10 @@ It approves only these Paseo MCP tools, for Codex and Claude:
 - `create_workspace` and `rename_workspace`.
 
 For Claude, it also approves `create_agent`, `update_agent`, and `set_agent_mode` when the call names a safe mode. No mode, `bypassPermissions`, `full-access`, or an unknown mode gets a prompt. For Codex, these three tools always prompt.
-For Claude, it also approves `Edit`, `Write`, and `MultiEdit` on a Markdown auto-memory note of the agent's own project: `<root>/projects/<project>/memory/<note>.md`.
+For Claude, it also approves `Edit`, `Write`, and `MultiEdit` on a Markdown auto-memory note of the own project of the agent: `<root>/projects/<project>/memory/<note>.md`.
 `<root>` is `~/.claude` or `~/.paseo/zerosub/homes/<home>`. `<project>` is the Claude Code name for the agent working directory, for example `-Users-me-Code-app` for `/Users/me/Code/app`.
 For an agent in a Paseo worktree, `<project>` can also be the name for the project root in the Paseo project registry. Claude Code keeps worktree memory under the main checkout.
-The agent must be in a mode that allows edits, not plan mode. The path must contain no symlink, except a Paseo home `projects` link to `~/.claude/projects`.
-An existing note must be a regular file with one link.
+The agent must be in a mode that allows edits, not plan mode. The path must contain no symlink, except a Paseo home `projects` link to `~/.claude/projects`. An existing note must be a regular file with one link.
 All other tools and approvals stay unchanged, including `send_agent_prompt`, terminal and browser tools, `kill_agent`, and `archive_workspace`.
 
 The plugin logs each request that it does not approve to `~/.local/share/agent-toolkit/permission-log.jsonl`. It sets the log to mode 0600 and its directory to mode 0700.
@@ -232,8 +202,8 @@ Verify `running` status with `paseo plugin ls`. Disable it with `paseo plugin di
 
 Recommended setup: run sessions in auto mode (the Toolkit profiles use it), with the Claude sandbox off.
 In auto mode, the auto-mode classifier reviews each shell command before it runs, and Claude Code never auto-approves `rm` or `rmdir` on critical paths such as the home folder.
-Auto mode asks the user only for protected paths, ask rules, and explicit questions. The Paseo tool-trust plugin approves agents' own memory notes, and its permission log shows what still asks.
-Do not use `bypassPermissions` mode for unattended work: it skips the classifier.
+Auto mode asks the user only for protected paths, ask rules, and explicit questions. The Paseo tool-trust plugin approves the own memory notes of agents, and its permission log shows what still asks.
+Do not use `bypassPermissions` mode for unattended work. It skips the classifier.
 The sandbox is optional. On macOS it blocks Chromium, SSH keys, and database drivers that cannot use its proxy, so these commands need the escape each time.
 Keep a backup of the machine, such as Time Machine, because neither mode is an OS boundary without the sandbox.
 
@@ -253,10 +223,10 @@ Read(//**/.env.production)   Read(//**/.env.staging)   Read(//**/.env.test)   Re
 ```
 
 Each rule also has an `Edit(...)` form. The `//` prefix anchors a rule at the file system root, so it matches these files in every folder.
-A rule with only `**/` matches below the session's working directory only.
+A rule with only `**/` matches below the working directory of the session only.
 `.env.example`, `.env.sample`, and `.env.template` stay readable. The installer adds only missing rules and keeps your rules.
 
-The rules stop Claude's file tools and the shell file commands that Claude Code recognizes, such as `cat`, `head`, and `sed`, and redirections.
+The rules stop the file tools of Claude and the shell file commands that Claude Code recognizes, such as `cat`, `head`, and `sed`, and redirections.
 They do not stop a program that opens the file itself, for example an app or a test that loads its own `.env` at runtime.
 The rules apply to Claude only. Codex can deny reads only in a named permission profile (`default_permissions`), which cannot be combined with the `sandbox_mode` setting that the installer writes.
 
@@ -288,20 +258,23 @@ If you remove a root outside `~/Code` from the file, also remove it from `sandbo
 
 Agents call the helpers by full path, for example `/Users/<name>/.local/bin/pg-test start`, as a separate call. With the Claude sandbox on, it blocks `pg-test start`, `agent-stop`, and `agent-awake`, and the agent retries the call with the reviewed escape.
 
+| Command | What it does |
+|---|---|
+| `agent-awake`, `agent-sleep` | Keep the Mac awake during agent work, and release it. Aliases: `paseo-awake`, `paseo-sleep`. |
+| `agent-display-off` | Turn off the displays after three seconds |
+| `agent-heavy -- <command>` | Run a heavy check in a machine-wide slot |
+| `agent-stop <pid>`, `agent-stop --port <port>` | Stop a server from an earlier call |
+| `pg-test` | Create and remove disposable PostgreSQL 18 databases |
+| `paseo-service` | Record cross-workspace service pairs |
+
 ### Keep the Mac awake
 
-Run `agent-awake` before agent work and `agent-sleep` when finished (aliases `paseo-awake` and `paseo-sleep`). `agent-awake --status` shows the hold.
-`agent-awake` installs the LaunchAgent `~/Library/LaunchAgents/com.agent-toolkit.awake.plist`, which runs `caffeinate -i` until `agent-sleep` removes it, also across restarts. The screen can still turn off.
-`agent-display-off` turns off the displays after three seconds. It does not change the sleep settings or the hold.
+`agent-awake --status` shows the hold. `agent-awake` installs the LaunchAgent `~/Library/LaunchAgents/com.agent-toolkit.awake.plist`, which runs `caffeinate -i` until `agent-sleep` removes it, also across restarts. The screen can still turn off.
+`agent-display-off` does not change the sleep settings or the hold.
 
 ### Heavy local checks
 
-`agent-heavy` is a machine-wide semaphore for typechecks, linters, test suites, and builds:
-
-```sh
-agent-heavy -- pnpm run typecheck
-```
-
+`agent-heavy` is a machine-wide semaphore for typechecks, linters, test suites, and builds, for example `agent-heavy -- pnpm run typecheck`.
 It waits for a free slot without a time limit, then returns the exit code of the command. While it waits, it prints the slot holders to stderr every 30 seconds. If it cannot lock a slot, it warns and runs the command directly.
 
 | Variable | Effect |
@@ -316,7 +289,7 @@ Do not add `agent-heavy` to `excludedCommands`, because it runs any command.
 
 ### Stop background processes
 
-Use `agent-stop <pid>` or `agent-stop --port <port>` to stop a server from an earlier call. With the Claude sandbox on, it blocks those signals, so run `agent-stop` through the escape. See [the sandbox guide](docs/claude-sandbox.md#stop-background-processes).
+With the Claude sandbox on, the sandbox blocks the signals of `agent-stop`, so run `agent-stop` through the escape. See [the sandbox guide](docs/claude-sandbox.md#stop-background-processes).
 
 ### Disposable PostgreSQL
 
@@ -335,11 +308,11 @@ All start modes create PostgreSQL 18 fixtures with IDs `pg18-…`. Homebrew Post
 
 | Profile | Fixture role permissions |
 |---|---|
-| `start` | Restricted `toolkit_test` database owner; no role creation or RLS bypass |
+| `start` | Restricted `toolkit_test` database owner, no role creation or RLS bypass |
 | `start-migration` | Same owner with `CREATEROLE`, without `BYPASSRLS` |
 | `start-admin` | Same owner with `CREATEROLE` and `BYPASSRLS` |
 
-Roles are never superusers. Use the returned URL only in the test process. Files stay under the session's temporary directory, so use the same root for `status` and `stop`.
+Roles are never superusers. Use the returned URL only in the test process. Files stay under the temporary directory of the session, so use the same root for `status` and `stop`.
 `stop` removes the database files, socket, and log, and is safe to repeat. Garbage collection stops ownerless fixtures after two hours. Only a human terminal runs `gc`.
 If PostgreSQL reports denied shared-memory initialization, use the native approval path or a trusted human terminal.
 
@@ -375,7 +348,7 @@ Then run `./setup-paseo.sh` for profile changes (see [profile updates](docs/pase
 Stop active providers before installation. A read-only preflight stops before deployment when a resource, instruction block, or active Ponytail plugin has unclear ownership.
 Do not clear a directory or the receipt to resolve a conflict. There is no blanket uninstall command.
 
-If preflight names an active Ponytail registration, back up the file and disable only that registration. For Claude's default configuration:
+If preflight names an active Ponytail registration, back up the file and disable only that registration. For the default Claude configuration:
 
 ```sh
 cp -p ~/.claude/settings.json \
@@ -409,17 +382,24 @@ A crash or an existing lock needs manual inspection.
 
 Other vendored skills keep their revisions and licenses beside the skill. Change pins in source, run the checks, then install again.
 
-To see upstream changes since each pin, run `node scripts/check-upstream.cjs` (add `--json` for machine-readable output). It uses your `gh` and `npm` logins and changes no files. A skill has changes when the Git object SHA of one of its upstream paths differs between the pin and the current upstream commit. Exit code 0 means no changes, or changes only in entries with a `deferred` reason in `scripts/upstream.json`. Exit code 1 means at least one other skill has upstream changes, and 2 means at least one check failed.
+### Upstream check
+
+To see upstream changes since each pin, run `node scripts/check-upstream.cjs`. Add `--json` for machine-readable output. It uses your `gh` and `npm` logins and changes no files.
+A skill has changes when the Git object SHA of one of its upstream paths differs between the pin and the current upstream commit.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | No changes, or changes only in entries with a `deferred` reason in `scripts/upstream.json` |
+| 1 | At least one other skill has upstream changes |
+| 2 | At least one check failed |
+
 Each vendored copy has local changes, so you update a skill by hand. When you change a pin in a `NOTICE.md` file, change `scripts/upstream.json` in the same commit. `./verify.sh` fails when the two files differ.
 A Paseo schedule, "Weekly upstream skill check", runs this check every Monday at 08:00 Berlin time. If a skill changed, an adviser reads the diff and recommends update, port one part, or skip. It also lists new skills in `emilkowalski/skills` and `mattpocock/skills`. It fast-forwards a clean checkout with `git pull --ff-only` and changes nothing else. The schedule is host configuration and is not stored in this repository.
-From `emilkowalski/skills`, UI Craft and UI Audit include 16 of 22 skills, and the README usage table adapts `ask-emil`. `skills/ui-craft/NOTICE.md` lists the six skills that are not vendored and the reasons.
+From `emilkowalski/skills`, UI Craft and UI Audit include 16 of 22 skills, and the UI usage table above adapts `ask-emil`. `skills/ui-craft/NOTICE.md` lists the six skills that are not vendored and the reasons.
 
 ## Verification and limits
 
-```sh
-./verify.sh
-```
-
+Run `./verify.sh`.
 Fixture checks cover installation, preservation of settings and accounts, Paseo setup, refusal of unclear ownership, backups, and PostgreSQL lifecycle. They substitute downloads, PostgreSQL processes, and Paseo persistence.
 They do not prove a provider security boundary, model adherence, a live review, live Paseo CLI support, or real Docker and PostgreSQL startup. Use [Toolkit acceptance](docs/toolkit-acceptance.md) in fresh sessions for these.
 `~/Code/.agent-toolkit-scratch` is a legacy location that some project scripts still use.

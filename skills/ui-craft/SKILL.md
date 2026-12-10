@@ -1,6 +1,6 @@
 ---
 name: ui-craft
-description: Craft rules for frontend UI. Use when you build, change, or review frontend UI, such as components, styling, layout, interactions, transitions, animations, gestures, mobile web, or React Native and Expo motion. Covers when to animate, timing, interruption, reduced motion, and polish. Not for backend, API, database, or other non-UI work.
+description: Craft rules for frontend UI. Use when you build, change, or review frontend UI, such as components, styling, layout, interactions, transitions, animations, gestures, mobile web, or React Native and Expo motion. Covers when to animate, timing, interruption, reduced motion, polish, and UI text. Not for backend, API, database, or other non-UI work.
 ---
 
 # UI Craft
@@ -9,7 +9,7 @@ These rules make an interface feel fast and physical. Read this file for each fr
 
 ## Scope
 
-This skill covers motion, timing, interaction feel, component choice, mobile web behavior, and visual polish. It covers the access parts of motion and hover: reduced motion and hover on touch screens. It does not cover keyboard and focus order, ARIA, screen readers, color contrast, or forced-colors mode. Use the accessibility rules and tools of the project for those. `/ui-audit a11y` runs them on request.
+This skill covers motion, timing, interaction feel, component choice, mobile web behavior, visual polish, and UI text. It covers the access parts of motion and hover: reduced motion and hover on touch screens. It does not cover keyboard and focus order, ARIA, screen readers, color contrast, or forced-colors mode. Use the accessibility rules and tools of the project for those. `/ui-audit a11y` runs them on request.
 
 These topics are out of scope and stay with the project:
 
@@ -77,6 +77,17 @@ UI animation stays under 300 ms. Modals, drawers, sheets, and toasts are the exc
 - Use `font-variant-numeric: tabular-nums` on numbers that change.
 - Check the feel at 2 to 5 times the duration, or frame by frame in the DevTools Animations panel. Test gestures on a real phone.
 
+## UI text
+
+Each word on the screen costs attention. Layout, hierarchy, controls, and live data carry the meaning. Before you add text, apply the delete test: without it, does the user lose a fact that the screen does not show? If not, do not add it.
+
+- Do not describe the screen or explain an obvious control: no subtitle that repeats the title, no intro line above data, no "Click Save to apply your changes". Do not fill a `description`, `subtitle`, or `hint` prop only because it exists.
+- A label is a noun, or a verb and a noun: "Save", "New project". An empty state is one short line and one action: "No projects" and a "New project" button.
+- Show a status only when it is not normal, or when the status is the data. Do not name the technology behind a feature.
+- Keep the result of an action that the user cannot undo, limits and formats that the user cannot guess, the reason for a blocked control, errors with a next step, and legal and consent text.
+- Keep each accessible name: form labels, `aria-label`, alternative text, and screen-reader text. A placeholder does not replace a label.
+- Do not delete text that exists outside the task. Report it. For the full lists, empty states, and translated text, read [references/ui-text.md](references/ui-text.md).
+
 ## Framework mapping
 
 | Upstream | Vue 3 with reka-ui | React with Radix |
@@ -105,5 +116,6 @@ Radix and reka-ui keep a closing part mounted only while a CSS `animation` runs,
 | React Native or Expo only | [references/animate-expo.md](references/animate-expo.md) |
 | Choose a library for a dropdown, dialog, popover, toast, drawer, command menu, OTP input, chart, virtual list, or drag and drop | [references/libraries.md](references/libraries.md) |
 | Find the name of a motion effect | [references/animation-vocabulary.md](references/animation-vocabulary.md) |
+| Write or review UI text: labels, subtitles, helper text, empty states, status badges, errors | [references/ui-text.md](references/ui-text.md) |
 
 The user-only `/ui-audit` skill runs a full check of a screen. If the user asks for a UI audit, name it.
