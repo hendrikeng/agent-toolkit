@@ -13,7 +13,7 @@ A violation of one of these is a finding:
 3. Responsive easing. Entering and exiting elements use `ease-out` or a strong custom curve. `ease-in` on UI is a finding. The built-in CSS curves are weak on deliberate motion. A Sonner-style toast with 400ms `ease` is an exception.
 4. UI animation stays under 300ms. Modals, drawers, sheets, and toasts are the exceptions.
 5. Origin and physics. Popovers, dropdowns, and tooltips scale from their trigger. Nothing starts from `scale(0)`. Modals stay centered.
-6. Interruptibility. Motion that the user can trigger quickly or drive with a gesture uses CSS transitions or springs, not keyframes.
+6. Interruptibility. Motion that the user can trigger quickly or drive with a gesture uses CSS transitions or springs, not keyframes. Exit keyframes on Radix and reka-ui primitives are acceptable, for example `tw-animate-css` with shadcn. These primitives keep a closing part mounted only while a CSS `animation` runs.
 7. Cheap properties. `transform` and `opacity` are preferred. `clip-path` and a measured accordion height are the exceptions. Animated `width`, `height`, `margin`, `padding`, `top`, or `left` is a performance finding. So are Motion `x`, `y`, or `scale` before version 14.2 on a busy page.
 8. Accessibility. `prefers-reduced-motion` is honored with gentler motion, not zero. Hover motion is gated behind `@media (hover: hover) and (pointer: fine)`.
 9. Asymmetric timing. A deliberate action (a press, a hold, a destructive confirm) is slower, and the system response is fast. Symmetric timing on a press-and-release or a hold interaction is a finding.
@@ -27,7 +27,7 @@ A violation of one of these is a finding:
 - An animation on a keyboard shortcut, a command palette toggle, or an action of 100 or more times a day
 - A UI duration over 300ms with no stated reason
 - `transform-origin: center` on a popover, dropdown, or tooltip anchored to a trigger
-- Keyframes on toasts, toggles, or anything that the user adds or triggers quickly
+- Keyframes on toasts, toggles, or anything that the user adds or triggers quickly (exit keyframes on Radix and reka-ui primitives are acceptable)
 - Animated layout properties, except a measured accordion height
 - Motion `x`, `y`, or `scale` before `motion` 14.2, or layout animations, on motion that runs while the page is busy
 - A CSS variable on a parent that drives a child transform

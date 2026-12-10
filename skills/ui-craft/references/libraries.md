@@ -21,7 +21,7 @@ The React picks come from the upstream list. A Vue 3 pick is given where a maint
 | Unstyled, accessible components: dialogs, popovers, menus, selects, dropdowns | [Base UI](https://base-ui.com) (`@base-ui/react`) | `reka-ui` | Focus trapping, dismissal, keyboard support, and accessibility are done for you |
 | Command menus (Cmd+K palettes) | [cmdk](https://cmdk.paco.me) | `reka-ui` `Listbox` or `Combobox` (the shadcn-vue Command component uses them) | Filtering, keyboard navigation, and grouping are done for you. No maintained port of cmdk exists for Vue. |
 | Toasts and notifications | [Sonner](https://sonner.emilkowal.ski) | `vue-sonner` | Stacking, swipe to dismiss, and timing are done for you |
-| Drawers and bottom sheets | [Base UI Drawer](https://base-ui.com/react/components/drawer) | `vaul-vue` | Swipe to dismiss, snap points, scroll locking, and focus trapping are done for you |
+| Drawers and bottom sheets | [Base UI Drawer](https://base-ui.com/react/components/drawer) | `reka-ui` `Drawer` (checked in reka-ui 2.11.0) | Swipe to dismiss, snap points, scroll locking, and focus trapping are done for you |
 | One-time password and verification code inputs | [input-otp](https://input-otp.rodz.dev) | `reka-ui` `PinInput` | Paste, autofill, and caret handling are done for you |
 | Control panels for tweaking values | [Leva](https://github.com/pmndrs/leva) | `tweakpane` (no framework) | A panel of controls with little code |
 

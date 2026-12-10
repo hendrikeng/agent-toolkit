@@ -20,7 +20,7 @@ When you review UI code in a normal task, give the findings as one table with Be
 | No `:active` state on button | `transform: scale(0.97)` on `:active` | Buttons must feel responsive to press |
 | `transform-origin: center` on popover | `transform-origin: var(--transform-origin)` | Popovers scale from their trigger (modals stay centered) |
 
-The Why column says in a few words why the change is right. Follow project rules, and report a project rule that gives a worse result as a conflict (SKILL.md, guard rule 1).
+The Why column says in a few words why the change is right. Follow project rules and do not edit them. Report a project rule that gives a worse result at the end of the task (SKILL.md, guard rule 1).
 
 ## Perceived performance
 

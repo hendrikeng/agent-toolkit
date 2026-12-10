@@ -23,18 +23,21 @@ The mobile web check uses `skills/ui-craft/references/mobile-native.md` (upstrea
 ## Upstream skills not vendored
 
 - `write-swift`: no Toolkit project uses Swift.
-- `ask-sonner`: no Toolkit project uses Sonner.
+- `ask-sonner`: no current Toolkit project uses Sonner. Sonner stays the React pick for toasts in `skills/ui-craft/references/libraries.md`.
 - `ask-emil`: the routing table of `ui-craft` and the mode table of this skill replace this router.
-- `learn-taste`, `pick-ui-library`, `prototype`, and `improve-animations`: they conflict with Toolkit rules or roles. They write design rule files, add dependencies, build several unrequested versions, or write plans for other agents.
+- `learn-taste`, `prototype`, and `improve-animations`: they conflict with Toolkit rules or roles. They write design rule files, build several unrequested versions, or write plans for other agents. The hunt lists of `improve-animations/AUDIT.md` are in `references/review-animations.md`.
+
+`pick-ui-library` is vendored in `ui-craft` as `skills/ui-craft/references/libraries.md`.
 
 ## Local changes
 
 - The frontmatter has `disable-model-invocation: true` and the description prefix "Invoke only when the user explicitly requests it." The skill loads only on an explicit request (`/ui-audit`). Upstream loads most of these skills automatically.
-- Seven upstream skills become one audit with the modes `all`, `data`, `motion`, and `mobile`. All checks report into one ranked findings table with the severities High, Medium, and Low, then stop and wait for "fix all" or "fix 1, 3". Upstream `fix-layout-shift`, `interrupt-ui`, and `remove-animations` edit code before they report.
+- Seven upstream skills become one audit with the modes `all`, `data`, `motion`, `mobile`, and `a11y`. All checks report into one ranked findings table with the severities High, Medium, and Low, then stop and wait for "fix all" or "fix 1, 3". Upstream `fix-layout-shift`, `interrupt-ui`, and `remove-animations` edit code before they report.
 - `break-ui`: the worst case appears in a Storybook story where the project has Storybook, and in a dev-only toggle otherwise. The toggle, the stories, and the fixtures go before any commit unless the user keeps them.
 - `fix-layout-shift`: the harness uses the existing `@playwright/test` of the project through `createRequire`. It never runs `npm i -D playwright-core` and never installs ffmpeg or browsers. The harness, the session state, and the captures live in a `mktemp -d` directory outside the repository, which the audit removes at the end. Before and after results are shift counts and CLS as text, not side-by-side videos. Temporary screenshots replace the videos for visual checks.
 - All checks use demo data on local or test environments only. Screenshots and videos are temporary and never committed. Paseo browser tools cannot throttle the network or disable the cache, so throttled measurements use Playwright.
-- `review-animations`: findings are advice. Project decisions with a documented reason stay. Project rules that block a better result go to a "Rule changes" section. The "Block" and "Approve" verdict is replaced by severity levels.
+- `review-animations`: findings are advice. Project decisions with a documented reason stay. Project rules that block a better result go to a "Rule changes" section. A finding whose fix needs a rule change has a "Needs rule change" mark, and `fix all` does not apply it until the user approves the rule change. The "Block" and "Approve" verdict is replaced by severity levels.
+- The `a11y` mode is new. It runs the accessibility tools that the project already has and a few manual checks. It installs nothing.
 - The Toolkit review policy does not change. This skill is not a code review.
 - Vue equivalents (`<Transition>`, `<TransitionGroup>`, `@after-leave`, `v-if`, `v-html`) are added to the search lists and fixes.
 - The persona lines ("I'm ready to ...") and the "Initial Response" sections are removed. Links to skills that are not vendored are removed. Links point to the new reference paths.

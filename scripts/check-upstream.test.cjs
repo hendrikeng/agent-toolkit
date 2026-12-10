@@ -24,25 +24,48 @@ test('the upstream manifest and the NOTICE pins stay in step', () => {
   }
 })
 
-// Fake gh and npm stand in for the network. The fake gh prints what the --jq filters return. Paths match by directory, not by string prefix, and one failed entry does not stop the others.
-test('the check reports only files under the skill paths, continues after an error, and exits 2', t => {
+// Fake gh and npm stand in for the network. The fake gh prints what the --jq filters return.
+// Each manifest path has the tree SHA "old" at the pin. At HEAD, the paths of the repositories in FAKE_CHANGED have "new". FAKE_FAIL fails one repository.
+test('the check compares path SHAs, ignores deferred entries in the exit code, and continues after an error', t => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'tmp.')))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.writeFileSync(path.join(root, 'gh'), `#!/usr/bin/env node
+const manifest = require(${JSON.stringify(path.join(__dirname, 'upstream.json'))})
 const route = process.argv[3]
-if (route.startsWith('repos/cloudflare/')) { process.stderr.write('HTTP 404: Not Found\\n'); process.exit(1) }
-if (route.includes('/compare/')) console.log(JSON.stringify({ since: '2026-01-01T00:00:00Z', files: ['skills/vue/SKILL.md', 'skills/vue-extra/SKILL.md'] }))
-else if (route.includes('skills%2Fvue&')) console.log(JSON.stringify([{ sha: 'a1', message: 'Update vue' }]))
-else console.log('[]')
+const repo = route.split('/').slice(1, 3).join('/')
+const out = x => console.log(JSON.stringify(x))
+if (repo === process.env.FAKE_FAIL) { process.stderr.write('HTTP 404: Not Found\\n'); process.exit(1) }
+const tree = route.match(/git\\/trees\\/([^:]+):(.*)$/)
+const ref = route.match(/commits\\/([^?]+)$/)
+if (tree) {
+  const sha = tree[1] === 'head' && process.env.FAKE_CHANGED.split(',').includes(repo) ? 'new' : 'old'
+  const paths = manifest.filter(e => e.repo === repo).flatMap(e => e.paths)
+  out(paths.filter(p => p.slice(0, Math.max(p.lastIndexOf('/'), 0)) === tree[2]).map(p => ({ path: p.slice(p.lastIndexOf('/') + 1), sha })))
+} else if (ref) out({ sha: ref[1] === 'HEAD' ? 'head' : ref[1], date: '2026-01-01T00:00:00Z' })
+else if (route.includes('skills%2Fvue&')) out([{ sha: 'a1', message: 'Update vue' }])
+else out([])
 `, { mode: 0o755 })
   const pin = manifest.find(e => e.npm).pin
   fs.writeFileSync(path.join(root, 'npm'), `#!/bin/sh\necho ${pin}\n`, { mode: 0o755 })
-  const result = spawnSync(process.execPath, [path.join(__dirname, 'check-upstream.cjs'), '--json'], { env: { ...process.env, PATH: `${root}:${process.env.PATH}` }, encoding: 'utf8' })
-  assert.equal(result.status, 2, result.stderr)
-  const bySkill = Object.fromEntries(JSON.parse(result.stdout).map(r => [r.skill, r]))
-  assert.deepEqual(bySkill.vue.files, ['skills/vue/SKILL.md'])
-  assert.deepEqual(bySkill.vue.commits, [{ sha: 'a1', message: 'Update vue' }])
-  assert.equal(bySkill['security-audit'].error, 'HTTP 404: Not Found')
-  assert.equal(bySkill.caveman.changed, false)
-  assert.equal(bySkill['react-doctor'].changed, false)
+  const check = (changed, fail = '') => {
+    const result = spawnSync(process.execPath, [path.join(__dirname, 'check-upstream.cjs'), '--json'], { env: { ...process.env, PATH: `${root}:${process.env.PATH}`, FAKE_CHANGED: changed, FAKE_FAIL: fail }, encoding: 'utf8' })
+    return { status: result.status, stderr: result.stderr, bySkill: Object.fromEntries(JSON.parse(result.stdout).map(r => [r.skill, r])) }
+  }
+
+  const deferredOnly = check('cloudflare/security-audit-skill')
+  assert.equal(deferredOnly.status, 0, deferredOnly.stderr)
+  assert.equal(deferredOnly.bySkill['security-audit'].changed, true)
+  assert.ok(deferredOnly.bySkill['security-audit'].deferred)
+
+  const vueChanged = check('antfu/skills,cloudflare/security-audit-skill')
+  assert.equal(vueChanged.status, 1, vueChanged.stderr)
+  assert.deepEqual(vueChanged.bySkill.vue.changedPaths, ['skills/vue'])
+  assert.deepEqual(vueChanged.bySkill.vue.commits, [{ sha: 'a1', message: 'Update vue' }])
+  assert.equal(vueChanged.bySkill.caveman.changed, false)
+  assert.equal(vueChanged.bySkill['react-doctor'].changed, false)
+
+  const failed = check('antfu/skills', 'fastapi/fastapi')
+  assert.equal(failed.status, 2, failed.stderr)
+  assert.equal(failed.bySkill.fastapi.error, 'HTTP 404: Not Found')
+  assert.deepEqual(failed.bySkill.vue.changedPaths, ['skills/vue'])
 })

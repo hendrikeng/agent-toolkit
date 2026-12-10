@@ -10,7 +10,7 @@
   { "skill": "ponytail-review", "repo": "DietrichGebert/ponytail", "paths": ["skills/ponytail-review"], "pin": "7801d061243d7b753bad0e0b3c057cd250b11755" },
   { "skill": "react", "repo": "vercel-labs/agent-skills", "paths": ["skills/react-best-practices"], "pin": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62" },
   { "skill": "react-doctor", "npm": "react-doctor", "pin": "0.9.23" },
-  { "skill": "security-audit", "repo": "cloudflare/security-audit-skill", "paths": ["skills/security-audit"], "pin": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8" },
+  { "skill": "security-audit", "repo": "cloudflare/security-audit-skill", "paths": ["skills/security-audit"], "pin": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8", "deferred": "Upstream rebuilt the skill around a scripted unit review. A planned re-vendor replaces this pin." },
   { "skill": "simple-english", "repo": "AminBlg/SimpleEnglish", "paths": ["skills/simple-english"], "pin": "300432a9e4c473229a7049ab61b8ca2522d9214c" },
   { "skill": "test-audit", "repo": "openclaw/openclaw", "paths": [".agents/skills/test-audit"], "pin": "1d823ecb640480569c085fbe4706d194f4bd2001" },
   { "skill": "ui-audit", "repo": "emilkowalski/skills", "paths": ["skills/break-ui", "skills/fix-layout-shift", "skills/interrupt-ui", "skills/review-animations", "skills/improve-animations", "skills/remove-animations", "skills/find-animation-opportunities", "skills/mobile-native"], "pin": "5feb47473c2b4f0b160c7d82f5361e0669e6864f" },

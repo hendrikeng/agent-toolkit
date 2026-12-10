@@ -93,7 +93,7 @@ The agent reads a full `SKILL.md` only when the task needs it. Instructions guid
 | Grill Me | Explicit request only (`/grill-me`); interview about a plan until each decision has an answer |
 | Diagnosing Bugs | Explicit request only (`/diagnosing-bugs`); feedback-loop procedure for hard bugs, flaky tests, and performance regressions |
 | UI Craft | Automatic for frontend UI work: components, styling, interactions, and motion |
-| UI Audit | Explicit request only (`/ui-audit`); worst-case data, layout shift, interruption, animation, and mobile checks with one ranked findings table |
+| UI Audit | Explicit request only (`/ui-audit`); worst-case data, layout shift, interruption, animation, mobile, and accessibility checks with one ranked findings table |
 | React Doctor | Explicit request only; pinned deterministic React scan |
 
 Manual skills use the provider syntax:
@@ -126,6 +126,7 @@ UI Audit runs only when you call it. In Codex, write `$ui-audit` instead of `/ui
 | "It jumps when I click quickly" | `/ui-audit motion <screen>` |
 | "Too much is moving" or "what could animate here?" | `/ui-audit motion <screen>` |
 | "It works in Chrome but feels wrong on my phone" | `/ui-audit mobile <screen>` |
+| "Check the accessibility of this screen" | `/ui-audit a11y <screen>`. It runs the accessibility tools of the project and three manual checks. It is not a full accessibility audit. |
 | "Stop making that mistake" | Ask the agent to add the rule to the design documents of the project. The upstream `learn-taste` skill is not vendored. |
 
 A full Security Audit starts many agents and can cost much. Agree on the scope and budget with the user first.
@@ -408,10 +409,10 @@ A crash or an existing lock needs manual inspection.
 
 Other vendored skills keep their revisions and licenses beside the skill. Change pins in source, run the checks, then install again.
 
-To see upstream changes since each pin, run `node scripts/check-upstream.cjs` (add `--json` for machine-readable output). It uses your `gh` and `npm` logins and changes no files. Exit code 0 means no changes, 1 means at least one skill has upstream changes, and 2 means at least one check failed.
+To see upstream changes since each pin, run `node scripts/check-upstream.cjs` (add `--json` for machine-readable output). It uses your `gh` and `npm` logins and changes no files. A skill has changes when the Git object SHA of one of its upstream paths differs between the pin and the current upstream commit. Exit code 0 means no changes, or changes only in entries with a `deferred` reason in `scripts/upstream.json`. Exit code 1 means at least one other skill has upstream changes, and 2 means at least one check failed.
 Each vendored copy has local changes, so you update a skill by hand. When you change a pin in a `NOTICE.md` file, change `scripts/upstream.json` in the same commit. `./verify.sh` fails when the two files differ.
-A Paseo schedule, "Weekly upstream skill check", runs this check every Monday at 08:00 Berlin time. If a skill changed, an adviser reads the diff and recommends update, port one part, or skip. It also lists new skills in `emilkowalski/skills` and `mattpocock/skills`. It does not edit files. The schedule is host configuration and is not stored in this repository.
-From `emilkowalski/skills`, UI Craft and UI Audit include 17 of 22 skills, and the README usage table adapts `ask-emil`. `skills/ui-craft/NOTICE.md` lists the five skills that are not vendored and the reasons.
+A Paseo schedule, "Weekly upstream skill check", runs this check every Monday at 08:00 Berlin time. If a skill changed, an adviser reads the diff and recommends update, port one part, or skip. It also lists new skills in `emilkowalski/skills` and `mattpocock/skills`. It fast-forwards a clean checkout with `git pull --ff-only` and changes nothing else. The schedule is host configuration and is not stored in this repository.
+From `emilkowalski/skills`, UI Craft and UI Audit include 16 of 22 skills, and the README usage table adapts `ask-emil`. `skills/ui-craft/NOTICE.md` lists the six skills that are not vendored and the reasons.
 
 ## Verification and limits
 

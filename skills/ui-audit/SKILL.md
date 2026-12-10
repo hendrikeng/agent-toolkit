@@ -1,6 +1,6 @@
 ---
 name: ui-audit
-description: Invoke only when the user explicitly requests it. Audit a screen, route, or app for worst-case data, layout shift, mobile web problems, animation craft, design polish, interruptions, needless motion, and motion opportunities. Returns one ranked findings table and waits for the user to choose fixes.
+description: Invoke only when the user explicitly requests it. Audit a screen, route, or app for worst-case data, layout shift, mobile web problems, animation craft, design polish, interruptions, needless motion, motion opportunities, and basic accessibility. Returns one ranked findings table and waits for the user to choose fixes.
 disable-model-invocation: true
 ---
 
@@ -10,6 +10,10 @@ Usage: `/ui-audit [mode] <screen, route, or app>`
 
 This skill checks a UI target and reports findings with a fix for each. It is not a code review, and the Toolkit review policy does not change. The craft values come from [the UI Craft skill](../ui-craft/SKILL.md). Read it first.
 
+## Scope
+
+This skill checks worst-case data, layout shift, mobile web behavior, motion, and visual polish. The `a11y` mode adds a short accessibility pass: the accessibility tools of the project and three manual checks. It does not replace a full accessibility audit. Except for what the project tools report, it does not check keyboard and focus order, ARIA, screen readers, color contrast, or forced-colors mode.
+
 ## Modes
 
 | Mode | Checks |
@@ -18,6 +22,7 @@ This skill checks a UI target and reports findings with a fix for each. It is no
 | `data` | Worst-case data, layout shift |
 | `motion` | Animation review, interruption, needless motion, motion opportunities |
 | `mobile` | Mobile web |
+| `a11y` | Accessibility |
 
 | Check | Procedure |
 | --- | --- |
@@ -28,6 +33,7 @@ This skill checks a UI target and reports findings with a fix for each. It is no
 | Design polish (`all` only) | The "Properties, interruption, and access" and "Polish" sections of [UI Craft](../ui-craft/SKILL.md), and the "Small fixes" section of [the design engineering reference](../ui-craft/references/emil-design-eng.md): press states, tooltip delays, alignment, tabular numbers. Report each match. |
 | Interruption | [references/interrupt-ui.md](references/interrupt-ui.md) |
 | Needless motion | [references/remove-animations.md](references/remove-animations.md) |
+| Accessibility | Run the accessibility tools that the project already has on the target, for example `@axe-core/playwright`, the Storybook a11y addon, `eslint-plugin-jsx-a11y`, or `eslint-plugin-vuejs-accessibility`. If the project has none, report the automated part as not done. Then check by hand: a visible focus ring (`:focus-visible`) on each control, focus that returns to the trigger after a dialog, drawer, or menu closes, and reduced motion. |
 | Motion opportunities | [references/find-animation-opportunities.md](references/find-animation-opportunities.md) (read-only proposals) |
 
 ## Rules
@@ -47,7 +53,7 @@ This skill checks a UI target and reports findings with a fix for each. It is no
 2. Find the environment: the local or test URL, the demo data, and the browser tools that you can use. If one of these is not clear, ask the user.
 3. Run each check of the mode. Read its procedure before you start it. Record each finding with `file:line`.
 4. Merge all findings into one table. If two checks find the same cause, write one row and name both checks.
-5. Report and stop. Wait for "fix all" or "fix 1, 3".
+5. Report and stop. Wait for "fix all" or "fix 1, 3". `fix all` and `fix <n>` do not apply a row with the "Needs rule change" mark or an item under "Rule changes". Apply one of these only after the user approves its rule change.
 6. When the user chooses fixes, apply them in the conventions of the project. Change only what the chosen findings need. Then run the check that found each finding again, and report the result before and after as text. Do not commit.
 7. When the audit ends, remove the temporary directory. Keep it until then, because the layout shift check runs the same harness again after fixes. Before any commit, remove the dev-only toggle, the stories, and the worst-case fixtures, unless the user says to keep them.
 
@@ -67,9 +73,11 @@ Rank by severity. Inside a severity, put the surfaces that users see most often 
 | --- | --- | --- | --- | --- | --- |
 | 1 | High | Worst-case data | `MemberRow.vue:24` at 390px | A long email pushes the row menu off screen | `min-width: 0` on the text column, `overflow-wrap: anywhere` on the email, `flex-shrink: 0` on the menu |
 
+If the fix of a finding needs a change to a project rule, guard, or exception list, start its Fix cell with "Needs rule change:" and add the rule under "Rule changes".
+
 After the table, write these short sections:
 
-- Rule changes: each project rule, guard, or exception that conflicts with UI Craft and gives a worse result. For each, give the rule and its file, what UI Craft says, why the change is better for the user, and the exact rule and guard change. Recommend keep or change. A rule with a documented reason that still holds is "keep".
+- Rule changes: each project rule, guard, or exception that conflicts with UI Craft and gives a worse result. For each, give the rule and its file, what UI Craft says, why the change is better for the user, and the exact rule and guard change. Recommend keep or change. A rule with a documented reason that still holds is "keep". `fix all` and `fix <n>` do not apply these items.
 - Decisions for you: findings with more than one correct answer, one line each, with your recommendation.
 - Proposals: the motion opportunities, in the format of their procedure. They are not findings.
 - Held up: the cases that the target already handles.

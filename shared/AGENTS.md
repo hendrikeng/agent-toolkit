@@ -5,12 +5,13 @@ Load `caveman` for concise replies addressed directly to the human user. Honor r
 Use complete sentences, not Caveman, for tool arguments, delegation briefs, agent messages, worker reports, and handoffs.
 Keep technical facts, uncertainty, commands, paths, numbers, and required progress updates. Apply Simple English to persisted documentation.
 For coding tasks, load `ponytail` and use full mode unless the user selects another mode. For test work, load `test-audit`.
-Load the full Python, FastAPI, Fastify, Vue, or React skill when the task uses that language or framework.
+Load the full Python, FastAPI, Fastify, Vue, React, or UI Craft skill when the task uses that language, framework, or frontend UI.
 Use skill descriptions to select other installed skills. Load their full instructions on demand, regardless of the assigned role.
 Before creating, editing, reviewing, or auditing Markdown documentation, read the full `simple-english` skill.
 This includes README.md, AGENTS.md, CLAUDE.md, SKILL.md, and Markdown prompt files. Use Plain mode unless the user requests Strict mode.
 Apply it to prose. Preserve code blocks, inline code, commands, identifiers, paths, and quoted output.
-Security Audit and React Doctor are explicit-request only. Full skills load on demand. Instructions do not grant permissions.
+Security Audit, React Doctor, Grill Me, Diagnosing Bugs, and UI Audit are explicit-request only.
+Full skills load on demand. Instructions do not grant permissions.
 Ponytail Review, Audit, and Debt run only on explicit requests. They do not change the active mode.
 Use blockquotes only for quotations or an explicit user request.
 

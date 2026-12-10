@@ -7,9 +7,20 @@ description: Craft rules for frontend UI. Use when you build, change, or review 
 
 These rules make an interface feel fast and physical. Read this file for each frontend UI task. Then read only the reference files that the routing table names for the task.
 
+## Scope
+
+This skill covers motion, timing, interaction feel, component choice, mobile web behavior, and visual polish. It covers the access parts of motion and hover: reduced motion and hover on touch screens. It does not cover keyboard and focus order, ARIA, screen readers, color contrast, or forced-colors mode. Use the accessibility rules and tools of the project for those. `/ui-audit a11y` runs them on request.
+
+These topics are out of scope and stay with the project:
+
+- Design token systems, except the easing and duration values here
+- Visual regression baselines
+- The View Transitions API
+- General React Native architecture
+
 ## Guard rules
 
-1. Follow the design tokens, components, guard tests, and documented UI rules of the project during the task. Do not break them silently. Project rules can be wrong. If a project rule conflicts with these standards and the standard gives a better result, do not obey it silently. Report the conflict at the end of the task: the rule and its file, what these standards say, why the change is better for the user, and the exact rule change, guard change, or exception to make. The user decides. A deliberate decision with a reason stays, for example the `ease-in` exits of tracn-web at 100 to 150 ms.
+1. Follow each project rule, design token, guard test, and exception list during the task. Do not edit project rule documents, guard tests, or exception lists, and do not weaken a guard, unless the task is that rule change. Project rules can be wrong. If a rule gives a worse result than these standards, report it at the end of the task: the rule and its file, what these standards say, why the change is better for the user, and the exact rule change and guard change. The user decides. A delegated worker reports to the Orchestrator, and the Orchestrator asks the user. A rule with a reason that still holds stays, for example the `ease-in` exits of tracn-web at 100 to 150 ms.
 2. Apply these rules to the UI that the task builds or changes. Do not restyle or add motion to code that the task does not touch. Give other polish ideas as advice in your report.
 3. Reuse the UI and animation libraries that the project already has. Do not hand-roll a dropdown, dialog, popover, toast, drawer, command menu, OTP input, chart, virtual list, or drag and drop. Use the component that the project has. If the project has none, read `references/libraries.md`, recommend one library with the reason, and wait for approval from the user before you add it.
 4. Upstream examples use React, Motion, and Base UI. For other stacks, use the framework mapping below.
@@ -23,7 +34,7 @@ These rules make an interface feel fast and physical. Read this file for each fr
 | Occasional: modals, drawers, toasts | Standard animation |
 | Rare or first time: onboarding, success | Delight is allowed here |
 
-Never animate an action that the keyboard starts. Before you write motion, name its purpose: feedback, spatial consistency, state indication, prevention of a jarring change, explanation (marketing and onboarding only), or delight (rare tier only). If you cannot name a purpose, do not animate. Data that the user reads or acts on does not move for decoration.
+Never animate a keyboard shortcut, the command palette, a focus jump, or arrow-key navigation. Before you write motion, name its purpose: feedback, spatial consistency, state indication, prevention of a jarring change, explanation (marketing and onboarding only), or delight (rare tier only). If you cannot name a purpose, do not animate. Data that the user reads or acts on does not move for decoration.
 
 ## Timing
 
@@ -49,13 +60,13 @@ UI animation stays under 300 ms. Modals, drawers, sheets, and toasts are the exc
 
 - Animate `transform` and `opacity`. `clip-path` is also allowed. Animate `height` only for an accordion. Never use `transition: all`.
 - Never start from `scale(0)`. Start from `scale(0.95)` (0.9 to 0.97) with `opacity: 0`.
-- A popover, dropdown, menu, or tooltip scales from its trigger: set `transform-origin` to the origin variable of the library. A modal stays centered.
+- A popover, dropdown, menu, or tooltip scales from its trigger: set `transform-origin` to the origin variable of the library. Radix and reka-ui Select set this variable only with `position="popper"`. A modal stays centered.
 - Do not move a child through a CSS variable on its parent, because each descendant then recalculates its styles. Set `transform` on the element.
 - Animate from the current on-screen value. For anything that the user can trigger quickly or reverse, use CSS transitions or springs. Keyframes restart from zero, so use them only for spinners, marquees, and one-time entrances.
 - Never block, disable, or queue input while an animation runs. The state changes on the click, and the animation only shows the state.
 - An element exits along the path of its entrance.
 - Give each pressable element `transform: scale(0.97)` on `:active` with `transition: transform 160ms var(--ease-out)`. Show feedback on pointer-down, not on release.
-- Put hover motion inside `@media (hover: hover) and (pointer: fine)`. Touch screens keep a false hover after a tap.
+- Put hover motion inside `@media (hover: hover) and (pointer: fine)`. Touch screens keep a false hover after a tap. The Tailwind 4 `hover:` variant already applies only inside `@media (hover: hover)`, and that meets this rule.
 - With `prefers-reduced-motion: reduce`, use fewer and gentler animations, not zero. Keep opacity and color changes. Remove movement.
 - A group entrance has one entrance per container and a 30 to 80 ms stagger with uneven gaps. Never stagger UI that the user opens many times a day.
 
@@ -78,7 +89,7 @@ UI animation stays under 300 ms. Modals, drawers, sheets, and toasts are the exc
 | Tooltip `[data-instant]` | `[data-state="instant-open"]` | `[data-state="instant-open"]` |
 | `useReducedMotion()` | CSS media query, Tailwind `motion-reduce:`, or `matchMedia('(prefers-reduced-motion: reduce)')` | The same, or Motion `useReducedMotion()` |
 
-Radix and reka-ui keep a closing part mounted only while a CSS `animation` runs, not a transition. Thus exit keyframes on these primitives are acceptable. For an interruptible exit in Vue, use `forceMount` with `<Transition>`. Vue 2.6 projects (wfw, porta-mundi) use `<transition>` with the `v-enter` and `v-leave-to` classes. Vue 3 uses `v-enter-from`. In Tailwind 4, the `hover:` variant already applies only inside `@media (hover: hover)`.
+Radix and reka-ui keep a closing part mounted only while a CSS `animation` runs, not a transition. Thus exit keyframes on these primitives are acceptable. For an interruptible exit in Vue, use `forceMount` with `<Transition>`. Vue 2.6 projects (wfw, porta-mundi) use `<transition>` with the `v-enter` and `v-leave-to` classes. Vue 3 uses `v-enter-from`.
 
 ## Routing
 

@@ -25,7 +25,7 @@ The user-only `ui-audit` skill in this repository contains `break-ui`, `fix-layo
 ## Upstream skills not vendored
 
 - `write-swift`: no Toolkit project uses Swift.
-- `ask-sonner`: no Toolkit project uses Sonner.
+- `ask-sonner`: no current Toolkit project uses Sonner. Sonner stays the React pick for toasts in `skills/ui-craft/references/libraries.md`.
 - `ask-emil`: the routing table in `SKILL.md` replaces this router. The "UI skills: when to use what" table in the repository `README.md` is adapted from its "Common situations" table.
 - `learn-taste`, `prototype`, and `improve-animations`: they conflict with Toolkit rules or roles. They write design rule files, build several unrequested versions, or write plans for other agents. The shared rules and the audit hunt lists of `improve-animations/AUDIT.md` are merged into `SKILL.md` and `ui-audit`.
 
@@ -33,7 +33,8 @@ The user-only `ui-audit` skill in this repository contains `break-ui`, `fix-layo
 
 - One automatic skill replaces nine upstream skills with separate descriptions. The description is short, and the reference files load only from the routing table.
 - Tables and rules that several upstream skills repeat are in `SKILL.md` only: the frequency table, the purpose list, the easing tokens, the duration table, the reduced motion rule, and the "Never Ship" and review checklists of `animate` and `emil-design-eng`.
-- `SKILL.md` adds four guard rules. The agent follows project rules during a task, but reports each project rule that conflicts with these standards and gives a worse result, with the reason and the exact change. The rules apply only to the UI that the task changes. The agent does not hand-roll components such as dropdowns, toasts, and drawers, and adds no dependency without user approval. A framework mapping covers Vue 3 with reka-ui, Vue 2.6, and React with Radix.
+- `SKILL.md` adds four guard rules. The agent follows project rules during a task and does not edit rule documents, guard tests, or exception lists unless the task is that rule change. It reports each project rule that gives a worse result than these standards, with the reason and the exact rule and guard change. The user decides. A delegated worker reports to the Orchestrator, who asks the user. The rules apply only to the UI that the task changes. The agent does not hand-roll components such as dropdowns, toasts, and drawers, and adds no dependency without user approval. A framework mapping covers Vue 3 with reka-ui, Vue 2.6, and React with Radix.
+- `SKILL.md` adds a "Scope" section. It names the accessibility topics that the skill does not cover and the topics that stay with the project.
 - The persona lines ("I'm ready to ...") and the "Initial Response" sections are removed.
 - Links to skills that are not vendored are removed. Links between skills point to the new reference paths.
 - `pick-ui-library` is not a separate command. Guard rule 3 in `SKILL.md` loads `references/libraries.md` when a task needs a component such as a dropdown, toast, or drawer. The reference adds a Vue 3 pick next to each React pick where a maintained one exists, and says "None" where none exists. Vue 2.6 projects add no libraries. The persona line and the install and wire-up step are removed. The agent recommends one library and waits for user approval before it adds it. The `gestures` reference proposes Base UI Drawer only for React projects without a drawer.

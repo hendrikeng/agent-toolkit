@@ -6,7 +6,7 @@ A gesture is direct manipulation. While the finger is down, the UI is the finger
 
 ## First decision: build it, or use a component?
 
-A correct drawer gesture needs momentum, overlay opacity that follows the drag progress, dismissal that uses velocity, focus trapping, and Escape to close. That is weeks of edge cases. If the project already has a drawer or sheet component (for example Vaul, vaul-vue, or a reka-ui based component), use it. In a React project without one, Base UI Drawer (`@base-ui/react/drawer`) gives swipe-to-dismiss, snap points, and focus trapping. Propose it and wait for approval before you add it. Build the gesture yourself only when no library covers the interaction, for example custom swipe cards.
+A correct drawer gesture needs momentum, overlay opacity that follows the drag progress, dismissal that uses velocity, focus trapping, and Escape to close. That is weeks of edge cases. If the project already has a drawer or sheet component (for example Vaul or a reka-ui based component), use it. In a React project without one, Base UI Drawer (`@base-ui/react/drawer`) gives swipe-to-dismiss, snap points, and focus trapping. In a Vue 3 project, the `Drawer` of reka-ui gives the same, with `snapPoints`, `swipeDirection`, and `data-swiping`. Propose the library and wait for approval before you add it. Build the gesture yourself only when no library covers the interaction, for example custom swipe cards.
 
 ## The two phases of every gesture
 
