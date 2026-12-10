@@ -19,15 +19,15 @@ The upstream skill is MIT licensed. See `LICENSE` in this directory.
 The scripts use only built-in Node.js modules. They do not run the code of the audited repository. But the scripts that run `git` can start programs that the configuration of the target checkout names (see below).
 
 - No process and no network: `attack-classes.cjs`, `framework-defaults.cjs`, `org-context.cjs`, `deps/parsers.cjs`, `diff-review/gate.cjs`, `unit-review/merge-units.cjs`, `unit-review/final-report.cjs`, `validate-findings.cjs`, `validate-coverage-ledger.cjs`.
-- `git` commands on the target checkout and no network: `advise.cjs`, `unit-review/plan-units.cjs`, `unit-review/cross-unit.cjs`, `diff-review/build-packet.cjs`. `advise.cjs` also makes a temporary directory and removes it. Git reads the `.git/config` file of the target checkout. That file can start programs, for example `core.fsmonitor`. `git status` (in `plan-units.cjs`) can also write the index file of the checkout. For this reason, the Toolkit rules allow only a new clone in the output directory.
+- `git` commands on the target checkout and no network: `advise.cjs`, `unit-review/plan-units.cjs`, `unit-review/cross-unit.cjs`, `diff-review/build-packet.cjs`. `advise.cjs` also makes a temporary directory and removes it. Git reads the `.git/config` file of the target checkout. That file can start programs, for example `core.fsmonitor`. `git status` (in `plan-units.cjs`) can also write the index file of the checkout. For this reason, the Toolkit rules run each workflow on a new clone in `run-<N>/src`. The one exception is a diff review of work that is not pushed: the user builds that packet in their own terminal.
 - Network: `deps/scan-deps.cjs`. With `--yes`, it sends the names and versions of public packages to `api.osv.dev`. With `--outdated`, `--sizes`, `--fetch-sources`, or `--fetch-package`, it also connects to the package registries, and it unpacks archives with `tar` and `unzip`. Without `--yes`, it sends nothing.
 - Agent processes: `delegate/run-agents.cjs`. With `--yes`, it starts one `claude -p` process for each prompt file, 4 at a time by default. Each process gets only the Read, Grep, and Glob tools on the named directories, and no MCP servers. Each process gets the environment of the caller. Without `--yes`, it starts nothing.
 
-Residual risk: the reviewer processes run with the environment and the permissions of the session or terminal that starts them. With the Claude sandbox on, the user runs them in their own terminal. Run the commands from a normal terminal with your usual PATH. The reviewer processes inherit that environment, including its credentials.
+Residual risk: the reviewer processes run with the environment and the permissions of the session or terminal that starts them, including its credentials. With the Claude sandbox on, the user runs them in their own terminal, and the agent says so when it gives the commands.
 
 ## Output
 
-The skill writes its output outside the repository, to `~/security-audit-skill/<repo>/run-<N>` by default.
+The skill writes its output outside the repository, to `~/security-audit-skill/<repo>/run-<N>/out`, with the clone in `run-<N>/src`.
 The reports list defects that are not corrected. Keep them private.
 The unit review and the diff review run no target code.
 The six-phase audit runs target code only in an OS sandbox without network access.
