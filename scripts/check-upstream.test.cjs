@@ -31,8 +31,12 @@ test('the upstream manifest and the NOTICE pins stay in step', () => {
 test('the check compares path SHAs, ignores deferred entries in the exit code, and continues after an error', t => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'tmp.')))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  // A copy of the check reads a manifest with one synthetic deferred entry, so the test does not depend on which real entries are deferred.
+  const fixture = [...manifest, { skill: 'deferred-fixture', repo: 'example/deferred', paths: ['skills/deferred'], pin: 'p1', deferred: 'Review by 2027-01-01.' }]
+  fs.writeFileSync(path.join(root, 'upstream.json'), JSON.stringify(fixture))
+  fs.copyFileSync(path.join(__dirname, 'check-upstream.cjs'), path.join(root, 'check-upstream.cjs'))
   fs.writeFileSync(path.join(root, 'gh'), `#!/usr/bin/env node
-const manifest = require(${JSON.stringify(path.join(__dirname, 'upstream.json'))})
+const manifest = require(${JSON.stringify(path.join(root, 'upstream.json'))})
 const route = process.argv[3]
 const repo = route.split('/').slice(1, 3).join('/')
 const out = x => console.log(JSON.stringify(x))
@@ -50,16 +54,16 @@ else out([])
   const pin = manifest.find(e => e.npm).pin
   fs.writeFileSync(path.join(root, 'npm'), `#!/bin/sh\necho ${pin}\n`, { mode: 0o755 })
   const check = (changed, fail = '') => {
-    const result = spawnSync(process.execPath, [path.join(__dirname, 'check-upstream.cjs'), '--json'], { env: { ...process.env, PATH: `${root}:${process.env.PATH}`, FAKE_CHANGED: changed, FAKE_FAIL: fail }, encoding: 'utf8' })
+    const result = spawnSync(process.execPath, [path.join(root, 'check-upstream.cjs'), '--json'], { env: { ...process.env, PATH: `${root}:${process.env.PATH}`, FAKE_CHANGED: changed, FAKE_FAIL: fail }, encoding: 'utf8' })
     return { status: result.status, stderr: result.stderr, bySkill: Object.fromEntries(JSON.parse(result.stdout).map(r => [r.skill, r])) }
   }
 
-  const deferredOnly = check('expo/skills')
+  const deferredOnly = check('example/deferred')
   assert.equal(deferredOnly.status, 0, deferredOnly.stderr)
-  assert.equal(deferredOnly.bySkill.expo.changed, true)
-  assert.ok(deferredOnly.bySkill.expo.deferred)
+  assert.equal(deferredOnly.bySkill['deferred-fixture'].changed, true)
+  assert.equal(deferredOnly.bySkill['deferred-fixture'].deferred, 'Review by 2027-01-01.')
 
-  const vueChanged = check('vuejs-ai/skills,expo/skills')
+  const vueChanged = check('vuejs-ai/skills,example/deferred')
   assert.equal(vueChanged.status, 1, vueChanged.stderr)
   assert.deepEqual(vueChanged.bySkill.vue.changedPaths, ['skills/vue-best-practices'])
   assert.deepEqual(vueChanged.bySkill.vue.commits, [{ sha: 'a1', message: 'Update vue' }])

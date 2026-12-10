@@ -67,5 +67,7 @@ if (json) {
   }
   const widths = rows[0].map((_, i) => Math.max(...rows.map(r => r[i].length)))
   for (const r of rows) process.stdout.write(r.map((cell, i) => i === r.length - 1 ? cell : cell.padEnd(widths[i])).join('  ').trimEnd() + '\n')
+  const deferred = results.filter(r => r.deferred)
+  if (deferred.length) process.stdout.write(`\n${deferred.map(r => `Deferred ${r.skill}: ${r.deferred}`).join('\n')}\n`)
 }
 process.exitCode = results.some(r => r.error) ? 2 : results.some(r => r.changed && !r.deferred) ? 1 : 0

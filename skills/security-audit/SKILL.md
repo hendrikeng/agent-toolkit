@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Invoke only when the user explicitly requests it. Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, pen tests, or the security review of one change (a diff, branch, merge request, or pull request, in a session or in CI). Run a full audit only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.
+description: Invoke only when the user explicitly requests it. Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, pen tests, or the security review of one change (a diff, branch, merge request, or pull request, in a session). Run a full audit only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.
 disable-model-invocation: true
 ---
 
@@ -12,19 +12,31 @@ Find vulnerabilities that violate a real trust boundary, then give owners the so
 
 These rules apply in a Toolkit session. They take precedence over the other text of this skill.
 
-1. Only the primary Orchestrator session runs a workflow that starts agents. A Worker, Planner, or Adviser reports the request to the Orchestrator.
-2. Start each reviewer, checker, and pass agent with `delegate/run-agents.cjs --harness claude`. Do not use Paseo agents or the subagent tool as reviewers. Paseo cannot limit an agent to read tools.
-3. Run the self-test one time before the first agent of a run. If it fails, stop and report the result.
-4. Use `--model claude-opus-5-5 --effort medium --parallel 4`, unless the user names other values.
-5. Run `advise.cjs` with `--scope` first, and show its output to the user. One approval covers at most 60 agents. For a larger number, the user must state the number.
-6. The default steps are the unit review, the second check, round 1 of the cross-unit pass, and the final report. Each other pass needs its own approval with its agent count.
-7. The dependency check sends public package names and versions to `api.osv.dev`. Ask the user before each run. `--fetch-sources`, `--fetch-package`, `--sizes`, and `--outdated` each need a separate approval. Never add `--yes` before the user approves.
-8. Use `~/security-audit-skill/<repo>/run-<N>` as the output directory. Never write packets, reports, or baselines into a repository. Never commit or push them.
-9. Run `run-agents.cjs` in the background, with at most 60 prompts for each command.
-10. Do not install the pipeline examples, and do not run a workflow in CI.
-11. Do not review a change that this session wrote. Start one reader process with the diff review packet.
-12. Run the six-phase audit only when the user names it, with a scope and an agent count.
-13. A Codex session does not run a workflow that starts agents. Report this as a blocker.
+1. Only the primary session (the Orchestrator under Paseo) runs a workflow that starts agents. A Worker, Planner, or Adviser reports the request to the Orchestrator.
+2. Start each reviewer, checker, and pass agent with `delegate/run-agents.cjs --harness claude`. Never use `--harness command`. Do not use Paseo agents or the subagent tool as reviewers. Paseo cannot limit an agent to read tools.
+3. Start `run-agents.cjs` with a clean environment and an absolute `claude` path. The script can run outside the sandbox (rule 4), and it gives its own environment to each `claude` process. Without `--launcher`, it finds `claude` through `PATH`. First, set `CLAUDE_BIN=$(command -v claude)` and `NODE_BIN=$(command -v node)`. Make sure that each value starts with `/`, names an executable file, and has no space. The script splits `--launcher` at spaces. Then use this command line. Leave out `CLAUDE_CONFIG_DIR` if the session does not set it. Use `--launcher` only for this path.
+
+   ```sh
+   env -i HOME="$HOME" USER="$USER" PATH="$(dirname "$NODE_BIN"):/usr/bin:/bin" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 \
+     CLAUDE_CONFIG_DIR="$CLAUDE_CONFIG_DIR" \
+     "$NODE_BIN" "$SKILL_DIR/delegate/run-agents.cjs" --harness claude --launcher "$CLAUDE_BIN" <options>
+   ```
+
+4. If the Claude sandbox is on, run these commands with the escape (`dangerouslyDisableSandbox`) from the start, and give the reason. The sandbox allows writes only in the working directory, the added directories, and `$TMPDIR`.
+   - Each command that creates or writes the output directory of rule 9, for example `mkdir`, `plan-units.cjs`, and the merge and report scripts.
+   - Each `run-agents.cjs` command. Each `claude -p` child writes its session data into the Claude configuration directory (`~/.claude`, or `CLAUDE_CONFIG_DIR`).
+5. Run the self-test one time before the first agent of a run. If it fails, stop and report the result.
+6. Use `--model claude-opus-5-5 --effort medium --parallel 4`, unless the user names other values.
+7. Run `advise.cjs` with `--scope` first, and show its output to the user. One approval covers at most 60 agents. For a larger number, the user must state the number.
+8. The default steps are the unit review, the second check, round 1 of the cross-unit pass, and the final report. Each other pass needs its own approval with its agent count.
+9. Use `~/security-audit-skill/<repo>/run-<N>` as the output directory. Never write packets, reports, or baselines into a repository. Never commit or push them.
+10. The dependency check sends public package names and versions to `api.osv.dev`. Ask the user before each run. `--fetch-sources`, `--fetch-package`, `--sizes`, and `--outdated` each need a separate approval. Never add `--yes` before the user approves.
+11. Run `run-agents.cjs` in the background, with at most 60 prompts for each command. Without `--only`, the script starts every packet in `--packets`. For more than 60 packets, give each command at most 60 `--only <name>` options. `<name>` is the packet file name without `.md`, for example the unit id.
+12. Audit only your own repositories, or a new clone. The scripts run `git` in the target checkout. Git reads the `.git/config` file of that checkout, and that file can start programs, for example `core.fsmonitor`. For a checkout that you did not create, clone the repository again from its URL into a new directory, and audit that clone.
+13. Do not install the pipeline examples, and do not run a workflow in CI.
+14. Do not review a change that this session wrote. Start one reader process with the diff review packet.
+15. Run the six-phase audit only when the user names it, with a scope and an agent count.
+16. A Codex session does not run a workflow that starts agents. Report this as a blocker.
 
 ## Choose a workflow
 

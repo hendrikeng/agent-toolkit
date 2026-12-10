@@ -17,9 +17,14 @@ Before you write SQL or a migration, read the schema source and two recent migra
 ## Migrations
 
 - Never edit a migration that already ran. Add a new migration.
-- On a table with live traffic, set `lock_timeout` before the DDL, for example `SET LOCAL lock_timeout = '5s'`. A statement that waits longer for its lock then fails, and you can run it again.
-- Use `CREATE INDEX CONCURRENTLY` on such a table. It cannot run inside a transaction block. Find out how the migration runner turns off its transaction for one migration. If the build fails, it leaves an invalid index. Drop that index and build it again.
-- Add a foreign key, check, or not-null constraint as `NOT VALID`. Then run `VALIDATE CONSTRAINT` as a separate statement. The validation does not lock out concurrent updates.
+- On a table with live traffic, set `lock_timeout` before the DDL, for example `SET LOCAL lock_timeout = '5s'` in a migration transaction. A statement that waits longer for its lock then fails, and you can run it again.
+- Use `CREATE INDEX CONCURRENTLY` on such a table. It cannot run inside a transaction block. Find out how the migration runner turns off its transaction for one migration. Outside a transaction, `SET LOCAL` has no effect. Use `SET lock_timeout = '5s'` before the statement and `RESET lock_timeout` after it. If the build fails, it leaves an invalid index. Drop that index and build it again.
+- Add a foreign key or check constraint as `NOT VALID`. Then run `VALIDATE CONSTRAINT` as a separate statement. The validation does not lock out concurrent updates.
+- To make a column not null on PostgreSQL 18, add `CONSTRAINT <name> NOT NULL <column> NOT VALID`, and then validate it. Before PostgreSQL 18, a not-null constraint cannot be `NOT VALID`. Do these steps instead:
+  1. Add `CHECK (<column> IS NOT NULL) NOT VALID`.
+  2. Run `VALIDATE CONSTRAINT` on the check.
+  3. Run `ALTER COLUMN <column> SET NOT NULL`. On PostgreSQL 12 and later, the valid check lets it skip the table scan.
+  4. Drop the check.
 - `ADD COLUMN` with a volatile default, for example `clock_timestamp()`, rewrites the table and its indexes. A stored generated column or an identity column also does. A non-volatile default does not.
 - Backfill a large table in batches, each in a short transaction. Then run `ANALYZE` on the table.
 - Rename or drop a column or a table in a separate release, after no deployed code uses it.
