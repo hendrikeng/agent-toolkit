@@ -92,6 +92,8 @@ The agent reads a full `SKILL.md` only when the task needs it. Instructions guid
 | Security Audit | Explicit request only (`/security-audit`); Cloudflare's security guidance |
 | Grill Me | Explicit request only (`/grill-me`); interview about a plan until each decision has an answer |
 | Diagnosing Bugs | Explicit request only (`/diagnosing-bugs`); feedback-loop procedure for hard bugs, flaky tests, and performance regressions |
+| UI Craft | Automatic for frontend UI work: components, styling, interactions, and motion |
+| UI Audit | Explicit request only (`/ui-audit`); worst-case data, layout shift, interruption, animation, and mobile checks with one ranked findings table |
 | React Doctor | Explicit request only; pinned deterministic React scan |
 
 Manual skills use the provider syntax:
@@ -376,6 +378,7 @@ A crash or an existing lock needs manual inspection.
 | React Doctor | `npx react-doctor@0.9.23`, manual only |
 | Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, MIT, manual only |
 | Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills) revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
+| UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f`, MIT, UI Craft automatic, UI Audit manual only. Local changes are in each `NOTICE.md`. |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
 Other vendored skills keep their revisions and licenses beside the skill. Change pins in source, run the checks, then install again.

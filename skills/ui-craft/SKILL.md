@@ -1,0 +1,97 @@
+---
+name: ui-craft
+description: Craft rules for frontend UI. Use when you build, change, or review frontend UI, such as components, styling, layout, interactions, transitions, animations, gestures, mobile web, or React Native and Expo motion. Covers when to animate, timing, interruption, reduced motion, and polish. Not for backend, API, database, or other non-UI work.
+---
+
+# UI Craft
+
+These rules make an interface feel fast and physical. Read this file for each frontend UI task. Then read only the reference files that the routing table names for the task.
+
+## Guard rules
+
+1. The design tokens, components, and documented decisions of the project win over these defaults. For example, tracn-web uses deliberate `ease-in` exits at 100 to 150 ms. Keep such decisions.
+2. Apply these rules to the UI that the task builds or changes. Do not restyle or add motion to code that the task does not touch. Give other polish ideas as advice in your report.
+3. Reuse the UI and animation libraries that the project already has. Do not add a dependency without approval from the user.
+4. Upstream examples use React, Motion, and Base UI. For other stacks, use the framework mapping below.
+
+## Should it animate?
+
+| How often the user sees it | Decision |
+| --- | --- |
+| 100 or more times a day: keyboard shortcuts, command palette | No animation |
+| Tens of times a day: hover, list navigation | Very small and fast motion, or none |
+| Occasional: modals, drawers, toasts | Standard animation |
+| Rare or first time: onboarding, success | Delight is allowed here |
+
+Never animate an action that the keyboard starts. Before you write motion, name its purpose: feedback, spatial consistency, state indication, prevention of a jarring change, explanation (marketing and onboarding only), or delight (rare tier only). If you cannot name a purpose, do not animate. Data that the user reads or acts on does not move for decoration.
+
+## Timing
+
+Use `ease-out` to enter or exit, `ease-in-out` to move on screen, `ease` for hover and color, and `linear` for constant motion and progress. Do not use `ease-in` on UI unless the project decided it (guard rule 1). The built-in CSS curves are weak. Use the project tokens, or these:
+
+```css
+--ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* strong ease-out for UI */
+--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);    /* strong ease-in-out for on-screen movement */
+--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);     /* iOS-like drawer curve (Ionic) */
+```
+
+| Element | Duration |
+| --- | --- |
+| Button press feedback | 100–160ms |
+| Tooltips, small popovers | 125–200ms |
+| Dropdowns, selects | 150–250ms |
+| Modals, drawers | 200–500ms |
+| Marketing / explanatory | Can be longer |
+
+UI animation stays under 300 ms. Modals, drawers, sheets, and toasts are the exceptions. An exit is shorter than its entrance. A deliberate phase is slow and the system response is fast: a hold-to-confirm fill takes 2s `linear`, and the release takes 200ms `ease-out`. For drag, momentum, and gestures that the user can reverse, use a spring: `{ type: "spring", duration: 0.5, bounce: 0.2 }`. Keep bounce at 0.1 to 0.3, and use it only after a gesture with momentum.
+
+## Properties, interruption, and access
+
+- Animate `transform` and `opacity`. `clip-path` is also allowed. Animate `height` only for an accordion. Never use `transition: all`.
+- Never start from `scale(0)`. Start from `scale(0.95)` (0.9 to 0.97) with `opacity: 0`.
+- A popover, dropdown, menu, or tooltip scales from its trigger: set `transform-origin` to the origin variable of the library. A modal stays centered.
+- Do not move a child through a CSS variable on its parent, because each descendant then recalculates its styles. Set `transform` on the element.
+- Animate from the current on-screen value. For anything that the user can trigger quickly or reverse, use CSS transitions or springs. Keyframes restart from zero, so use them only for spinners, marquees, and one-time entrances.
+- Never block, disable, or queue input while an animation runs. The state changes on the click, and the animation only shows the state.
+- An element exits along the path of its entrance.
+- Give each pressable element `transform: scale(0.97)` on `:active` with `transition: transform 160ms var(--ease-out)`. Show feedback on pointer-down, not on release.
+- Put hover motion inside `@media (hover: hover) and (pointer: fine)`. Touch screens keep a false hover after a tap.
+- With `prefers-reduced-motion: reduce`, use fewer and gentler animations, not zero. Keep opacity and color changes. Remove movement.
+- A group entrance has one entrance per container and a 30 to 80 ms stagger with uneven gaps. Never stagger UI that the user opens many times a day.
+
+## Polish
+
+- Tooltips wait before the first one opens. After that, nearby tooltips open at once with no animation.
+- If a crossfade shows two overlapping states, add `filter: blur(2px)` during the transition. Keep blur under 20px.
+- Use `font-variant-numeric: tabular-nums` on numbers that change.
+- Check the feel at 2 to 5 times the duration, or frame by frame in the DevTools Animations panel. Test gestures on a real phone.
+
+## Framework mapping
+
+| Upstream | Vue 3 with reka-ui | React with Radix |
+| --- | --- | --- |
+| `AnimatePresence` | `<Transition>`, or `<TransitionGroup>` for lists | Radix `data-state` with CSS, or Motion if the project has it |
+| `mode="wait"` | `<Transition mode="out-in">` | `mode="wait"` |
+| `mode="popLayout"` | `<TransitionGroup>` with `position: absolute` in the leave-active class | `mode="popLayout"` |
+| `[data-starting-style]`, `[data-ending-style]` | `[data-state="open"]`, `[data-state="closed"]` | `[data-state="open"]`, `[data-state="closed"]` |
+| `var(--transform-origin)` | `var(--reka-popover-content-transform-origin)`, and the same name for `dropdown-menu`, `select`, `tooltip`, `hover-card`, `combobox`, `context-menu`, `menubar` | `var(--radix-popover-content-transform-origin)`, and the same pattern for other content parts |
+| Tooltip `[data-instant]` | `[data-state="instant-open"]` | `[data-state="instant-open"]` |
+| `useReducedMotion()` | CSS media query, Tailwind `motion-reduce:`, or `matchMedia('(prefers-reduced-motion: reduce)')` | The same, or Motion `useReducedMotion()` |
+
+Radix and reka-ui keep a closing part mounted only while a CSS `animation` runs, not a transition. Thus exit keyframes on these primitives are acceptable. For an interruptible exit in Vue, use `forceMount` with `<Transition>`. Vue 2.6 projects (wfw, porta-mundi) use `<transition>` with the `v-enter` and `v-leave-to` classes. Vue 3 uses `v-enter-from`. In Tailwind 4, the `hover:` variant already applies only inside `@media (hover: hover)`.
+
+## Routing
+
+| Task | Read |
+| --- | --- |
+| Build one web animation, or use a recipe: press, dropdown, tooltip, modal, drawer, toast, accordion, hold-to-confirm, tabs, scroll reveal | [references/animate.md](references/animate.md) |
+| Several elements move on one event: stagger, hero entrance, view swap, steps | [references/choreograph.md](references/choreograph.md) |
+| Drag, swipe, sheets, snap points, hold gestures | [references/gestures.md](references/gestures.md) |
+| Dropped frames, `will-change`, CSS against JavaScript animation | [references/animation-performance.md](references/animation-performance.md) |
+| A web app on a phone: hover, taps, viewport height, inputs, safe areas | [references/mobile-native.md](references/mobile-native.md) |
+| Spring physics, momentum, translucent materials, typography | [references/apple-design.md](references/apple-design.md) |
+| Component polish: clip-path, 3D, springs on the pointer, debugging, review format | [references/emil-design-eng.md](references/emil-design-eng.md) |
+| React Native or Expo only | [references/animate-expo.md](references/animate-expo.md) |
+| Find the name of a motion effect | [references/animation-vocabulary.md](references/animation-vocabulary.md) |
+
+The user-only `/ui-audit` skill runs a full check of a screen. If the user asks for a UI audit, name it.

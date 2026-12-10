@@ -1,0 +1,42 @@
+# Attribution
+
+Vendored from [`emilkowalski/skills`](https://github.com/emilkowalski/skills) at revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f` on 2026-12-10.
+
+The upstream skills are MIT licensed. See `LICENSE` in this directory.
+
+## Merged upstream files
+
+| Toolkit file | Upstream source |
+| --- | --- |
+| `SKILL.md` | The shared rules of `animate`, `emil-design-eng`, `review-animations/STANDARDS.md`, and `improve-animations/AUDIT.md`: the frequency table, the purpose list, easing, the duration table, properties, interruption, reduced motion, press and hover states, popover origin, and polish |
+| `references/animate.md` | `animate/SKILL.md` and `animate/RECIPES.md` |
+| `references/choreograph.md` | `choreograph/SKILL.md` and `choreograph/RECIPES.md` |
+| `references/gestures.md` | `gestures/SKILL.md` |
+| `references/animation-performance.md` | `animation-performance/SKILL.md` and one row of `performance-cheatsheet.md` |
+| `references/mobile-native.md` | `mobile-native/SKILL.md` |
+| `references/apple-design.md` | `apple-design/SKILL.md` and one row of `ui-cheatsheet.md` |
+| `references/emil-design-eng.md` | The parts of `emil-design-eng/SKILL.md` that are not in other files, and rows of `ui-cheatsheet.md` |
+| `references/animate-expo.md` | `animate-expo/SKILL.md` and `animate-expo/RECIPES.md` |
+| `references/animation-vocabulary.md` | `animation-vocabulary/SKILL.md` |
+
+The user-only `ui-audit` skill in this repository contains `break-ui`, `fix-layout-shift`, `interrupt-ui`, `review-animations`, `remove-animations`, and `find-animation-opportunities`.
+
+## Upstream skills not vendored
+
+- `write-swift`: no Toolkit project uses Swift.
+- `ask-sonner`: no Toolkit project uses Sonner.
+- `ask-emil`: the routing table in `SKILL.md` replaces this router.
+- `learn-taste`, `pick-ui-library`, `prototype`, and `improve-animations`: they conflict with Toolkit rules or roles. They write design rule files, add dependencies, build several unrequested versions, or write plans for other agents. The shared rules and the audit hunt lists of `improve-animations/AUDIT.md` are merged into `SKILL.md` and `ui-audit`.
+
+## Local changes
+
+- One automatic skill replaces nine upstream skills with separate descriptions. The description is short, and the reference files load only from the routing table.
+- Tables and rules that several upstream skills repeat are in `SKILL.md` only: the frequency table, the purpose list, the easing tokens, the duration table, the reduced motion rule, and the "Never Ship" and review checklists of `animate` and `emil-design-eng`.
+- `SKILL.md` adds four guard rules. Project decisions win. The rules apply only to the UI that the task changes. No dependency is added without user approval. A framework mapping covers Vue 3 with reka-ui, Vue 2.6, and React with Radix.
+- The persona lines ("I'm ready to ...") and the "Initial Response" sections are removed.
+- Links to skills that are not vendored are removed. Links between skills point to the new reference paths.
+- `pick-ui-library` advice is replaced: use the component library of the project, or propose one and wait for approval. The `gestures` reference proposes Base UI Drawer only for React projects without a drawer.
+- Install commands in `animate-expo` need user approval. The `mobile-native` baseline needs user agreement in an existing app.
+- Em-dashes in code comments and table cells became commas, colons, or periods. No code changed.
+- The animation vocabulary uses "Term: description" instead of a bold term and an em-dash.
+- The prose follows the Toolkit Simple English rules. Code blocks, CSS values, and identifiers stay as upstream wrote them.

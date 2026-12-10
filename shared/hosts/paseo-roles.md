@@ -71,6 +71,7 @@ Use the Worker instructions and these additional constraints.
 Read the existing framework conventions, components, styles, and design system first.
 Reuse existing UI primitives and dependencies.
 Load the applicable framework skill, including Vue for Vue work.
+Load the `ui-craft` skill before you build, change, or review UI.
 Preserve keyboard access, semantic controls, focus behavior, and accessible labels.
 Cover the loading, empty, error, disabled, and success states that apply to the task.
 Verify the requested responsive sizes and interaction behavior.
