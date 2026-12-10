@@ -388,6 +388,7 @@ A crash or an existing lock needs manual inspection.
 | FastAPI | [`fastapi/fastapi`](https://github.com/fastapi/fastapi) official skill at revision `91a970723a78d4d7fc0ec91f67a143c5eb61a616`, MIT, automatic for FastAPI work |
 | Fastify | [`mcollina/skills`](https://github.com/mcollina/skills) `fastify`, reviewed at revision `c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7`, MIT, automatic for Fastify work |
 | Vue | [`antfu/skills`](https://github.com/antfu/skills) `vue` at revision `d524ed287eef22757297827ce42e3cad88abd20c`, MIT, automatic for Vue work |
+| UI text rules, Database Audit, Ponytail Audit additions | Ideas from prompts by Kitze on [spellbook.to](https://spellbook.to), restated in Toolkit words. Not vendored and not tracked. |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
 Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills (`python`, `database-audit`, and `ponytail-audit/toolkit-additions.md`) have no upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
