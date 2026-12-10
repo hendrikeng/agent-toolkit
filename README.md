@@ -34,6 +34,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | `/ui-audit [mode] <target>` | You want a ranked list of UI problems on a screen. Modes: `all` (default), `data`, `motion`, `mobile`, `a11y`, `text`. |
 | `/diagnosing-bugs` | A hard bug, a flaky test, a performance regression, or a first fix that failed |
 | `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
+| `/database-audit` | You suspect slow queries or want an index and query review of a SQL database. Findings only. It measures only on a disposable copy after you agree. |
 | `/react-doctor` | You want a deterministic scan of a React or Next.js project, for example `/react-doctor changed` |
 
 ### Simple rule
@@ -312,6 +313,7 @@ All start modes create PostgreSQL 18 fixtures with IDs `pg18-…`. Homebrew Post
 | `start-migration` | Same owner with `CREATEROLE`, without `BYPASSRLS` |
 | `start-admin` | Same owner with `CREATEROLE` and `BYPASSRLS` |
 
+Database Audit uses `pg-test start` for PostgreSQL measurements.
 Roles are never superusers. Use the returned URL only in the test process. Files stay under the temporary directory of the session, so use the same root for `status` and `stop`.
 `stop` removes the database files, socket, and log, and is safe to repeat. Garbage collection stops ownerless fixtures after two hours. Only a human terminal runs `gc`.
 If PostgreSQL reports denied shared-memory initialization, use the native approval path or a trusted human terminal.
@@ -372,7 +374,7 @@ A crash or an existing lock needs manual inspection.
 
 | Resource | Pin |
 |---|---|
-| Ponytail skill family (four skills) | Upstream v5.3.3, revision `7801d061243d7b753bad0e0b3c057cd250b11755`, vendored without hooks |
+| Ponytail skill family (four skills) | Upstream v5.3.3, revision `7801d061243d7b753bad0e0b3c057cd250b11755`, vendored without hooks. Local changes are in each `NOTICE.md`. |
 | React | [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) `react-best-practices` at revision `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62`, MIT, automatic for React and Next.js work. Local changes are in `skills/react/NOTICE.md`. |
 | React Doctor | `npx react-doctor@0.9.23`, manual only |
 | Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, MIT, manual only |

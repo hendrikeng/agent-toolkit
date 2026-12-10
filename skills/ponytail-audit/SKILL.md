@@ -103,3 +103,5 @@ Nothing found: `What this repo does:`, then `Healthy. Nothing to fix.` and
 one line on what you checked.
 
 One-shot report, changes no code.
+
+Toolkit additions: before you start, read `toolkit-additions.md` in this directory. Its rules apply to this audit.
