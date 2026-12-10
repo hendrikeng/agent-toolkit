@@ -21,10 +21,8 @@ test('the upstream manifest and the NOTICE pins stay in step', () => {
   for (const name of fs.readdirSync(skills)) {
     const notice = path.join(skills, name, 'NOTICE.md')
     if (fs.existsSync(notice) && /github\.com\/|Source: /.test(fs.readFileSync(notice, 'utf8'))) assert.ok(names.includes(name), `${name} has an upstream entry`)
-    // An upstream update replaces SKILL.md and can drop the pointer to a Toolkit file.
-    for (const file of ['toolkit-additions.md', 'toolkit-launch.sh']) {
-      if (fs.existsSync(path.join(skills, name, file))) assert.ok(fs.readFileSync(path.join(skills, name, 'SKILL.md'), 'utf8').includes(file), `${name}/SKILL.md points to ${file}`)
-    }
+    // An upstream update replaces SKILL.md and can drop the pointer to the Toolkit additions.
+    if (fs.existsSync(path.join(skills, name, 'toolkit-additions.md'))) assert.ok(fs.readFileSync(path.join(skills, name, 'SKILL.md'), 'utf8').includes('toolkit-additions.md'), `${name}/SKILL.md points to toolkit-additions.md`)
   }
 })
 
