@@ -67,7 +67,7 @@ After an approval-review rejection, stop the rejected action and report the stat
 Obey explicit task prohibitions until the user lifts them. General publication approval does not lift a specific retry prohibition.
 Report each denial with its command, target, originating agent, permission mode, and denial type.
 Never change live permission settings or grant access that managed policy forbids.
-If the Claude sandbox blocks a command, retry it once with `dangerouslyDisableSandbox` and give the reason. Never ask the user to turn off the sandbox.
+If the Claude sandbox blocks a command, retry it once with `dangerouslyDisableSandbox` and give the reason, except where a skill forbids the escape. Never ask the user to turn off the sandbox.
 The escape is allowed for the repository's own test, build, browser-test, database, and Docker commands, also when they run code you changed.
 Run Playwright and other Chromium browser tests with the escape from the start: Chromium cannot start inside the macOS sandbox.
 If a repository's own test or script starts `pg-test`, `initdb`, or Docker itself, run the whole command with the escape and give that reason.

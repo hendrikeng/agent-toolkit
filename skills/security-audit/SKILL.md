@@ -10,19 +10,19 @@ Find vulnerabilities that violate a real trust boundary, then give owners the so
 
 ## Toolkit rules
 
-These rules apply in a Toolkit session. They take precedence over the other text of this skill.
+These rules apply in a Toolkit session. They take precedence over the other text of this skill, and over the general Toolkit rule that retries a blocked command with the sandbox escape.
 
 1. Only the primary session (the Orchestrator under Paseo) runs a workflow that starts agents. A Worker, Planner, or Adviser reports the request to the Orchestrator.
-2. Start each reviewer agent with `delegate/run-agents.cjs --harness claude`. Never use `--harness command`. Do not use Paseo agents or the subagent tool as reviewers, because they cannot be limited to read tools.
-3. If the session runs in the Claude sandbox, do not use the sandbox escape for any command of this skill. Run the steps that the sandbox allows, for example the plan and the packets. For each other step, and for each step that starts agents (the self-test and `run-agents.cjs`), give the user the exact command to run in their own terminal. Write the absolute paths, the output directory, and the agent count in the command. Continue when the user reports the result. If the session has no sandbox, run the commands after the user approves them.
+2. Start each reviewer, checker, and pass agent with `delegate/run-agents.cjs --harness claude`. Never use `--harness command`. Do not use Paseo agents or the subagent tool as reviewers, because they cannot be limited to read tools.
+3. In a sandboxed session, do not run a command of this skill that writes outside the sandbox write area or starts agents, and do not use the sandbox escape. Give the user the exact commands for the clone, the plan, the packets, the self-test, and `run-agents.cjs`. Write the absolute paths, the output directory, and the agent count in each command. Then read the results that the user reports. You can read the skill files and show the `advise.cjs` output that the user ran. In a session without a sandbox, get the scope approval of rule 6 and the network approvals of rule 9. The other commands of an approved run need no more approval.
 4. Run the self-test one time before the first agent of a run. If it fails, stop and report the result.
 5. Use `--model claude-opus-5-5 --effort medium --parallel 4`, unless the user names other values.
 6. Run `advise.cjs` with `--scope` first, and show its output to the user. One approval covers at most 60 agents. For a larger number, the user must state the number.
 7. The default steps are the unit review, the second check, round 1 of the cross-unit pass, and the final report. Each other pass needs its own approval with its agent count.
 8. Run `run-agents.cjs` in the background, with at most 60 prompts for each command. Without `--only`, the script starts every packet in `--packets`. For more than 60 packets, give each command at most 60 `--only <name>` options. `<name>` is the packet file name without `.md`, for example the unit id.
 9. The dependency check sends public package names and versions to `api.osv.dev`. Ask the user before each run. `--fetch-sources`, `--fetch-package`, `--sizes`, and `--outdated` each need a separate approval. Never add `--yes` before the user approves.
-10. Use `~/security-audit-skill/<repo>/run-<N>` as the output directory. Never write packets, reports, or baselines into a repository. Never commit or push them.
-11. Audit a new clone that you make from the repository URL into the output directory. Never audit a working checkout in place, also not your own. The scripts run `git` in the target checkout, and Git obeys the `.git/config` file of that checkout. That file can start programs, and an agent can change it.
+10. Use `~/security-audit-skill/<repo>/run-<N>` for each run. Clone into `run-<N>/src`, and use `run-<N>/out` as the output directory (`$OUT`). Never write packets, reports, or baselines into a repository. Never commit or push them.
+11. For the unit review and the six-phase audit, audit a new clone that you make from the repository URL into `run-<N>/src`. Never audit a working checkout in place, also not your own. The scripts run `git` in the target checkout, and Git obeys the `.git/config` file of that checkout. That file can start programs, and an agent can change it. For a diff review of work that is not committed or not pushed, the user runs `build-packet.cjs` on their checkout in their own terminal, with `--out` in `run-<N>/out`. Then start the reader with that packet.
 12. Do not install the pipeline examples, and do not run a workflow in CI.
 13. Do not review a change that this session wrote. Start one reader process with the diff review packet.
 14. Run the six-phase audit only when the user names it, with a scope and an agent count.

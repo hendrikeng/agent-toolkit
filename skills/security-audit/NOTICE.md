@@ -23,7 +23,7 @@ The scripts use only built-in Node.js modules. They do not run the code of the a
 - Network: `deps/scan-deps.cjs`. With `--yes`, it sends the names and versions of public packages to `api.osv.dev`. With `--outdated`, `--sizes`, `--fetch-sources`, or `--fetch-package`, it also connects to the package registries, and it unpacks archives with `tar` and `unzip`. Without `--yes`, it sends nothing.
 - Agent processes: `delegate/run-agents.cjs`. With `--yes`, it starts one `claude -p` process for each prompt file, 4 at a time by default. Each process gets only the Read, Grep, and Glob tools on the named directories, and no MCP servers. Each process gets the environment of the caller. Without `--yes`, it starts nothing.
 
-Residual risk: the reviewer processes run with the environment and the permissions of the session or terminal that starts them. With the Claude sandbox on, the user runs them in their own terminal.
+Residual risk: the reviewer processes run with the environment and the permissions of the session or terminal that starts them. With the Claude sandbox on, the user runs them in their own terminal. Run the commands from a normal terminal with your usual PATH. The reviewer processes inherit that environment, including its credentials.
 
 ## Output
 
