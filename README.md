@@ -321,7 +321,7 @@ All start modes create PostgreSQL 18 fixtures with IDs `pg18-…`. Homebrew Post
 
 Database Audit uses `pg-test start` for PostgreSQL measurements.
 Roles are never superusers. Use the returned URL only in the test process. Files stay under the temporary directory of the session, so use the same root for `status` and `stop`.
-`stop` removes the database files, socket, and log, and is safe to repeat. Before each start, `pg-test` stops the ownerless fixtures in its own root that run for more than one day. It also removes empty fixture directories that are older than two hours. `gc` stops ownerless fixtures in all roots after two hours. Only a human terminal runs `gc`.
+`stop` removes the database files, socket, and log, and is safe to repeat. Before each start, `pg-test` removes empty fixture directories in its own root that are older than two hours. It never stops a running ownerless fixture. `gc` stops ownerless fixtures after two hours. Only a human terminal runs `gc`, so run it from time to time, for example weekly.
 If PostgreSQL reports denied shared-memory initialization, use the native approval path or a trusted human terminal.
 
 ### Paseo services

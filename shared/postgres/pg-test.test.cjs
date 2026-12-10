@@ -264,31 +264,25 @@ test('garbage collection reaps dead-owner fixtures before the next start', async
  assert.equal(f.calls.filter(call => call.file === 'kill').length, 2)
 })
 
-test('a start cleans only its own fixture root and reclaims ownerless clusters after one day and empty directories after two hours', async () => {
+test('a start cleans only its own fixture root, never stops a running ownerless cluster, and removes empty directories after two hours', async () => {
  const f = fixture()
  const owned = record => Object.assign(JSON.parse(fs.readFileSync(path.join(record.path, 'pg-test.json'), 'utf8')), { owner: { ...f.owner, pid: 9999 } })
  const elsewhere = f.moveToLegacy(await f.main(['start']))
  fs.writeFileSync(path.join(elsewhere.path, 'pg-test.json'), JSON.stringify(owned(elsewhere)))
  f.managed = false
- // The simulated postmasters started in 2023.
- const old = await f.main(['start'])
- const recent = await f.main(['start'])
- const startedAt = String(Math.floor(Date.now() / 1000) - 3 * 60 * 60)
- const recentRecord = path.join(recent.path, 'pg-test.json'), pidFile = path.join(recent.path, 'data/postmaster.pid')
- fs.writeFileSync(recentRecord, JSON.stringify({ ...JSON.parse(fs.readFileSync(recentRecord, 'utf8')), started: startedAt }))
- fs.writeFileSync(pidFile, fs.readFileSync(pidFile, 'utf8').split('\n').with(2, startedAt).join('\n'))
+ const ownerless = await f.main(['start'])
  const staleEmpty = path.join(f.scratch, 'pg18-EMPTY1'), freshEmpty = path.join(f.scratch, 'pg18-EMPTY2')
  for (const directory of [staleEmpty, freshEmpty]) fs.mkdirSync(directory)
  const stale = new Date(Date.now() - 3 * 60 * 60 * 1000)
  fs.utimesSync(staleEmpty, stale, stale)
  const next = await f.main(['start'])
  assert.equal((await f.main(['status', elsewhere.id])).status, 'running', 'a dead owner in another root waits for a human gc')
- assert.equal((await f.main(['status', old.id])).status, 'stopped', 'an ownerless cluster older than one day is reclaimed')
- assert.equal((await f.main(['status', recent.id])).status, 'running', 'an ownerless cluster younger than one day waits for a human gc')
+ assert.equal((await f.main(['status', ownerless.id])).status, 'running', 'an old ownerless cluster waits for a human gc')
  assert.equal(fs.existsSync(staleEmpty), false)
  assert.equal(fs.existsSync(freshEmpty), true)
+ // The simulated postmasters started in 2023, so a human gc reclaims the ownerless clusters too.
  const summary = await f.main(['gc'])
- assert.deepEqual(Array.from(summary.stopped, item => item.id).sort(), [elsewhere.id, recent.id, next.id].sort())
+ assert.deepEqual(Array.from(summary.stopped, item => item.id).sort(), [elsewhere.id, ownerless.id, next.id].sort())
 })
 
 test('a fixture stops itself when its managed session exits during startup', async () => {

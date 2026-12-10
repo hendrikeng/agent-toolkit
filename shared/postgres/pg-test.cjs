@@ -190,7 +190,7 @@ function releaseStoppedFiles(root, state, candidates) {
  if (hasData) fs.rmSync(data, { recursive: true })
  if (hasLog) fs.unlinkSync(log)
 }
-// automatic: the cleanup before a start. It stops a running ownerless cluster only after one day; a human gc does after two hours.
+// automatic: the cleanup before a start. It never stops a running ownerless cluster; only a human gc does that.
 function garbageCollect(candidates, automatic = false) {
  const summary = { status: 'complete', checked: 0, stopped: [], deleted: [], preserved: [] }
  for (const candidate of candidates) {
@@ -223,8 +223,9 @@ function garbageCollect(candidates, automatic = false) {
     if (running) {
      let reclaim = state.owner ? !ownerIsRunning(root, state.owner) : false
      if (!state.owner) {
+      if (automatic) continue
       if (!/^\d+$/.test(running.started)) throw Error('Postmaster start time is invalid.')
-      reclaim = Date.now() - Number(running.started) * 1000 > (automatic ? 24 : 2) * 60 * 60 * 1000
+      reclaim = Date.now() - Number(running.started) * 1000 > 2 * 60 * 60 * 1000
      }
      if (reclaim) {
       stop(root, state, major)
