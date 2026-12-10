@@ -2,7 +2,7 @@
 
 This check reviews the animation and motion code of the target against the craft rules in [the UI Craft skill](../../ui-craft/SKILL.md). It looks for motion that feels right, not only motion that runs. A transition that works but feels slow, starts from the wrong origin, fires too often, or drops frames is a finding.
 
-The findings are advice. The tokens, components, and documented decisions of the project win over these taste rules. For example, a documented `ease-in` exit at 100 to 150 ms is not a finding. Take each value that you recommend from UI Craft or its references. Do not approximate.
+The findings are advice. A project decision with a documented reason that still holds is not a finding, for example a documented `ease-in` exit at 100 to 150 ms. A project rule that blocks good motion, for example a guard that forbids all enter and exit animations, goes to "Rule changes" with the reason. Take each value that you recommend from UI Craft or its references. Do not approximate.
 
 ## The ten standards
 

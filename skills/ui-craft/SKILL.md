@@ -9,7 +9,7 @@ These rules make an interface feel fast and physical. Read this file for each fr
 
 ## Guard rules
 
-1. The design tokens, components, and documented decisions of the project win over these defaults. For example, tracn-web uses deliberate `ease-in` exits at 100 to 150 ms. Keep such decisions.
+1. Follow the design tokens, components, guard tests, and documented UI rules of the project during the task. Do not break them silently. Project rules can be wrong. If a project rule conflicts with these standards and the standard gives a better result, do not obey it silently. Report the conflict at the end of the task: the rule and its file, what these standards say, why the change is better for the user, and the exact rule change, guard change, or exception to make. The user decides. A deliberate decision with a reason stays, for example the `ease-in` exits of tracn-web at 100 to 150 ms.
 2. Apply these rules to the UI that the task builds or changes. Do not restyle or add motion to code that the task does not touch. Give other polish ideas as advice in your report.
 3. Reuse the UI and animation libraries that the project already has. Do not hand-roll a dropdown, dialog, popover, toast, drawer, command menu, OTP input, chart, virtual list, or drag and drop. Use the component that the project has. If the project has none, read `references/libraries.md`, recommend one library with the reason, and wait for approval from the user before you add it.
 4. Upstream examples use React, Motion, and Base UI. For other stacks, use the framework mapping below.
@@ -27,7 +27,7 @@ Never animate an action that the keyboard starts. Before you write motion, name 
 
 ## Timing
 
-Use `ease-out` to enter or exit, `ease-in-out` to move on screen, `ease` for hover and color, and `linear` for constant motion and progress. Do not use `ease-in` on UI unless the project decided it (guard rule 1). The built-in CSS curves are weak. Use the project tokens, or these:
+Use `ease-out` to enter or exit, `ease-in-out` to move on screen, `ease` for hover and color, and `linear` for constant motion and progress. Do not use `ease-in` on UI unless the project decided it with a reason (guard rule 1). The built-in CSS curves are weak. Use the project tokens, or these:
 
 ```css
 --ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* strong ease-out for UI */
