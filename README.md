@@ -382,9 +382,15 @@ A crash or an existing lock needs manual inspection.
 | Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, MIT, manual only |
 | Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills): Grill Me at revision `de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e`, Diagnosing Bugs at revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
 | UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `17a34418ac3085aa806f09be5669100ad13117a5`, MIT, UI Craft automatic (with library choice from `pick-ui-library`), UI Audit manual only. Local changes are in each `NOTICE.md`. |
+| Caveman | [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) revision `b4ee71d557d96e3cbc14f88fa6e953a1362865f5`, Apache-2.0, automatic for replies to the user |
+| Simple English | [`AminBlg/SimpleEnglish`](https://github.com/AminBlg/SimpleEnglish) version 2.1.2, revision `300432a9e4c473229a7049ab61b8ca2522d9214c`, MIT, automatic for Markdown documentation |
+| Test Audit | [`openclaw/openclaw`](https://github.com/openclaw/openclaw) `.agents/skills/test-audit`, reviewed at revision `1d823ecb640480569c085fbe4706d194f4bd2001`, MIT, automatic for test work |
+| FastAPI | [`fastapi/fastapi`](https://github.com/fastapi/fastapi) official skill at revision `91a970723a78d4d7fc0ec91f67a143c5eb61a616`, MIT, automatic for FastAPI work |
+| Fastify | [`mcollina/skills`](https://github.com/mcollina/skills) `fastify`, reviewed at revision `c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7`, MIT, automatic for Fastify work |
+| Vue | [`antfu/skills`](https://github.com/antfu/skills) `vue` at revision `d524ed287eef22757297827ce42e3cad88abd20c`, MIT, automatic for Vue work |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
-Other vendored skills keep their revisions and licenses beside the skill. Change pins in source, run the checks, then install again.
+Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills (`python`, `database-audit`, and `ponytail-audit/toolkit-additions.md`) have no upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
 
 ### Upstream check
 
