@@ -19,7 +19,9 @@ A skill is a set of instructions that the agent loads for a type of task. Most s
 | Simple English | Markdown documentation, in Plain mode. Also explicit checks of other technical text. |
 | Python, FastAPI, Fastify, Vue, React | Work in that language or framework. React covers Next.js. |
 | UI Craft | Frontend UI work: motion, timing, polish, component choice, and UI text |
-| Native code review | Runs at a commit, push, PR, merge, or ship boundary that you request, only for risky changes. See [Reviews](#reviews). |
+
+To call Ponytail or Test Audit yourself, use `/ponytail full` or `$ponytail full`, and `/test-audit` or `$test-audit`.
+The native code review is not a skill. It runs only for risky changes, at a commit, push, PR, merge, or ship boundary that you request. See [Reviews](#reviews).
 
 ### On request
 
@@ -34,7 +36,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | `/ui-audit [mode] <target>` | You want a ranked list of UI problems on a screen. Modes: `all` (default), `data`, `motion`, `mobile`, `a11y`, `text`. |
 | `/diagnosing-bugs` | A hard bug, a flaky test, a performance regression, or a first fix that failed |
 | `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
-| `/database-audit` | You suspect slow queries or want an index and query review of a SQL database. Findings only. It measures only on a disposable copy after you agree. |
+| `/database-audit` | You suspect slow queries or want an index and query review of a SQL database. Findings only. It measures only on a disposable test database after you agree. |
 | `/react-doctor` | You want a deterministic scan of a React or Next.js project, for example `/react-doctor changed` |
 
 ### Simple rule

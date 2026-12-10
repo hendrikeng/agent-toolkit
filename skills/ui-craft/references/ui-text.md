@@ -5,7 +5,7 @@ Use this reference when you write or review the text of an interface: labels, su
 ## Three tests
 
 1. Delete test: remove the text in your head. If the user loses no fact that the screen does not already show, delete it.
-2. Label-only default: start each control and each section with its label only. Add more text only when a test or the keep list below asks for it.
+2. Label-only default: start each control and each section with its label only. A label is a noun, a verb, or a verb and a noun: "Projects", "Save", "Add project". Add more text only when a test or the keep list below asks for it.
 3. One surface, one signal: a fact appears once on a surface. If the title, a badge, and a subtitle say the same thing, keep the strongest one.
 
 ## Remove list
@@ -13,7 +13,7 @@ Use this reference when you write or review the text of an interface: labels, su
 | Pattern | Example | Do instead |
 | --- | --- | --- |
 | Self-narration | "Here you can see all your invoices." | Delete. The title "Invoices" and the table carry it. |
-| Implementation words | "Synced via webhook", "Powered by AI search" | Delete, or name the result for the user: "Updated 2 min ago". |
+| Implementation words | "Synced via webhook", "Powered by AI search" | Delete, or name the result for the user: "Updated 2 min ago". Keep a name that the user chooses or needs: "Sign in with Google", "Export as PDF". |
 | Echo subtitles and stacked text | Title "Team", subtitle "Manage your team" | Keep the title only. Do not stack a title, a subtitle, and an intro line. |
 | Empty-state essays and praise | "You're all caught up! Great job keeping things tidy." | "No open tasks" and one action, if an action exists. |
 | Normal-state status | A green "Connected" badge on each healthy row | Show a badge only when a row is not normal: "Disconnected". |
@@ -34,6 +34,7 @@ Keep text that gives the user a fact that the screen does not show:
 - The definition of a metric on a report: "Revenue excludes VAT and refunds."
 - Disclosure that a law or a policy requires, for example a mark on AI output.
 - Legal and consent text.
+- Short feedback for a user action that the screen does not show: "Copied", "Saved".
 
 ## Empty states
 

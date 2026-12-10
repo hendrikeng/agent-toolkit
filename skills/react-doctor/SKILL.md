@@ -1,6 +1,6 @@
 ---
 name: react-doctor
-description: Run the pinned React Doctor scanner on a React or Next.js project and triage deterministic correctness, performance, accessibility, security, and architecture diagnostics. Invoke only when the user explicitly requests React Doctor; hidden from automatic model invocation to avoid routine scan overhead.
+description: Invoke only when the user explicitly requests it. Run the pinned React Doctor scanner on a React or Next.js project and triage deterministic correctness, performance, accessibility, security, and architecture diagnostics. Hidden from automatic model invocation to avoid routine scan overhead.
 disable-model-invocation: true
 license: SEE LICENSE IN the react-doctor@0.9.23 npm package
 ---

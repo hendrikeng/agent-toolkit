@@ -82,8 +82,8 @@ UI animation stays under 300 ms. Modals, drawers, sheets, and toasts are the exc
 Each word on the screen costs attention. Layout, hierarchy, controls, and live data carry the meaning. Before you add text, apply the delete test: without it, does the user lose a fact that the screen does not show? If not, do not add it.
 
 - Do not describe the screen or explain an obvious control: no subtitle that repeats the title, no intro line above data, no "Click Save to apply your changes". Do not fill a `description`, `subtitle`, or `hint` prop only because it exists.
-- A label is a noun, or a verb and a noun: "Save", "New project". An empty state is one short line and one action: "No projects" and a "New project" button.
-- Show a status only when it is not normal, or when the status is the data. Do not name the technology behind a feature.
+- A label is a noun, a verb, or a verb and a noun: "Projects", "Save", "Add project". An empty state is one short line and one action: "No projects" and a "New project" button.
+- Show a status only when it is not normal, or when the status is the data. Do not name the technology behind a feature unless the user chooses it or needs it, for example "Sign in with Google" or "Export as PDF".
 - Keep the result of an action that the user cannot undo, limits and formats that the user cannot guess, the reason for a blocked control, errors with a next step, and legal and consent text.
 - Keep each accessible name: form labels, `aria-label`, alternative text, and screen-reader text. A placeholder does not replace a label.
 - Do not delete text that exists outside the task. Report it. For the full lists, empty states, and translated text, read [references/ui-text.md](references/ui-text.md).

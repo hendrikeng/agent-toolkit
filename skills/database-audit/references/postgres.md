@@ -46,7 +46,7 @@ ROLLBACK;
 
 ## Poolers
 
-- PgBouncer in transaction mode gives each transaction a different server connection. Session state does not survive: `SET`, advisory locks held across transactions, `LISTEN`, and temporary tables. Named prepared statements need PgBouncer support for them. Read the PgBouncer version and its configuration.
+- PgBouncer in transaction mode gives each transaction a different server connection. Session state does not survive: `SET`, advisory locks held across transactions, `LISTEN`, and temporary tables. A temporary table with `ON COMMIT DROP` works, because it ends with its transaction. Named prepared statements need PgBouncer support for them. Read the PgBouncer version and its configuration.
 - Session mode keeps one server connection for each client. Then the pool size of the app counts directly against `max_connections`.
 
 ## For the owner to run
@@ -55,7 +55,7 @@ These statements read statistics only. Give them to the owner. The agent never r
 
 ```sql
 -- Slowest statements by total time. Needs the pg_stat_statements extension.
-SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time, 1) AS mean_ms, rows, left(query, 200) AS query
+SELECT calls, round(total_exec_time) AS total_ms, round(mean_exec_time::numeric, 1) AS mean_ms, rows, left(query, 200) AS query
 FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 20;
 
 -- Indexes with no scans since the last statistics reset, largest first.
@@ -68,5 +68,7 @@ SELECT relname, seq_scan, idx_scan, n_live_tup FROM pg_stat_user_tables ORDER BY
 -- When the statistics were last reset.
 SELECT stats_reset FROM pg_stat_database WHERE datname = current_database();
 ```
+
+An index for a primary key or a unique constraint is necessary even with zero scans. It enforces the constraint. Do not report it as unused.
 
 Statistics are separate on each replica. An index with no scans on the primary can still serve reads on a replica. Ask the owner to run the index query on each server.

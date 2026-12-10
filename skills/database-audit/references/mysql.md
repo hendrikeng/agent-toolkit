@@ -2,7 +2,7 @@
 
 ## Measurement
 
-The Toolkit has no disposable MySQL helper. Measure only on a throwaway instance that the repository already defines, for example a test service in a Docker Compose file, and only after the user agrees. Before you start it, inspect its credentials, its data volume, and its cleanup. If the repository defines no such instance, do the audit from code and mark each finding `read from code`.
+The Toolkit has no disposable MySQL helper. Measure only on a new instance that the audit starts from a test service in a Docker Compose file of the repository, and only after the user agrees. Never connect to an instance that already runs. Start the service under a new Compose project name, for example `docker compose -p "dbaudit-$$" --env-file /dev/null up -d <service>`. Then it gets its own containers and volumes, and Compose does not load `.env`. Do not start a service that has a bind mount, an external volume, a `container_name`, or an `env_file`. Remove it with `docker compose -p <the same name> down -v`. If the repository defines no such service, do the audit from code and mark each finding `read from code`.
 
 ## InnoDB facts
 
@@ -15,7 +15,8 @@ The Toolkit has no disposable MySQL helper. Measure only on a throwaway instance
 
 - MySQL 8.0.18 and later: `EXPLAIN ANALYZE` runs the statement and shows the actual rows and times.
 - MariaDB: `ANALYZE FORMAT=JSON` runs the statement and shows the actual rows.
-- Both run the statement. For a write, wrap it in a transaction and roll it back, and only on the throwaway instance.
+- Both run the statement. For a write, wrap it in a transaction and roll it back, and only on the new instance.
+- MySQL `EXPLAIN ANALYZE` does not accept `INSERT` or a single-table `UPDATE` or `DELETE`. Use `EXPLAIN` for those.
 - `EXPLAIN` without `ANALYZE` does not run the statement. Use it when you cannot measure.
 - Look for `type: ALL` (a full table scan), `Using filesort`, and `Using temporary` on large tables.
 
