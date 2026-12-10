@@ -11,7 +11,7 @@ These rules make an interface feel fast and physical. Read this file for each fr
 
 1. The design tokens, components, and documented decisions of the project win over these defaults. For example, tracn-web uses deliberate `ease-in` exits at 100 to 150 ms. Keep such decisions.
 2. Apply these rules to the UI that the task builds or changes. Do not restyle or add motion to code that the task does not touch. Give other polish ideas as advice in your report.
-3. Reuse the UI and animation libraries that the project already has. Do not add a dependency without approval from the user.
+3. Reuse the UI and animation libraries that the project already has. Do not hand-roll a dropdown, dialog, popover, toast, drawer, command menu, OTP input, chart, virtual list, or drag and drop. Use the component that the project has. If the project has none, read `references/libraries.md`, recommend one library with the reason, and wait for approval from the user before you add it.
 4. Upstream examples use React, Motion, and Base UI. For other stacks, use the framework mapping below.
 
 ## Should it animate?
@@ -92,6 +92,7 @@ Radix and reka-ui keep a closing part mounted only while a CSS `animation` runs,
 | Spring physics, momentum, translucent materials, typography | [references/apple-design.md](references/apple-design.md) |
 | Component polish: clip-path, 3D, springs on the pointer, debugging, review format | [references/emil-design-eng.md](references/emil-design-eng.md) |
 | React Native or Expo only | [references/animate-expo.md](references/animate-expo.md) |
+| Choose a library for a dropdown, dialog, popover, toast, drawer, command menu, OTP input, chart, virtual list, or drag and drop | [references/libraries.md](references/libraries.md) |
 | Find the name of a motion effect | [references/animation-vocabulary.md](references/animation-vocabulary.md) |
 
 The user-only `/ui-audit` skill runs a full check of a screen. If the user asks for a UI audit, name it.

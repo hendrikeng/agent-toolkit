@@ -1,6 +1,6 @@
 ---
 name: ui-audit
-description: Invoke only when the user explicitly requests it. Audit a screen, route, or app for worst-case data, layout shift, interruptions, animation craft, mobile web problems, needless motion, and motion opportunities. Returns one ranked findings table and waits for the user to choose fixes.
+description: Invoke only when the user explicitly requests it. Audit a screen, route, or app for worst-case data, layout shift, mobile web problems, animation craft, design polish, interruptions, needless motion, and motion opportunities. Returns one ranked findings table and waits for the user to choose fixes.
 disable-model-invocation: true
 ---
 
@@ -14,18 +14,19 @@ This skill checks a UI target and reports findings with a fix for each. It is no
 
 | Mode | Checks |
 | --- | --- |
-| `all` (default) | All checks below |
+| `all` (default) | All checks below, in the order of the table |
 | `data` | Worst-case data, layout shift |
-| `motion` | Interruption, animation review, needless motion, motion opportunities |
+| `motion` | Animation review, interruption, needless motion, motion opportunities |
 | `mobile` | Mobile web |
 
 | Check | Procedure |
 | --- | --- |
 | Worst-case data | [references/break-ui.md](references/break-ui.md) |
 | Layout shift | [references/layout-shift.md](references/layout-shift.md) |
-| Interruption | [references/interrupt-ui.md](references/interrupt-ui.md) |
-| Animation review | [references/review-animations.md](references/review-animations.md) |
 | Mobile web | The symptom table and the "Never ship" table in [the mobile reference of UI Craft](../ui-craft/references/mobile-native.md). Report each match. Do not apply the fixes. |
+| Animation review | [references/review-animations.md](references/review-animations.md) |
+| Design polish (`all` only) | The "Properties, interruption, and access" and "Polish" sections of [UI Craft](../ui-craft/SKILL.md), and the "Small fixes" section of [the design engineering reference](../ui-craft/references/emil-design-eng.md): press states, tooltip delays, alignment, tabular numbers. Report each match. |
+| Interruption | [references/interrupt-ui.md](references/interrupt-ui.md) |
 | Needless motion | [references/remove-animations.md](references/remove-animations.md) |
 | Motion opportunities | [references/find-animation-opportunities.md](references/find-animation-opportunities.md) (read-only proposals) |
 

@@ -103,6 +103,31 @@ Claude: /react-doctor changed
 Codex:  $react-doctor changed
 ```
 
+### UI skills: when to use what
+
+UI Craft loads automatically for each frontend UI task. You do not call it. It sets the motion, timing, and polish rules. It also selects components: before the agent builds a dropdown, dialog, toast, drawer, or similar component, it uses the component that the project has. If the project has none, the agent recommends one library and waits for your approval.
+
+UI Audit runs only when you call it. In Codex, write `$ui-audit` instead of `/ui-audit`. The table is adapted from the "Common situations" table of `ask-emil`.
+
+| You say | What to do |
+|---|---|
+| "Build this screen" or "change this component" | Ask the agent. UI Craft loads. |
+| "Which library should I use?" or "I need a toast" | Ask the agent. It recommends one library and waits for approval. |
+| "Animate this" | Ask the agent. |
+| "These should come in one after another" | Ask the agent. |
+| "It does not follow my finger" | Ask the agent. |
+| "It stutters" | Ask the agent. |
+| "What is that bouncy thing called?" | Ask the agent. |
+| "Give me a few options" | Ask the agent for two or three versions. The upstream `prototype` skill is not vendored. |
+| "Polish this screen" or "make the app feel better" | `/ui-audit <screen>` |
+| "Try the worst case" | `/ui-audit data <screen>` |
+| "The page jumps while it loads" | `/ui-audit data <screen>` |
+| "Does this animation feel right?" | `/ui-audit motion <screen>` |
+| "It jumps when I click quickly" | `/ui-audit motion <screen>` |
+| "Too much is moving" or "what could animate here?" | `/ui-audit motion <screen>` |
+| "It works in Chrome but feels wrong on my phone" | `/ui-audit mobile <screen>` |
+| "Stop making that mistake" | Ask the agent to add the rule to the design documents of the project. The upstream `learn-taste` skill is not vendored. |
+
 A full Security Audit starts many agents and can cost much. Agree on the scope and budget with the user first.
 
 Automatic reviews run only when the user requests a commit, push, PR, merge, or ship boundary. First inspect the change and run focused deterministic checks.
@@ -378,7 +403,7 @@ A crash or an existing lock needs manual inspection.
 | React Doctor | `npx react-doctor@0.9.23`, manual only |
 | Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`, MIT, manual only |
 | Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills): Grill Me at revision `de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e`, Diagnosing Bugs at revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
-| UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f`, MIT, UI Craft automatic, UI Audit manual only. Local changes are in each `NOTICE.md`. |
+| UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f`, MIT, UI Craft automatic (with library choice from `pick-ui-library`), UI Audit manual only. Local changes are in each `NOTICE.md`. |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
 Other vendored skills keep their revisions and licenses beside the skill. Change pins in source, run the checks, then install again.
@@ -386,7 +411,7 @@ Other vendored skills keep their revisions and licenses beside the skill. Change
 To see upstream changes since each pin, run `node scripts/check-upstream.cjs` (add `--json` for machine-readable output). It uses your `gh` and `npm` logins and changes no files. Exit code 0 means no changes, 1 means at least one skill has upstream changes, and 2 means at least one check failed.
 Each vendored copy has local changes, so you update a skill by hand. When you change a pin in a `NOTICE.md` file, change `scripts/upstream.json` in the same commit. `./verify.sh` fails when the two files differ.
 A Paseo schedule, "Weekly upstream skill check", runs this check every Monday at 08:00 Berlin time. If a skill changed, an adviser reads the diff and recommends update, port one part, or skip. It also lists new skills in `emilkowalski/skills` and `mattpocock/skills`. It does not edit files. The schedule is host configuration and is not stored in this repository.
-From `emilkowalski/skills`, UI Craft and UI Audit include 16 of 22 skills. `skills/ui-craft/NOTICE.md` lists the six skills that are not vendored and the reasons.
+From `emilkowalski/skills`, UI Craft and UI Audit include 17 of 22 skills, and the README usage table adapts `ask-emil`. `skills/ui-craft/NOTICE.md` lists the five skills that are not vendored and the reasons.
 
 ## Verification and limits
 
