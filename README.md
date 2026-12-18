@@ -216,7 +216,7 @@ The Toolkit does not install these plugins. Install, update, and remove them in 
 | `babo-jeonguk/usage-auto-resume` | Continues an agent when its usage limit resets, for the case where every account is out | Claude on. Codex off while Codex is paused. Background agents off. Labs overload retry off. Default continue message. Keep the Mac awake. |
 | `omercnet/fresh-worktrees` | A badge on each worktree that is behind its base | Defaults |
 | `omercnet/pr-radar` | Pull requests in four groups. It sends a prompt to an agent only when you click. | Notifications off, or it polls GitHub every 2 minutes |
-| `moyf/sidechat` (optional) | Side questions with `/btw` while the main agent works | Use `/btw` only. `/side` can edit files in the same workspace. |
+| `moyf/sidechat` | Side questions with `/btw` while the main agent works | Use `/btw` only. `/side` can edit files in the same workspace. |
 
 Do not install these:
 
