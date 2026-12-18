@@ -205,6 +205,27 @@ jq -r '"\(.tool)\t\(.summary // "-" | split(" ")[0] | sub("/[^/]*$"; "/*"))"' ~/
 
 Verify `running` status with `paseo plugin ls`. Disable it with `paseo plugin disable agent-toolkit-paseo-tool-trust`.
 
+### Other Paseo plugins
+
+The Toolkit does not install these plugins. Install, update, and remove them in the Paseo app. Plugins run as trusted, unsandboxed code. This list was checked on 2026-12-18 with Paseo 0.21.
+
+| Plugin | Use | Settings |
+|---|---|---|
+| `kapybara-org/zerosub` | Several Claude and Codex accounts. It switches the account at a usage limit and continues the agent. | Keep `autoSwitch` and `autoContinue` on. Keep `forkOtherProvider`, `paidApiFallback`, `useCredits`, and `autoRedeem` off, because they change the provider or spend money. |
+| `nightwatcher314/tree-sidebar` | A sidebar view of every agent, with subagents under their parent across worktrees and repositories | Select it in Settings > Sidebar. Turn off General if you do not want the `~/.paseo-chat` folder. |
+| `babo-jeonguk/usage-auto-resume` | Continues an agent when its usage limit resets, for the case where every account is out | Claude on. Codex off while Codex is paused. Background agents off. Labs overload retry off. Default continue message. Keep the Mac awake. |
+| `omercnet/fresh-worktrees` | A badge on each worktree that is behind its base | Defaults |
+| `omercnet/pr-radar` | Pull requests in four groups. It sends a prompt to an agent only when you click. | Notifications off, or it polls GitHub every 2 minutes |
+| `moyf/sidechat` (optional) | Side questions with `/btw` while the main agent works | Use `/btw` only. `/side` can edit files in the same workspace. |
+
+Do not install these:
+
+- `omercnet/agent-crew`: Tree Sidebar and the Paseo subagents track cover it.
+- `finly/sidebar-plus`: its rows are workspaces, not agents.
+- `tomgrin10/follow-up`: it adds hooks to the Claude and Codex settings, adds its own PR instructions to agents, and starts agent turns that push fixes without the Orchestrator.
+- `nickmaglowsch/auto-handoff`: it clears a Claude agent in place, also an Orchestrator with running workers. Use `paseo-handoff` instead.
+- Plugins that change the provider or model on their own, such as `hibyezero/continuity-plus`.
+
 ## Permissions and sandbox
 
 Recommended setup: run sessions in auto mode (the Toolkit profiles use it), with the Claude sandbox off.
