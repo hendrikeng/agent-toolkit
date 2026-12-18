@@ -36,7 +36,9 @@ If retained media is necessary, link an artifact in an existing approved externa
 Do not create storage only for evidence. Product assets and required test fixtures remain allowed.
 For disposable PostgreSQL 18 tests, use `pg-test` with the least-privileged role profile.
 Use only its returned fixture URL, keep credentials out of committed files, and run `pg-test stop <id>` when finished.
-Never run `pg-test gc`. Stop only your own fixtures with `pg-test stop <id>`.
+Never run `pg-test gc`. Stop only your own fixtures with `pg-test stop <id>`. Record the ID that each start returns.
+If you lose an ID, use `pg-test list` to narrow the search. Subagents can share your agent ID, so stop a fixture only if you are sure that you started it.
+If a test harness starts `pg-test`, set `PG_TEST_OWNER_PID` to the PID of the harness and log the fixture ID.
 
 CI runners bill by the minute on every provider. Treat each CI run as a cost.
 If the repository skips CI for draft pull requests, keep a pull request as a draft while you iterate. Mark it ready once, when the work is complete.

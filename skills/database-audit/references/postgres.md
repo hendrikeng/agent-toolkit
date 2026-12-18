@@ -13,7 +13,7 @@
 Limits of the fixture:
 
 - It is PostgreSQL 18 only. If the project runs another major version, say so next to each plan. Planner behavior can differ between versions.
-- The server keeps the default settings, for example for memory. Compare plans and relative times, not absolute times with production.
+- The server keeps the default settings, for example for memory, except `max_locks_per_transaction = 256`. To change a setting, use `pg-test start --set name=value`. Compare plans and relative times, not absolute times with production.
 - `pg_stat_statements` and `auto_explain` need `shared_preload_libraries` or a superuser, so they are not available. Run `EXPLAIN` on each statement instead.
 - The role `toolkit_test` owns the database `toolkit_test` and is not a superuser. It can create only trusted extensions, and only those that the local server has installed. If the schema needs another extension, report the measurement as not done.
 - The URL connects only through `127.0.0.1`. Keep it in the shell of the test process. Never write it to a file in the repository.

@@ -22,9 +22,10 @@ function fixture(major = '18') {
  const bin = installed[`/opt/homebrew/opt/postgresql@${major}/bin`]
  for (const directory of [shortTmp, systemTmp, darwinTmp]) fs.mkdirSync(directory)
  const calls = [], processes = new Map()
- const owner = { session: '12345678-1234-1234-1234-123456789abc', pid: 3210, started: 'Tue Sep 29 12:00:00 2026' }
+ const owner = { pid: 3210, started: 'Tue Sep 29 12:00:00 2026' }, agent = '12345678-1234-1234-1234-123456789abc'
+ const shell = { pid: 3211, command: '/bin/zsh -c pg-test start', parent: owner.pid }
  const owners = new Map([[owner.pid, owner.started]])
- let nextPid = 43210, failure = '', failureError, onInitdb, foreign = false, longSocket = false, missing = false, ownerDiesOnReload = false, serverMajor = major, stopRace = false
+ let nextPid = 43210, failure = '', failureError, onInitdb, foreign = false, longSocket = false, missing = false, ownerDiesOnReload = false, exit = '', unreadable = false, exitingReads = 0, elapsed = 0, serverMajor = major, stopRace = false
  const mockFs = { ...fs,
   chmodSync: (value, mode) => {
    if (!value.startsWith(shortTmp + path.sep)) throw Object.assign(Error('Fixture permission denial outside allowed temp'), { code: 'EPERM' })
@@ -37,6 +38,8 @@ function fixture(major = '18') {
  const execFileSync = (file, args, options) => {
   calls.push({ file, args: [...args], options })
   if (file === '/usr/bin/getconf') return `${darwinTmp}\n`
+  if (file === '/usr/bin/ipcs') return 'IPC status\nShared Memory:\nm 1 0x1 --rw------- user staff\nm 2 0x2 --rw------- user staff\n'
+  if (file === '/usr/sbin/sysctl') return '2\n'
   if (file === '/bin/ps') {
    if (failure === 'ps') throw Object.assign(Error('spawnSync /bin/ps EPERM'), { code: 'EPERM' })
    const pid = Number(args[args.indexOf('-p') + 1])
@@ -44,7 +47,15 @@ function fixture(major = '18') {
     if (owners.has(pid)) return owners.get(pid)
     throw Object.assign(Error('process absent'), { status: 1 })
    }
+   if (pid === shell.pid) return args.includes('ppid=') ? String(shell.parent) : args.includes('comm=') ? '/bin/zsh' : shell.command
+   if (pid === owner.pid) return args.includes('ppid=') ? '1' : '/Users/test/Application Support/claude'
    if (!processes.has(pid)) throw Object.assign(Error('process absent'), { status: 1 })
+   if (exitingReads > 0) {
+    const data = processes.get(pid)
+    fs.rmSync(path.join(data, 'postmaster.pid'), { force: true })
+    if (--exitingReads === 0) processes.delete(pid)
+    return exit === 'arguments' ? '(postgres)' : `${bin}/postgres -D ${data}`
+   }
    return foreign ? 'postgres -D /unrelated/database' : `${bin}/postgres -D ${processes.get(pid)}`
   }
   assert.equal(path.dirname(file), bin)
@@ -71,15 +82,24 @@ function fixture(major = '18') {
  }
  // A fast shutdown removes the process and its PID file. stopRace: another stop completed first.
  const kill = (pid, signal) => {
+  if (signal === 0) {
+   if (owners.has(pid) || unreadable) return
+   throw Object.assign(Error('kill ESRCH'), { code: 'ESRCH' })
+  }
   calls.push({ file: 'kill', args: [signal, pid] })
   const data = processes.get(pid)
   if (!data) throw Object.assign(Error('kill ESRCH'), { code: 'ESRCH' })
+  if (exit) {
+   exitingReads = 3
+   if (exit === 'pid-file') fs.unlinkSync(path.join(data, 'postmaster.pid'))
+   return
+  }
   processes.delete(pid)
   fs.renameSync(path.join(data, 'postmaster.pid'), path.join(data, 'stopped.pid'))
   if (stopRace) throw Object.assign(Error('kill ESRCH'), { code: 'ESRCH' })
  }
  const module = { exports: {} }
- const mockProcess = { env: { AGENT_TOOLKIT_SESSION_ID: owner.session, AGENT_TOOLKIT_SESSION_PID: String(owner.pid) }, argv: [], on: () => {}, kill }
+ const mockProcess = { env: { PASEO_AGENT_ID: 'paseo-1', CLAUDE_CODE_SESSION_ID: agent, CODEX_THREAD_ID: 'outer-codex' }, ppid: shell.pid, cwd: () => '/work/project', argv: [], on: () => {}, kill }
  const mockOs = { ...os, tmpdir: () => shortTmp, userInfo: () => ({ homedir: home }), platform: () => 'darwin' }
  // Port allocation is an OS boundary; fixture PostgreSQL processes are simulated too.
  let nextPort = 24000
@@ -87,7 +107,9 @@ function fixture(major = '18') {
  const customRequire = name => name === 'node:net' ? mockNet : name === 'node:fs' ? mockFs : name === 'node:os' ? mockOs : name === 'node:process' ? mockProcess : name === 'node:child_process' ? { execFileSync } : require(name)
  // Model Claude's writable temporary directory for socket checks.
  const mockBuffer = { byteLength: value => longSocket ? 104 : Buffer.byteLength(value.replace(shortTmp, '/private/tmp/claude-501').replace(home, '/Users/test')) }
- vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'pg-test.cjs'), 'utf8'), { require: customRequire, module, Buffer: mockBuffer, console, setTimeout })
+ // Waits advance the clock without a real delay.
+ class MockDate extends Date { static now() { return Date.now() + elapsed } }
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'pg-test.cjs'), 'utf8'), { require: customRequire, module, Buffer: mockBuffer, console, setTimeout, Date: MockDate, Atomics: { wait: (_array, _index, _value, milliseconds) => { elapsed += milliseconds } } })
  function moveToLegacy(started) {
   fs.mkdirSync(legacy, { recursive: true })
   const moved = { ...started, path: path.join(legacy, started.id) }
@@ -101,7 +123,9 @@ function fixture(major = '18') {
  }
  return {
   main: module.exports.main, calls, home, legacy, owner, scratch, shortTmp, darwinTmp, moveToLegacy,
-  set managed(value) { if (value) Object.assign(mockProcess.env, { AGENT_TOOLKIT_SESSION_ID: owner.session, AGENT_TOOLKIT_SESSION_PID: String(owner.pid) }); else { delete mockProcess.env.AGENT_TOOLKIT_SESSION_ID; delete mockProcess.env.AGENT_TOOLKIT_SESSION_PID } },
+  agent, shell, env: mockProcess.env,
+  set managed(value) { shell.parent = value ? owner.pid : 1 },
+  set unreadable(value) { unreadable = value }, set exit(value) { exit = value },
   set missing(value) { missing = value },
   set failureError(value) { failureError = value },
   set onInitdb(value) { onInitdb = value },
@@ -247,7 +271,7 @@ test('garbage collection reaps dead-owner fixtures before the next start', async
  const abandoned = await f.main(['start'])
  const abandonedRecord = path.join(abandoned.path, 'pg-test.json')
  const state = JSON.parse(fs.readFileSync(abandonedRecord, 'utf8'))
- state.owner = { session: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', pid: 9999, started: 'Mon Sep 28 12:00:00 2026' }
+ state.owner = { pid: 9999, started: 'Mon Sep 28 12:00:00 2026' }
  fs.writeFileSync(abandonedRecord, JSON.stringify(state))
  const partial = path.join(f.scratch, 'pg18-DEF456')
  fs.mkdirSync(path.join(partial, 'data'), { recursive: true })
@@ -294,13 +318,103 @@ test('a fixture stops itself when its managed session exits during startup', asy
  assert.equal(JSON.parse(fs.readFileSync(path.join(f.scratch, id, 'pg-test.json'), 'utf8')).owner, undefined)
 })
 
+// Observed on macOS: ps printed "(postgres)" for a postmaster between its last action and the end of its exit.
+test('stop waits for a postmaster that is still exiting', async () => {
+ for (const exit of ['arguments', 'pid-file']) {
+  const f = fixture()
+  const started = await f.main(['start'])
+  f.exit = exit
+  assert.equal((await f.main(['stop', started.id])).status, 'stopped', exit)
+  assert.deepEqual(fs.readdirSync(started.path), ['pg-test.json'])
+ }
+})
+
+test('a declared owner replaces the agent process, and its end makes the fixture reclaimable', async () => {
+ const f = fixture()
+ for (const invalid of ['1', '-5', 'vitest', '4321']) {
+  f.env.PG_TEST_OWNER_PID = invalid
+  await assert.rejects(f.main(['start']), /PG_TEST_OWNER_PID must be|4321 is not running/)
+ }
+ f.managed = false
+ f.env.PG_TEST_OWNER_PID = String(f.owner.pid)
+ const harness = await f.main(['start-admin'])
+ delete f.env.PG_TEST_OWNER_PID
+ const ownerless = await f.main(['start'])
+ f.ownerAlive = false
+ // ps finds no owner, but the process still exists, so its state is unknown.
+ f.unreadable = true
+ await f.main(['start'])
+ assert.equal((await f.main(['status', harness.id])).status, 'running')
+ f.unreadable = false
+ await f.main(['start'])
+ assert.equal((await f.main(['status', harness.id])).status, 'stopped')
+ assert.equal((await f.main(['status', ownerless.id])).status, 'running')
+})
+
+test('list reports the owner, origin, and liveness of each fixture without changing it', async () => {
+ const f = fixture()
+ f.shell.command = 'node /work/vitest.mjs run --url postgres://me:hunter2@db/x --secret-key hunter3'
+ const owned = await f.main(['start-admin'])
+ f.managed = false
+ const ownerless = await f.main(['start'])
+ await f.main(['stop', (await f.main(['start'])).id])
+ f.ownerAlive = false
+ const before = f.calls.length
+ const { fixtures } = await f.main(['list'])
+ assert.ok(f.calls.slice(before).every(call => ['/bin/ps', '/usr/bin/getconf'].includes(call.file)))
+ assert.deepEqual(Array.from(fixtures, item => [item.id, item.status, item.owner.state]).sort(), [[owned.id, 'running', 'dead'], [ownerless.id, 'running', 'unknown']].sort())
+ const item = fixtures.find(item => item.id === owned.id)
+ assert.deepEqual([item.owner.pid, item.owner.agent, item.owner.paseo_agent, item.cwd, item.profile, item.port], [f.owner.pid, f.agent, 'paseo-1', '/work/project', 'admin', Number(new URL(owned.database_url).port)])
+ assert.equal(item.started, '2023-11-14T22:13:20.000Z')
+ assert.ok(item.age_seconds > 0)
+ assert.equal(item.started_by.command, 'node /work/vitest.mjs')
+ const text = await f.main(['list', '--text'])
+ assert.match(text, new RegExp(`${owned.id} +running +dead +${f.owner.pid} +${f.agent} `))
+ assert.equal(text.split('\n').length, 3)
+ await assert.rejects(f.main(['list', '--all']), /Usage/)
+ // Records are writable by agents. One bad record must not hide the others or claim a live owner.
+ const record = path.join(ownerless.path, 'pg-test.json')
+ fs.writeFileSync(record, JSON.stringify({ ...JSON.parse(fs.readFileSync(record, 'utf8')), profile: { toString: 1, valueOf: 1 }, owner: { state: 'alive' } }))
+ assert.match(await f.main(['list', '--text']), new RegExp(`${ownerless.id} +unknown +unknown`))
+})
+
+test('server settings default to 256 locks per transaction and accept only allowed names and plain values', async () => {
+ const f = fixture()
+ for (const [args, message] of [[['--set'], /Usage/], [['--set', "work_mem=1' x"], /Usage/], [['--set', 'work_mem=1\nport=1'], /Usage/], [['--set', 'archive_command=touch'], /not allowed/], [['--set', 'shared_preload_libraries=x'], /not allowed/], [['--set', 'log_statement=all'], /not allowed/], [['--set', 'listen_addresses=0.0.0.0'], /not allowed/]]) await assert.rejects(f.main(['start', ...args]), message)
+ assert.equal(f.calls.length, 0)
+ const started = await f.main(['start', '--set', 'max_connections=200', '--set', 'max_locks_per_transaction=512'])
+ assert.match(fs.readFileSync(path.join(started.path, 'data/postgresql.conf'), 'utf8'), /\nmax_locks_per_transaction = 256\nmax_connections = '200'\nmax_locks_per_transaction = '512'\n$/)
+})
+
+test('a start without a free shared memory ID reports the usage and points to pg-test list', async () => {
+ const f = fixture()
+ f.failure = 'initdb'
+ f.failureError = Object.assign(Error('failed'), { status: 1, stderr: 'FATAL:  could not create shared memory segment: No space left on device\n' })
+ await assert.rejects(f.main(['start']), /no free shared memory ID \(2 of 2 in use\).*pg-test list/)
+})
+
+test('an owner recorded in local time by an older version is dead only when its process is gone', async () => {
+ const f = fixture()
+ const started = await f.main(['start'])
+ const record = path.join(started.path, 'pg-test.json')
+ const state = JSON.parse(fs.readFileSync(record, 'utf8'))
+ state.owner = { session: f.agent, pid: f.owner.pid, started: 'Tue Sep 29 14:00:00 2026' }
+ fs.writeFileSync(record, JSON.stringify(state))
+ await f.main(['start'])
+ assert.equal((await f.main(['status', started.id])).status, 'running')
+ f.managed = false
+ f.ownerAlive = false
+ await f.main(['start'])
+ assert.equal((await f.main(['status', started.id])).status, 'stopped')
+})
+
 test('denied process inspection asks for native approval without bypass advice', async () => {
  const f = fixture()
  f.failure = 'ps'
  await assert.rejects(f.main(['start']), /native permission approval/)
 })
 
-test('fixtures outside managed sessions have no owner', async () => {
+test('fixtures outside agent sessions have no owner', async () => {
  const f = fixture()
  f.managed = false
  const started = await f.main(['start'])

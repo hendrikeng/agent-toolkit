@@ -327,6 +327,9 @@ From a human terminal:
 pg-test start
 pg-test start-migration
 pg-test start-admin
+pg-test start --set max_connections=200
+pg-test list
+pg-test list --text
 pg-test status <id>
 pg-test stop <id>
 pg-test gc
@@ -342,7 +345,19 @@ All start modes create PostgreSQL 18 fixtures with IDs `pg18-…`. Homebrew Post
 
 Database Audit uses `pg-test start` for PostgreSQL measurements.
 Roles are never superusers. Use the returned URL only in the test process. Files stay under the temporary directory of the session, so use the same root for `status` and `stop`.
-`stop` removes the database files, socket, and log, and is safe to repeat. Before each start, `pg-test` cleans its own root: it stops fixtures whose owner session ended, releases stopped fixtures, removes old records, and removes empty fixture directories that are older than two hours. It never stops a running fixture without an owner. `gc` stops ownerless fixtures after two hours. Only a human terminal runs `gc`, so run it from time to time, for example weekly.
+`stop` removes the database files, socket, and log, and is safe to repeat. Before each start, `pg-test` cleans its own root: it stops fixtures whose recorded owner process ended, releases stopped fixtures, removes old records, and removes empty fixture directories that are older than two hours. It never stops a running fixture without an owner. `gc` stops ownerless fixtures after two hours. Only a human terminal runs `gc`, so run it from time to time, for example weekly.
+
+Each fixture records its owner process: the PID and the start time of that process. A reused PID thus never counts as the owner.
+
+- By default, the owner is the nearest `claude` or `codex` process above the caller. The fixture stays until that process ends. A resumed agent session has a new process, so it starts a new fixture.
+- If a test harness sets `PG_TEST_OWNER_PID` to its own PID, that process is the owner. The next start then removes the fixture of a killed test run. Set it in each harness that calls `pg-test`, for example `env: { ...process.env, PG_TEST_OWNER_PID: String(process.pid) }`.
+- If neither applies, the owner is unknown, and only `stop` or `gc` stops the fixture.
+
+`list` prints JSON for the fixtures in all known roots, and `list --text` prints a table. It shows the ID, status, owner state (`alive`, `dead`, or `unknown`), agent ID, directory, start time, age, port, profile, and the program that started the fixture. It changes nothing and leaves out stopped fixtures. Records keep only the program and its script path, because other arguments can contain credentials.
+The agent ID is the `CLAUDE_CODE_SESSION_ID` or `CODEX_THREAD_ID` of the nearest agent process. The JSON also shows `PASEO_AGENT_ID`, which nested agents share.
+
+Clusters start with `max_locks_per_transaction = 256`. To change a server setting, add `--set name=value` to a start command, once for each setting. `pg-test` accepts only a fixed list of resource and planner settings. If you use another name, the error shows the list. Settings that name a command, library, file, or address stay blocked, because `pg-test` runs outside the agent sandbox. Statement logging stays blocked, because the log would contain the fixture password. For timeouts, use `SET` in the client.
+macOS allows 128 System V shared memory IDs by default, and each running cluster uses one. If none is free, the error shows the count.
 If PostgreSQL reports denied shared-memory initialization, use the native approval path or a trusted human terminal.
 
 ### Paseo services

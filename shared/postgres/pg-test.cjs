@@ -84,15 +84,29 @@ function save(root, state) {
  fs.writeFileSync(temporary, JSON.stringify(state), { flag: 'wx', mode: 0o600 })
  fs.renameSync(temporary, path.join(root, 'pg-test.json'))
 }
+// UTC keeps a recorded lstart comparable after a time zone or daylight saving change.
 function ps(root, pid, field) {
  try {
-  return execFileSync('/bin/ps', ['-ww', '-p', String(pid), '-o', `${field}=`], { encoding: 'utf8', timeout: 5000, env: environment(root) }).trim()
+  return execFileSync('/bin/ps', ['-ww', '-p', String(pid), '-o', `${field}=`], { encoding: 'utf8', timeout: 5000, env: { ...environment(root), TZ: 'UTC' } }).trim()
  } catch (error) {
   if (error.code === 'EPERM') throw Error('Process inspection was denied. Use the provider native permission approval or run pg-test from a trusted human terminal.')
   throw error
  }
 }
+const pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50)
+// An exiting postmaster removes its PID file first, and then macOS ps shows it as "(postgres)" without arguments.
+// Both states normally end in milliseconds, so wait for the exit before a refusal. Nothing is signaled here.
+// Scans of many fixtures call inspect directly, so a bad record cannot delay them.
 function identity(root, state, major) {
+ const deadline = Date.now() + 5_000
+ for (;;) {
+  try { return inspect(root, state, major) } catch (error) {
+   if (!error.exiting || Date.now() >= deadline) throw error
+  }
+  pause()
+ }
+}
+function inspect(root, state, major) {
  if (!fs.existsSync(path.join(root, 'data')) && !state.pid) return false
  const data = directory(path.join(root, 'data'))
  const version = path.join(data, 'PG_VERSION')
@@ -101,8 +115,9 @@ function identity(root, state, major) {
  const pidFile = path.join(data, 'postmaster.pid')
  if (!fs.existsSync(pidFile)) {
   if (state.pid) {
-   try { ps(root, state.pid, 'command') } catch (error) { if (error.status === 1) return false; throw error }
-   throw Error('Recorded postmaster process still exists without its PID file. Preserve the cluster for inspection.')
+   let command
+   try { command = ps(root, state.pid, 'command') } catch (error) { if (error.status === 1) return false; throw error }
+   throw Object.assign(Error('Recorded postmaster process still exists without its PID file. Preserve the cluster for inspection.'), { exiting: [`${state.bin}/postgres -D ${data}`, '(postgres)'].includes(command) })
   }
   return false
  }
@@ -123,34 +138,68 @@ function identity(root, state, major) {
   if (error.status === 1) return false
   throw error
  }
- if (command !== `${state.bin}/postgres -D ${data}`) throw Error('Refusing to control a process outside this test cluster.')
+ if (command !== `${state.bin}/postgres -D ${data}`) throw Object.assign(Error('Refusing to control a process outside this test cluster.'), { exiting: command === '(postgres)' })
  return { pid, started: lines[2] }
 }
 function processStarted(root, pid) {
  try {
-  return ps(root, pid, 'lstart') || undefined
+  const started = ps(root, pid, 'lstart')
+  if (started) return started
  } catch (error) {
-  if (error.status === 1) return undefined
-  throw error
+  if (error.status !== 1) throw error
  }
+ // An absent owner allows cleanup, so confirm it without ps.
+ try { process.kill(pid, 0) } catch (error) { if (error.code === 'ESRCH') return undefined }
+ throw Error(`The start time of process ${pid} is unavailable.`)
 }
-function sessionOwner(root) {
- const session = process.env.AGENT_TOOLKIT_SESSION_ID
- const pidText = process.env.AGENT_TOOLKIT_SESSION_PID
- if (!session && !pidText) return undefined
- if (!/^[a-f0-9-]{36}$/.test(session ?? '') || !/^\d+$/.test(pidText ?? '')) throw Error('Invalid managed agent session identity.')
- const pid = Number(pidText)
+// Records are persisted and listed, and arguments can hold credentials. Keep only the program and a script path.
+function commandName(root, pid) {
+ const command = ps(root, pid, 'command')
+ return /^\S+(?: [\w./@+][\w./@+-]*\.(?:[cm]?[jt]s|py|rb|pl|sh)(?= |$))?/.exec(command)?.[0].slice(0, 300)
+}
+// The direct parent is often the shell of one tool call, so the default owner is the agent process above it.
+function agentProcess(root) {
+ try {
+  for (let pid = process.ppid, depth = 0; pid > 1 && depth < 32; depth += 1) {
+   const name = path.basename(ps(root, pid, 'comm'))
+   if (name === 'claude' || name === 'codex') return { pid, name }
+   pid = Number(ps(root, pid, 'ppid'))
+  }
+ } catch (error) { if (error.status !== 1) throw error }
+ return undefined
+}
+function fixtureOwner(root, agent) {
+ const declared = process.env.PG_TEST_OWNER_PID
+ if (declared && !/^[1-9]\d{0,9}$/.test(declared) || declared === '1') throw Error('PG_TEST_OWNER_PID must be the PID of the process that uses the fixture.')
+ const pid = declared ? Number(declared) : agent?.pid
+ if (!pid) return undefined
  const started = processStarted(root, pid)
- if (!started) throw Error('Managed agent session is no longer running.')
- return { session, pid, started }
+ if (!started) throw Error(`Fixture owner process ${pid} is not running.`)
+ return { pid, started }
+}
+// Information for pg-test list. Cleanup decisions use only the owner PID and its start time.
+function fixtureOrigin(root, nearest) {
+ const identifier = value => /^[\w.:-]{1,100}$/.test(value ?? '') ? value : undefined
+ // A nested agent inherits the variables of its parent, so use the one that belongs to the nearest agent process.
+ const agent = identifier(nearest?.name === 'codex' ? process.env.CODEX_THREAD_ID : nearest ? process.env.CLAUDE_CODE_SESSION_ID : undefined)
+ let command, cwd
+ try { cwd = process.cwd() } catch {}
+ try { command = commandName(root, process.ppid) } catch (error) { if (error.status !== 1) throw error }
+ return { agent, paseo_agent: identifier(process.env.PASEO_AGENT_ID), cwd, pid: process.ppid, command }
 }
 function validState(state, major) {
  const owner = state.owner
- return state.version === 1 && state.bin === binaries(major) && Number.isInteger(state.port) && state.port >= 1024 && state.port <= 65535 && (state.socket === undefined || typeof state.socket === 'string' && path.isAbsolute(state.socket)) && (owner === undefined || typeof owner === 'object' && (owner.session === undefined || /^[a-f0-9-]{36}$/.test(owner.session)) && Number.isInteger(owner.pid) && owner.pid > 1 && typeof owner.started === 'string' && owner.started.length > 0)
+ return state.version === 1 && state.bin === binaries(major) && Number.isInteger(state.port) && state.port >= 1024 && state.port <= 65535 && (state.socket === undefined || typeof state.socket === 'string' && path.isAbsolute(state.socket)) && (owner === undefined || typeof owner === 'object' && Number.isInteger(owner.pid) && owner.pid > 1 && typeof owner.started === 'string' && owner.started.length > 0)
 }
-function ownerIsRunning(root, owner) {
- return processStarted(root, owner.pid) === owner.started
+function ownerState(root, owner) {
+ if (!owner) return 'unknown'
+ const started = processStarted(root, owner.pid)
+ if (!started) return 'dead'
+ // Records with a session come from an older version that stored the start time in local time.
+ if (owner.session !== undefined) return 'unknown'
+ return started === owner.started ? 'alive' : 'dead'
 }
+const ownerIsRunning = (root, owner) => ownerState(root, owner) !== 'dead'
 function stop(root, state, major) {
  const running = identity(root, state, major)
  if (!running) return
@@ -160,7 +209,7 @@ function stop(root, state, major) {
  const deadline = Date.now() + 30_000
  while (identity(root, state, major)) {
   if (Date.now() >= deadline) throw Error('PostgreSQL did not stop. Preserve its files.')
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50)
+  pause()
  }
 }
 function releaseStoppedFiles(root, state, candidates) {
@@ -219,7 +268,7 @@ function garbageCollect(candidates, automatic = false) {
     const major = id.slice(2, 4)
     const state = JSON.parse(fs.readFileSync(file(root, 'pg-test.json'), 'utf8'))
     if (!validState(state, major)) throw Error('Invalid or changed test database record.')
-    const running = identity(root, state, major)
+    const running = inspect(root, state, major)
     if (running) {
      let reclaim = state.owner ? !ownerIsRunning(root, state.owner) : false
      if (!state.owner) {
@@ -253,6 +302,70 @@ function garbageCollect(candidates, automatic = false) {
  }
  return summary
 }
+// Read-only. Stopped fixtures that keep only their record are left out.
+function list(candidates) {
+ const fixtures = []
+ for (const candidate of candidates) {
+  let ids
+  try { ids = fs.readdirSync(directory(candidate)).filter(name => /^pg18-[A-Za-z0-9]{6}$/.test(name)) } catch (error) {
+   if (error.code !== 'ENOENT') fixtures.push({ path: candidate, status: 'unknown', error: error.message })
+   continue
+  }
+  for (const id of ids) {
+   const root = path.join(candidate, id)
+   const entry = { id, path: root, status: 'unknown' }
+   try {
+    directory(root)
+    const record = file(root, 'pg-test.json')
+    const state = JSON.parse(fs.readFileSync(record, 'utf8'))
+    if (!state.pid && !fs.existsSync(path.join(root, 'data'))) continue
+    const started = state.started ? Number(state.started) * 1000 : fs.statSync(record).mtimeMs
+    const plain = value => typeof value === 'string' ? value.slice(0, 300) : typeof value === 'number' ? value : undefined
+    const { agent, paseo_agent, cwd, pid, command } = state.origin ?? {}
+    Object.assign(entry, { profile: plain(state.profile), port: plain(state.port), started: new Date(started).toISOString(), age_seconds: Math.round((Date.now() - started) / 1000), cwd: plain(cwd), owner: { state: 'unknown', agent: plain(agent), paseo_agent: plain(paseo_agent), pid: plain(state.owner?.pid), started: plain(state.owner?.started) }, started_by: { pid: plain(pid), command: plain(command) } })
+    if (!validState(state, id.slice(2, 4))) throw Error('Invalid or changed test database record.')
+    entry.owner.state = ownerState(root, state.owner)
+    entry.status = !inspect(root, state, id.slice(2, 4)) ? 'stopped' : state.ready ? 'running' : 'incomplete'
+   } catch (error) {
+    // A fixture can disappear while this command reads it.
+    if (error.code === 'ENOENT' && !fs.existsSync(root)) continue
+    // A JSON parse error quotes the content of the file.
+    entry.error = error instanceof SyntaxError ? 'Invalid test database record.' : error.message
+   }
+   fixtures.push(entry)
+  }
+ }
+ return { fixtures }
+}
+function listText({ fixtures }) {
+ const age = seconds => seconds === undefined ? '-' : seconds < 3600 ? `${Math.floor(seconds / 60)}m` : `${Math.floor(seconds / 3600)}h${Math.floor(seconds % 3600 / 60)}m`
+ const rows = [['ID', 'STATUS', 'OWNER', 'OWNER PID', 'AGENT', 'PORT', 'PROFILE', 'AGE', 'CWD'], ...fixtures.map(item => [item.id ?? '-', item.status, item.owner?.state ?? 'unknown', item.owner?.pid ?? '-', item.owner?.agent ?? '-', item.port ?? '-', item.profile ?? '-', age(item.age_seconds), item.cwd ?? item.path])]
+  .map(row => row.map(value => String(value).replace(/[^\x20-\x7e]/g, '?')))
+ const widths = rows[0].map((_, column) => Math.max(...rows.map(row => row[column].length)))
+ return rows.map(row => row.map((value, column) => value.padEnd(widths[column])).join('  ').trimEnd()).join('\n')
+}
+// pg-test runs outside the agent sandbox. Never add a setting that names a command, library, file, or address.
+// Never add statement logging: the log would contain the role password from the bootstrap. Timeouts can cancel the bootstrap, and clients can set them.
+const allowedSettings = new Set(['autovacuum', 'deadlock_timeout', 'default_statistics_target', 'effective_cache_size', 'fsync', 'full_page_writes', 'jit', 'maintenance_work_mem', 'max_connections', 'max_locks_per_transaction', 'max_parallel_workers', 'max_parallel_workers_per_gather', 'max_pred_locks_per_transaction', 'max_prepared_transactions', 'max_replication_slots', 'max_wal_senders', 'max_wal_size', 'max_worker_processes', 'random_page_cost', 'shared_buffers', 'synchronous_commit', 'temp_buffers', 'track_io_timing', 'wal_level', 'work_mem'])
+// Returns postgresql.conf lines, or undefined if the arguments are not pairs of --set name=value.
+function serverSettings(options) {
+ const lines = ['max_locks_per_transaction = 256']
+ for (let index = 0; index < options.length; index += 2) {
+  const match = /^([a-z_]+)=(-?[A-Za-z0-9._]+)$/.exec(options[index + 1] ?? '')
+  if (options[index] !== '--set' || !match) return undefined
+  if (!allowedSettings.has(match[1])) throw Error(`Server setting ${match[1]} is not allowed. Allowed settings: ${[...allowedSettings].join(', ')}.`)
+  lines.push(`${match[1]} = '${match[2]}'`)
+ }
+ return lines.join('\n')
+}
+function sharedMemoryExhausted() {
+ let usage = ''
+ try {
+  const used = execFileSync('/usr/bin/ipcs', ['-m'], { encoding: 'utf8', timeout: 5000 }).match(/^m\s/gm)?.length ?? 0
+  usage = ` (${used} of ${execFileSync('/usr/sbin/sysctl', ['-n', 'kern.sysv.shmmni'], { encoding: 'utf8', timeout: 5000 }).trim()} in use)`
+ } catch {}
+ return `\nThe system has no free shared memory ID${usage}. Each running PostgreSQL cluster uses one. Run pg-test list --text to find running fixtures and their owners. Stop only your own fixtures.`
+}
 function freePort() {
  return new Promise((resolve, reject) => {
   const server = net.createServer()
@@ -267,11 +380,13 @@ const quote = value => `'${value.replaceAll('\\', '\\\\').replaceAll("'", "''")}
 async function main(args) {
  const [action, id] = args
  const starting = action === 'start' || action === 'start-admin' || action === 'start-migration'
- const collecting = action === 'gc'
- if (!['start', 'start-admin', 'start-migration', 'status', 'stop', 'gc'].includes(action) || (starting || collecting ? args.length !== 1 : args.length !== 2 || !/^pg18-[A-Za-z0-9]{6}$/.test(id))) throw Error('Usage: pg-test start|start-admin|start-migration | pg-test status <id> | pg-test stop <id> | pg-test gc. New clusters use PostgreSQL 18. No raw commands, paths, SQL or server options.')
+ const collecting = action === 'gc', listing = action === 'list'
+ const settings = starting ? serverSettings(args.slice(1)) : undefined
+ if (!['start', 'start-admin', 'start-migration', 'status', 'stop', 'list', 'gc'].includes(action) || (starting ? !settings : listing ? args.length > 2 || args.length === 2 && id !== '--text' : collecting ? args.length !== 1 : args.length !== 2 || !/^pg18-[A-Za-z0-9]{6}$/.test(id))) throw Error('Usage: pg-test start|start-admin|start-migration [--set name=value]... | pg-test list [--text] | pg-test status <id> | pg-test stop <id> | pg-test gc. New clusters use PostgreSQL 18. No raw commands, paths or SQL.')
  const fixtures = fixtureRoot()
  const roots = fixtureRoots(fixtures)
  if (collecting) return garbageCollect(roots)
+ if (listing) return id ? listText(list(roots)) : list(roots)
  const major = starting ? '18' : id.slice(2, 4)
  if (!starting) {
   const root = fixturePath(roots, id)
@@ -288,7 +403,8 @@ async function main(args) {
  // Only the caller's own fixture root. pg-test gc checks every root and runs only from a human terminal.
  garbageCollect([fixtures], true)
  const bin = binaries(major)
- const owner = sessionOwner(fixtures)
+ const agent = agentProcess(fixtures)
+ const owner = fixtureOwner(fixtures, agent), origin = fixtureOrigin(fixtures, agent)
  const root = fs.mkdtempSync(path.join(fixtures, `pg${major}-`))
  fs.chmodSync(root, 0o700)
  // Keep sockets inside the same session's permitted temporary directory.
@@ -297,7 +413,7 @@ async function main(args) {
  const administrative = action === 'start-admin'
  const migration = action === 'start-migration'
  const role = 'toolkit_test'
- const state = { version: 1, bin, port: await freePort(), ready: false, profile: administrative ? 'admin' : migration ? 'migration' : 'restricted', socket, owner }
+ const state = { version: 1, bin, port: await freePort(), ready: false, profile: administrative ? 'admin' : migration ? 'migration' : 'restricted', socket, owner, origin }
  save(root, state)
  let operation = 'PostgreSQL version check'
  try {
@@ -307,7 +423,7 @@ async function main(args) {
   fs.mkdirSync(socket, { mode: 0o700 })
   operation = 'initdb'
   run(bin, 'initdb', ['-D', data, '--username=toolkit_admin', '--auth-local=trust', '--auth-host=scram-sha-256', '--encoding=UTF8', '--no-locale'], root)
-  fs.appendFileSync(file(data, 'postgresql.conf'), `\nlisten_addresses = '127.0.0.1'\nport = ${state.port}\nunix_socket_directories = ${quote(socket)}\nunix_socket_permissions = 0700\nssl = off\nlogging_collector = off\n`)
+  fs.appendFileSync(file(data, 'postgresql.conf'), `\nlisten_addresses = '127.0.0.1'\nport = ${state.port}\nunix_socket_directories = ${quote(socket)}\nunix_socket_permissions = 0700\nssl = off\nlogging_collector = off\n${settings}\n`)
   // ponytail: release the temporary port reservation before pg_ctl; a collision fails closed, with no automatic retry.
   operation = 'pg_ctl start'
   run(bin, 'pg_ctl', ['-D', data, '-w', '-t', '30', '-l', path.join(root, 'postgres.log'), 'start'], root)
@@ -340,6 +456,8 @@ async function main(args) {
   const exit = Number.isInteger(error.status) ? error.status : 'unavailable'
   const signal = typeof error.signal === 'string' && /^SIG[A-Z0-9]+$/.test(error.signal) ? `; signal: ${error.signal}` : ''
   let details = error.pgTestCommand ? ` Command: ${error.pgTestCommand}; exit status: ${exit}${signal}.` : ''
+  const failure = operation === 'pg_ctl start' && fs.existsSync(path.join(root, 'postgres.log')) ? fs.readFileSync(file(root, 'postgres.log'), 'utf8') : operation === 'initdb' ? String(error.stderr) : ''
+  if (/could not create shared memory segment: No space left on device/.test(failure)) details += sharedMemoryExhausted()
   // initdb runs before credential generation. Never emit bootstrap stderr, SQL, argv, or the raw Error message.
   if (operation === 'initdb' && error.stderr) {
    const stderr = stripVTControlCharacters(String(error.stderr)).replace(/[^\x20-\x7e\n\t]/g, '?').trim()
@@ -354,4 +472,4 @@ async function main(args) {
 module.exports = { main }
 // Garbage collection affects fixtures of every session, so only a human terminal can request it.
 const humanOnly = args => args[0] === 'gc' && !(process.stdin.isTTY && process.stdout.isTTY) ? Promise.reject(Error('pg-test gc runs only from a human terminal. Stop your own fixture with pg-test stop <id>.')) : main(args)
-if (require.main === module) humanOnly(process.argv.slice(2)).then(result => console.log(JSON.stringify(result, null, 2)), error => { console.error(error.message); process.exitCode = 1 })
+if (require.main === module) humanOnly(process.argv.slice(2)).then(result => console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2)), error => { console.error(error.message); process.exitCode = 1 })
