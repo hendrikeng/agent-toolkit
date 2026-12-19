@@ -62,6 +62,7 @@ This table is adapted from the "Common situations" table of `ask-emil`.
 |---|---|
 | "Build this screen", "animate this", "it stutters", "it does not follow my finger", "what is that bouncy thing called?" | Ask the agent. UI Craft loads. |
 | "Which library should I use?" or "I need a toast" | Ask the agent. It recommends one library and waits for approval. |
+| "How do the best apps do this?" | Ask the agent. UI Craft researches four to six references and recommends one direction. |
 | "Give me a few options" | Ask the agent for two or three versions. The upstream `prototype` skill is not vendored. |
 | "Stop making that mistake" | Ask the agent to add the rule to the design documents of the project. The upstream `learn-taste` skill is not vendored. |
 | "Polish this screen" or "make the app feel better" | `/ui-audit <screen>`, then reply `fix all + proposals` to also build the motion proposals |
@@ -424,7 +425,7 @@ A crash or an existing lock needs manual inspection.
 | React Doctor | `npx react-doctor@0.9.23`, manual only |
 | Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6`, MIT, manual only. Its scripts start agent processes and use the network only after your approval. Local changes are in `skills/security-audit/NOTICE.md`. |
 | Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills): Grill Me at revision `de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e`, Diagnosing Bugs at revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
-| UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `8660acef2380863cd8a6f40febd208e4f396d0d2`, MIT, UI Craft automatic (with library choice from `pick-ui-library`), UI Audit manual only. Local changes are in each `NOTICE.md`. |
+| UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `82d613b20ae1ef6e8c1951232d8f8edabf784f95`, MIT, UI Craft automatic (with library choice from `pick-ui-library`), UI Audit manual only. Local changes are in each `NOTICE.md`. |
 | Caveman | [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) revision `b4ee71d557d96e3cbc14f88fa6e953a1362865f5`, Apache-2.0, automatic for replies to the user |
 | Simple English | [`AminBlg/SimpleEnglish`](https://github.com/AminBlg/SimpleEnglish) version 2.1.2, revision `300432a9e4c473229a7049ab61b8ca2522d9214c`, MIT, automatic for Markdown documentation |
 | Test Audit | [`openclaw/openclaw`](https://github.com/openclaw/openclaw) `.agents/skills/test-audit`, reviewed at revision `198cfde8859a78eaa63f7956a1ef132a51860b92`, MIT, automatic for test work |
@@ -453,7 +454,7 @@ A skill has changes when the Git object SHA of one of its upstream paths differs
 
 Each vendored copy has local changes, so you update a skill by hand. When you change a pin in a `NOTICE.md` file, change `scripts/upstream.json` in the same commit. `./verify.sh` fails when the two files differ.
 A Paseo schedule, "Weekly upstream skill check", runs this check every Monday at 08:00 Berlin time. If a skill changed, an adviser reads the diff and recommends update, port one part, or skip. It also lists new skills in `emilkowalski/skills` and `mattpocock/skills`. It fast-forwards a clean checkout with `git pull --ff-only` and changes nothing else. The schedule is host configuration and is not stored in this repository.
-From `emilkowalski/skills`, UI Craft and UI Audit include 16 of 22 skills, and the UI usage table above adapts `ask-emil`. `skills/ui-craft/NOTICE.md` lists the six skills that are not vendored and the reasons.
+From `emilkowalski/skills`, UI Craft and UI Audit include 17 of 23 skills, and the UI usage table above adapts `ask-emil`. `skills/ui-craft/NOTICE.md` lists the six skills that are not vendored and the reasons.
 
 ## Verification and limits
 

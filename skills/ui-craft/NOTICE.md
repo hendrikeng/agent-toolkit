@@ -1,6 +1,6 @@
 # Attribution
 
-Vendored from [`emilkowalski/skills`](https://github.com/emilkowalski/skills) at revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f` on 2026-12-10. Current reviewed pin: `8660acef2380863cd8a6f40febd208e4f396d0d2`. That revision adds an aiforui.dev link to each skill, adds evals outside the skill directories, and changes the greeting rule of `pick-ui-library` and `review-animations`. The Toolkit removed those greetings and does not copy the links or the evals, so no content changed. The previous pin `17a34418ac3085aa806f09be5669100ad13117a5` removes emphasis words such as "ONE", "REQUIRED", and "Critical", and the subagent count table of `improve-animations`. The Toolkit text already has neither, so no content changed.
+Vendored from [`emilkowalski/skills`](https://github.com/emilkowalski/skills) at revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f` on 2026-12-10. Current reviewed pin: `82d613b20ae1ef6e8c1951232d8f8edabf784f95`. That revision adds `ui-research`, which UI Craft vendors as `references/ui-research.md`, writes the ZWJ emoji in the break-ui catalog as escapes, and removes images and hidden characters. The pin before it was `8660acef2380863cd8a6f40febd208e4f396d0d2`. That revision adds an aiforui.dev link to each skill, adds evals outside the skill directories, and changes the greeting rule of `pick-ui-library` and `review-animations`. The Toolkit removed those greetings and does not copy the links or the evals, so no content changed. The previous pin `17a34418ac3085aa806f09be5669100ad13117a5` removes emphasis words such as "ONE", "REQUIRED", and "Critical", and the subagent count table of `improve-animations`. The Toolkit text already has neither, so no content changed.
 
 The upstream skills are MIT licensed. See `LICENSE` in this directory.
 
@@ -31,6 +31,8 @@ The user-only `ui-audit` skill in this repository contains `break-ui`, `fix-layo
 
 ## Local changes
 
+- `references/ui-research.md` restates upstream `ui-research` in Toolkit words, without the persona line. Screenshots and notes stay in a `mktemp -d` directory and the result is text. No private project data goes to a search. A handoff is a Markdown prompt; the agent does not start another agent.
+- `references/visual-details.md` detail 11 (`text-wrap: balance` and `pretty`) is Toolkit text.
 - `references/visual-details.md` is Toolkit text, not from `emilkowalski/skills`: nested radii, translucent borders, OKLCH colors and gradients, icon weight, scroll-row edge fades, icon swaps, dark-mode surfaces, full-height areas, and product photos.
 - One automatic skill replaces nine upstream skills with separate descriptions. The description is short, and the reference files load only from the routing table.
 - Tables and rules that several upstream skills repeat are in `SKILL.md` only: the frequency table, the purpose list, the easing tokens, the duration table, the reduced motion rule, and the "Never Ship" and review checklists of `animate` and `emil-design-eng`.

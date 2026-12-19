@@ -1,6 +1,6 @@
 # Visual details
 
-Ten details that make an interface look finished. Each one has a rule, a value, and the case where it does not apply.
+Eleven details that make an interface look finished. Each one has a rule, a value, and the case where it does not apply.
 
 Put new values in CSS variables or in the tokens of the project, for example radii, border colors, and surfaces. Do not write the same value into each component. The tokens of the project win over these values (guard rule 1).
 
@@ -99,6 +99,18 @@ The [mobile reference](mobile-native.md) has the rest of the viewport rules.
 ## 10. Product photos with a white background
 
 On a tinted surface, set `mix-blend-mode: multiply` on the image, so the white disappears. Do not do this in dark mode. There, use an image without a background (PNG or WebP with transparency), or put the photo on a light surface.
+
+## 11. Line breaks in text
+
+- Give headings, card titles, and other short text of up to about four lines `text-wrap: balance`, so the lines have a similar length.
+- Give paragraphs `text-wrap: pretty`, so the last line does not hold one word alone.
+- Do not use `balance` on long text, tables, or inputs. It costs layout time on long text.
+- Browsers without support ignore both values and wrap as usual.
+
+```css
+h1, h2, h3, .card-title { text-wrap: balance; }
+p { text-wrap: pretty; }
+```
 
 ## Audit format
 
