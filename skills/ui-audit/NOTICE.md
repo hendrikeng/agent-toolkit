@@ -39,6 +39,7 @@ The mobile web check uses `skills/ui-craft/references/mobile-native.md` (upstrea
 - `review-animations`: findings are advice. Project decisions with a documented reason stay. Project rules that block a better result go to a "Rule changes" section. A finding whose fix needs a rule change has a "Needs rule change" mark, and `fix all` does not apply it until the user approves the rule change. The "Block" and "Approve" verdict is replaced by severity levels.
 - The `a11y` mode is new. It runs the accessibility tools that the project already has and a few manual checks. It installs nothing.
 - The `text` mode is Toolkit text, not from `emilkowalski/skills`. It uses `skills/ui-craft/references/ui-text.md`.
+- The `visual` mode and the visual details check are Toolkit text, not from `emilkowalski/skills`. They use `skills/ui-craft/references/visual-details.md`.
 - Proposals are numbered P1, P2, and so on. The reply `fix all + proposals` or `P<n>` builds them. Upstream proposals stay read-only.
 - The Toolkit review policy does not change. This skill is not a code review.
 - Vue equivalents (`<Transition>`, `<TransitionGroup>`, `@after-leave`, `v-if`, `v-html`) are added to the search lists and fixes.

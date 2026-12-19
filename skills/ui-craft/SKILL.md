@@ -127,5 +127,6 @@ Radix and reka-ui keep a closing part mounted only while a CSS `animation` runs,
 | Choose a library for a dropdown, dialog, popover, toast, drawer, command menu, OTP input, chart, virtual list, or drag and drop | [references/libraries.md](references/libraries.md) |
 | Find the name of a motion effect | [references/animation-vocabulary.md](references/animation-vocabulary.md) |
 | Write or review UI text: labels, subtitles, helper text, empty states, status badges, errors | [references/ui-text.md](references/ui-text.md) |
+| Nested radii, borders, OKLCH colors, gradients, icon weight, scroll-row edges, icon swaps, dark-mode surfaces, full-height areas, product photos | [references/visual-details.md](references/visual-details.md) |
 
 The user-only `/ui-audit` skill runs a full check of a screen. If the user asks for a UI audit, name it.

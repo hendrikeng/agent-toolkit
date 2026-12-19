@@ -31,6 +31,7 @@ The user-only `ui-audit` skill in this repository contains `break-ui`, `fix-layo
 
 ## Local changes
 
+- `references/visual-details.md` is Toolkit text, not from `emilkowalski/skills`: nested radii, translucent borders, OKLCH colors and gradients, icon weight, scroll-row edge fades, icon swaps, dark-mode surfaces, full-height areas, and product photos.
 - One automatic skill replaces nine upstream skills with separate descriptions. The description is short, and the reference files load only from the routing table.
 - Tables and rules that several upstream skills repeat are in `SKILL.md` only: the frequency table, the purpose list, the easing tokens, the duration table, the reduced motion rule, and the "Never Ship" and review checklists of `animate` and `emil-design-eng`.
 - `SKILL.md` adds four guard rules. The agent follows project rules during a task and does not edit rule documents, guard tests, or exception lists unless the task is that rule change. It reports each project rule that gives a worse result than these standards, with the reason and the exact rule and guard change. The user decides. A delegated worker reports to the Orchestrator, who asks the user. The rules apply only to the UI that the task changes. The agent does not hand-roll components such as dropdowns, toasts, and drawers, and adds no dependency without user approval. A framework mapping covers Vue 3 with reka-ui, Vue 2.6, and React with Radix.

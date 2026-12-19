@@ -1,6 +1,6 @@
 ---
 name: ui-audit
-description: Invoke only when the user explicitly requests it. Audit a screen, route, or app for worst-case data, layout shift, mobile web problems, animation craft, design polish, interruptions, needless motion, motion opportunities, basic accessibility, and needless UI text. Returns one ranked findings table and waits for the user to choose fixes.
+description: Invoke only when the user explicitly requests it. Audit a screen, route, or app for worst-case data, layout shift, mobile web problems, animation craft, design polish, visual details such as radii, borders, colors, and dark mode, interruptions, needless motion, motion opportunities, basic accessibility, and needless UI text. Returns one ranked findings table and waits for the user to choose fixes.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ This skill checks a UI target and reports findings with a fix for each. It is no
 
 ## Scope
 
-This skill checks worst-case data, layout shift, mobile web behavior, motion, visual polish, and UI text. The `a11y` mode adds a short accessibility pass: the accessibility tools of the project and three manual checks. It does not replace a full accessibility audit. Except for what the project tools report, it does not check keyboard and focus order, ARIA, screen readers, color contrast, or forced-colors mode.
+This skill checks worst-case data, layout shift, mobile web behavior, motion, visual polish, visual details, and UI text. The `a11y` mode adds a short accessibility pass: the accessibility tools of the project and three manual checks. It does not replace a full accessibility audit. Except for what the project tools report, it does not check keyboard and focus order, ARIA, screen readers, color contrast, or forced-colors mode.
 
 ## Modes
 
@@ -24,6 +24,7 @@ This skill checks worst-case data, layout shift, mobile web behavior, motion, vi
 | `mobile` | Mobile web |
 | `a11y` | Accessibility |
 | `text` | UI text |
+| `visual` | Visual details |
 
 | Check | Procedure |
 | --- | --- |
@@ -32,6 +33,7 @@ This skill checks worst-case data, layout shift, mobile web behavior, motion, vi
 | Mobile web | The symptom table and the "Never ship" table in [the mobile reference of UI Craft](../ui-craft/references/mobile-native.md). Report each match. Do not apply the fixes. |
 | Animation review | [references/review-animations.md](references/review-animations.md) |
 | Design polish (`all` only) | The "Properties, interruption, and access" and "Polish" sections of [UI Craft](../ui-craft/SKILL.md), and the "Small fixes" section of [the design engineering reference](../ui-craft/references/emil-design-eng.md): press states, tooltip delays, alignment, tabular numbers. Report each match. |
+| Visual details | The ten details in [the visual details reference of UI Craft](../ui-craft/references/visual-details.md). For each detail, report the place, the current value, and the change, or "fine" or "not used". A full OKLCH palette or new dark-mode surface tokens go under "Decisions for you", not into `fix all`. |
 | Interruption | [references/interrupt-ui.md](references/interrupt-ui.md) |
 | Needless motion | [references/remove-animations.md](references/remove-animations.md) |
 | Accessibility | Run the accessibility tools that the project already has on the target, for example `@axe-core/playwright`, the Storybook a11y addon, `eslint-plugin-jsx-a11y`, or `eslint-plugin-vuejs-accessibility`. If the project has none, report the automated part as not done. Then check by hand: a visible focus ring (`:focus-visible`) on each control, focus that returns to the trigger after a dialog, drawer, or menu closes, and reduced motion. |

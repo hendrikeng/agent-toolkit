@@ -34,7 +34,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | `/ponytail-audit` | You want a health check of the whole repository: every few months, or before a big refactor. It reports findings and changes nothing. |
 | `/ponytail-debt` | You want a list of the `shortcut:` and older `ponytail:` markers that the code still has |
 | `/security-audit` | Before a launch, or after changes to authentication, payment, or permissions. Also for a security review of one change, or a first threat model file. A full audit starts one reader process for each unit of about 12 files, so agree on the scope and the number of agents first. |
-| `/ui-audit [mode] <target>` | You want a ranked list of UI problems on a screen. Modes: `all` (default), `data`, `motion`, `mobile`, `a11y`, `text`. |
+| `/ui-audit [mode] <target>` | You want a ranked list of UI problems on a screen. Modes: `all` (default), `data`, `motion`, `mobile`, `a11y`, `text`, `visual`. |
 | `/diagnosing-bugs` | A hard bug, a flaky test, a performance regression, or a first fix that failed |
 | `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
 | `/database-audit` | You suspect slow queries or want an index and query review of a SQL database. Findings only. It measures only on a disposable test database after you agree. |
@@ -70,6 +70,7 @@ This table is adapted from the "Common situations" table of `ask-emil`.
 | "It works in Chrome but feels wrong on my phone" | `/ui-audit mobile <screen>` |
 | "Check the accessibility of this screen" | `/ui-audit a11y <screen>`. It runs the accessibility tools of the project and three manual checks. It is not a full accessibility audit. |
 | "This screen has too much text" | `/ui-audit text <screen>` |
+| "Make it look more finished": radii, borders, colors, icons, dark mode | `/ui-audit visual <screen>` |
 
 ## Reviews
 
