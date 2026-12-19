@@ -55,8 +55,8 @@ This skill checks worst-case data, layout shift, mobile web behavior, motion, vi
 2. Find the environment: the local or test URL, the demo data, and the browser tools that you can use. If one of these is not clear, ask the user.
 3. Run each check of the mode. Read its procedure before you start it. Record each finding with `file:line`.
 4. Merge all findings into one table. If two checks find the same cause, write one row and name both checks.
-5. Report and stop. Wait for "fix all" or "fix 1, 3". `fix all` and `fix <n>` do not apply a row with the "Needs rule change" mark or an item under "Rule changes". Apply one of these only after the user approves its rule change.
-6. When the user chooses fixes, apply them in the conventions of the project. Change only what the chosen findings need. Then run the check that found each finding again, and report the result before and after as text. Do not commit.
+5. Report and stop. Wait for "fix all", "fix 1, 3", "fix all + proposals", or a list that names proposals, for example "fix 1, P2". `fix all` and `fix <n>` do not apply a row with the "Needs rule change" mark or an item under "Rule changes". Apply one of these only after the user approves its rule change. Proposals are built only when the reply names them: `fix all + proposals` builds each proposal in the report, `P<n>` builds one.
+6. When the user chooses fixes, apply them in the conventions of the project. Change only what the chosen findings and proposals need. Build a proposal with the values of UI Craft and its references. Then run the check that found each finding again, and report the result before and after as text. Do not commit.
 7. When the audit ends, remove the temporary directory. Do this also when the audit stops early, for example after an error. Keep it until then, because the layout shift check runs the same harness again after fixes. Before any commit, remove the dev-only toggle, the worst-case stories, and the worst-case fixtures of the data check, unless the user says to keep them. Stop each dev server that you started.
 
 ## Severity
@@ -81,9 +81,9 @@ After the table, write these short sections:
 
 - Rule changes: each project rule, guard, or exception that conflicts with UI Craft and gives a worse result. For each, give the rule and its file, what UI Craft says, why the change is better for the user, and the exact rule and guard change. Recommend keep or change. A rule with a documented reason that still holds is "keep". `fix all` and `fix <n>` do not apply these items.
 - Decisions for you: findings with more than one correct answer, one line each, with your recommendation.
-- Proposals: the motion opportunities, in the format of their procedure. They are not findings. If the project has no Storybook and the worst-case states were hard to reach, you can propose Storybook in one line. Name its cost: a new dev dependency, its setup, and stories that the team must keep up to date.
+- Proposals: the motion opportunities, in the format of their procedure, numbered P1, P2, and so on. They are not findings. If the project has no Storybook and the worst-case states were hard to reach, you can propose Storybook in one line. Name its cost: a new dev dependency, its setup, and stories that the team must keep up to date.
 - Held up: the cases that the target already handles.
 - Not verified: what needs a real device, what you only read from code, and each check that you skipped, with the reason.
 - Cleanup: where the toggle, the stories, and the temporary directory are, and what you remove when the audit ends.
 
-End with: "Say `fix all` or `fix 1, 3`." Then stop.
+End with: "Say `fix all`, `fix 1, 3`, or `fix all + proposals`." Then stop.

@@ -54,6 +54,8 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 UI Craft loads for each frontend UI task. It sets the rules for motion, timing, polish, and UI text. Before the agent builds a dropdown, dialog, toast, drawer, or similar component, it uses the component that the project has. If the project has none, the agent recommends one library and waits for your approval.
 If the project has Storybook, the agent adds or updates the story of each shared component that it changes.
 
+For a polish pass of a whole app, the brief of the Orchestrator says three things. One worker owns the shared components, so parallel workers do not edit the same files. Proposals that you approve in the `/ui-audit` reply are built. A flow that does not make sense comes back to you as a proposal and is not built without your approval.
+
 This table is adapted from the "Common situations" table of `ask-emil`.
 
 | You say | What to do |
@@ -62,7 +64,7 @@ This table is adapted from the "Common situations" table of `ask-emil`.
 | "Which library should I use?" or "I need a toast" | Ask the agent. It recommends one library and waits for approval. |
 | "Give me a few options" | Ask the agent for two or three versions. The upstream `prototype` skill is not vendored. |
 | "Stop making that mistake" | Ask the agent to add the rule to the design documents of the project. The upstream `learn-taste` skill is not vendored. |
-| "Polish this screen" or "make the app feel better" | `/ui-audit <screen>` |
+| "Polish this screen" or "make the app feel better" | `/ui-audit <screen>`, then reply `fix all + proposals` to also build the motion proposals |
 | "Try the worst case" or "the page jumps while it loads" | `/ui-audit data <screen>` |
 | "Does this animation feel right?", "it jumps when I click quickly", "too much is moving" | `/ui-audit motion <screen>` |
 | "It works in Chrome but feels wrong on my phone" | `/ui-audit mobile <screen>` |

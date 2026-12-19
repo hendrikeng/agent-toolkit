@@ -122,4 +122,6 @@ End with two sections:
 - `Not checked:` each check that you skipped, with the reason.
 - `For the owner to run:` the live statements from step 6, if any.
 
-Then stop. Change no files until the user chooses fixes.
+End with: "Say `fix all` or `fix 1, 3`." Then stop. Change no files until the user chooses fixes.
+
+When the user chooses fixes, follow safety rule 7. Put all index and schema changes of one run into one migration, with a rollout note for each. After the fixes, check each finding again: measure again on the fixture if the finding was measured, or read the changed code again if it was read from code. Report the result before and after as text. Do not drop an index without production evidence.
