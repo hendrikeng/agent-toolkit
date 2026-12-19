@@ -19,9 +19,11 @@ Before you add or change a test, answer these questions:
 3. Why does existing coverage not catch that failure? If a helper test still passes when the caller is broken, test through the caller.
 4. Does it need a production export, flag, wrapper, or injection hook that no production caller needs?
 
-If an answer is missing, do not add the test. Give each contract one primary test owner at the strongest practical boundary. Add a test at another layer only for a distinct risk that the owner cannot reach, such as transport or lifecycle behavior.
+A new function alone needs no new test. If an answer is missing, do not add the test. Extend an existing test before you write a new one. Do not add runtime assertions that only repeat a guarantee of the type system. If a test needs many mocks of internal modules, move it to the next public interface, or report the design problem before you add test scaffolding.
 
-Prefer an existing table, fixture, or owner-boundary test over a near duplicate. A test that breaks after a behavior-preserving refactor usually tests implementation instead of behavior.
+Give each contract one primary test owner at the strongest practical boundary. Add a test at another layer only for a distinct risk that the owner cannot reach, such as transport or lifecycle behavior.
+
+Prefer an existing table, fixture, or owner-boundary test over a near duplicate. A test that breaks after a behavior-preserving refactor usually tests implementation instead of behavior. If a refactor breaks a test, first look for a real behavior change. If the contract still holds, fix the test. Do not keep the old implementation only to make the test pass.
 
 A bug regression test must fail on the pre-fix code for the intended reason and pass after the owner-boundary fix. If you cannot show the pre-fix failure, report that. Do not repeat the same regression at each layer that it crosses.
 

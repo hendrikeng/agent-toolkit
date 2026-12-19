@@ -1,6 +1,6 @@
 # Attribution
 
-Vendored from [`emilkowalski/skills`](https://github.com/emilkowalski/skills) at revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f` on 2026-12-10. Current reviewed pin: `17a34418ac3085aa806f09be5669100ad13117a5`. That revision removes emphasis words such as "ONE", "REQUIRED", and "Critical", and the subagent count table of `improve-animations`. The Toolkit text already has neither, so no content changed.
+Vendored from [`emilkowalski/skills`](https://github.com/emilkowalski/skills) at revision `5feb47473c2b4f0b160c7d82f5361e0669e6864f` on 2026-12-10. Current reviewed pin: `8660acef2380863cd8a6f40febd208e4f396d0d2`. That revision adds an aiforui.dev link to each skill, adds evals outside the skill directories, and changes the greeting rule of `pick-ui-library` and `review-animations`. The Toolkit removed those greetings and does not copy the links or the evals, so no content changed. The previous pin `17a34418ac3085aa806f09be5669100ad13117a5` removes emphasis words such as "ONE", "REQUIRED", and "Critical", and the subagent count table of `improve-animations`. The Toolkit text already has neither, so no content changed.
 
 The upstream skills are MIT licensed. See `LICENSE` in this directory.
 

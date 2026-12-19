@@ -43,7 +43,7 @@ app.include_router(router, prefix="/items", tags=["items"])
 
 There could be exceptions, but try to follow this convention.
 
-Apply shared dependencies at the router level via `dependencies=[Depends(...)]`.
+Apply shared dependencies on the router using an `Annotated` alias, as in `APIRouter(dependencies=[CurrentUserDep])`. This requires FastAPI 0.167.0 or later. In older versions, use `dependencies=[Depends(...)]`. See [Including Routers](../SKILL.md#including-routers) for the full example.
 
 ## Use one HTTP operation per function
 

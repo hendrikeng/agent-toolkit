@@ -416,16 +416,16 @@ A crash or an existing lock needs manual inspection.
 
 | Resource | Pin |
 |---|---|
-| Ponytail skill family (four skills) | Upstream v5.3.3, revision `7801d061243d7b753bad0e0b3c057cd250b11755`, vendored without hooks. Local changes are in each `NOTICE.md`. |
-| React | [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) `react-best-practices` at revision `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62`, MIT, automatic for React and Next.js work. Local changes are in `skills/react/NOTICE.md`. |
+| Ponytail skill family (four skills) | Upstream v5.4.0, revision `4b36f09c2754e7663f93afe1ee8b79b684e59356`, vendored without hooks. Local changes are in each `NOTICE.md`. |
+| React | [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) `react-best-practices` at revision `18e8440f8e9eebe072fe1617bf19af957e942a97`, MIT, automatic for React and Next.js work. Local changes are in `skills/react/NOTICE.md`. |
 | React Doctor | `npx react-doctor@0.9.23`, manual only |
 | Security Audit | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) revision `b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6`, MIT, manual only. Its scripts start agent processes and use the network only after your approval. Local changes are in `skills/security-audit/NOTICE.md`. |
 | Grill Me, Diagnosing Bugs | [`mattpocock/skills`](https://github.com/mattpocock/skills): Grill Me at revision `de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e`, Diagnosing Bugs at revision `9169c92c5e536f285f006f878095963b4afc675e`, MIT, manual only |
-| UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `17a34418ac3085aa806f09be5669100ad13117a5`, MIT, UI Craft automatic (with library choice from `pick-ui-library`), UI Audit manual only. Local changes are in each `NOTICE.md`. |
+| UI Craft, UI Audit | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) revision `8660acef2380863cd8a6f40febd208e4f396d0d2`, MIT, UI Craft automatic (with library choice from `pick-ui-library`), UI Audit manual only. Local changes are in each `NOTICE.md`. |
 | Caveman | [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman) revision `b4ee71d557d96e3cbc14f88fa6e953a1362865f5`, Apache-2.0, automatic for replies to the user |
 | Simple English | [`AminBlg/SimpleEnglish`](https://github.com/AminBlg/SimpleEnglish) version 2.1.2, revision `300432a9e4c473229a7049ab61b8ca2522d9214c`, MIT, automatic for Markdown documentation |
-| Test Audit | [`openclaw/openclaw`](https://github.com/openclaw/openclaw) `.agents/skills/test-audit`, reviewed at revision `1d823ecb640480569c085fbe4706d194f4bd2001`, MIT, automatic for test work |
-| FastAPI | [`fastapi/fastapi`](https://github.com/fastapi/fastapi) official skill at revision `91a970723a78d4d7fc0ec91f67a143c5eb61a616`, MIT, automatic for FastAPI work |
+| Test Audit | [`openclaw/openclaw`](https://github.com/openclaw/openclaw) `.agents/skills/test-audit`, reviewed at revision `198cfde8859a78eaa63f7956a1ef132a51860b92`, MIT, automatic for test work |
+| FastAPI | [`fastapi/fastapi`](https://github.com/fastapi/fastapi) official skill at revision `a11076c7e22a1d756f3641e7e4a8d8b4b886b229`, MIT, automatic for FastAPI work |
 | Fastify | [`mcollina/skills`](https://github.com/mcollina/skills) `fastify`, reviewed at revision `c75d70dbfbe991d8cec42aeda0b64ff14fbb9ac7`, MIT, automatic for Fastify work |
 | Vue | [`vuejs-ai/skills`](https://github.com/vuejs-ai/skills) `vue-best-practices` at revision `198f0cd8f7f9c0a3d9b566ccc16de6677519ee78`, MIT, automatic for Vue work. Local changes, including the Vue 2 guard, are in `skills/vue/NOTICE.md`. |
 | Expo | [`expo/skills`](https://github.com/expo/skills) plugin `expo` 1.17.8 at revision `d7589dd9875ad491421babcd1cc530a330cee9d4`, MIT, automatic for Expo work. 13 of 23 skills: `expo-overview` adapted into `SKILL.md`, and 12 others as reference guides. `skills/expo/NOTICE.md` lists the kept and dropped skills. |

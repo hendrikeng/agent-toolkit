@@ -1,6 +1,6 @@
 # Attribution
 
-Vendored from [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills), path `skills/react-best-practices`, at revision `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62`.
+Vendored from [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills), path `skills/react-best-practices`, at revision `18e8440f8e9eebe072fe1617bf19af957e942a97`. That revision renames the compiled `AGENTS.md` to `REFERENCE.md`. The Toolkit copies neither file, so no content changed. The previous pin was `1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62`.
 The last upstream commit that changed the skill is `dc8367e`.
 Vendored on 2026-11-14.
 

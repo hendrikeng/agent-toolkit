@@ -1,8 +1,8 @@
 # Upstream source
 
-Source: [openclaw/openclaw](https://github.com/openclaw/openclaw/blob/1d823ecb640480569c085fbe4706d194f4bd2001/.agents/skills/test-audit/SKILL.md).
+Source: [openclaw/openclaw](https://github.com/openclaw/openclaw/blob/198cfde8859a78eaa63f7956a1ef132a51860b92/.agents/skills/test-audit/SKILL.md).
 
-Current reviewed pin: `1d823ecb640480569c085fbe4706d194f4bd2001` (2026-12-10). `scripts/upstream.json` uses this pin. The history below lists each review.
+Current reviewed pin: `198cfde8859a78eaa63f7956a1ef132a51860b92` (2026-12-19). `scripts/upstream.json` uses this pin. The history below lists each review.
 
 First vendored from revision `b74bd07a2fb073d04b1f2de3687513d495d26f11`.
 
@@ -13,5 +13,7 @@ Reviewed against revision `3195fba90643c3897c538f2f6891c405331bee9c`. That revis
 Reviewed against revision `caf6a4006332c9ecb42d67640de4247a20947c4e`. The Toolkit adds its rule to test through the caller when a helper test cannot catch a broken caller. The Toolkit keeps one primary test owner for each contract and no repeated regression at each layer, which upstream removed. It also adds a pattern for expected values that a test recomputes with the logic of the code, from `mattpocock/skills` `tdd`.
 
 Reviewed against revision `1d823ecb640480569c085fbe4706d194f4bd2001` on 2026-12-10. That revision removes the line-count baseline from OpenClaw campaign files that the Toolkit does not vendor. The Toolkit keeps its rule to prefer net-negative production code when it removes a test-only seam.
+
+Reviewed against revision `198cfde8859a78eaa63f7956a1ef132a51860b92` on 2026-12-19. That revision compresses the text again and removes the mandatory AI review, which the Toolkit removed before. The Toolkit adds four authoring rules from it: a new function alone needs no test, do not assert a type guarantee at runtime, move a test with many internal mocks to the next public interface, and fix a test that a refactor breaks when the contract still holds. The Toolkit does not copy the OpenClaw links and the campaign changes.
 
 Toolkit change: the last line of `SKILL.md` points to `toolkit-additions.md`. That file is Toolkit text, not upstream text. It points to the trace commands and the trace guide that the installed Playwright ships. When you update from upstream, keep the file and add the pointer line again.
