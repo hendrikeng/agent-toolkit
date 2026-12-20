@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Weekly upstream skill check",
+    "cron": "0 8 * * 1",
+    "timezone": "Europe/Berlin",
+    "provider": "claude",
+    "model": "claude-opus-5-5",
+    "mode": "auto",
+    "thinking": "medium",
+    "archiveOnFinish": false,
+    "prompt": "Role: Adviser (Toolkit role, see %TOOLKIT%/shared/hosts/paseo-roles.md). Analysis only. This is the weekly upstream check for the vendored skills in the Agent Toolkit at %REPO%.\n\n1. Run `git -C %REPO% pull --ff-only` only if the checkout is clean; otherwise use it as it is and say so.\n2. Run `node scripts/check-upstream.cjs --json` from the repository root.\n3. New upstream skills: list the top-level skill directories in `emilkowalski/skills` (`gh api 'repos/emilkowalski/skills/contents/skills' --jq '.[].name'`) and in `mattpocock/skills` (its `skills/*/*` directories). Compare them with the paths in scripts/upstream.json and with the \"not vendored\" lists in skills/ui-craft/NOTICE.md and the README. Report each new skill that is neither vendored nor deliberately excluded, with one line on what it does and whether it fits.\n4. If the script exit code is 0 and step 3 finds nothing new, reply with one line: \"No upstream skill changes since the pins.\" Then stop.\n5. If the exit code is 2, report each failed entry and its error. Continue with the entries that worked.\n6. For each skill with upstream changes, read the upstream diff for its paths (use the compare URL or `gh api repos/<repo>/compare/<pin>...HEAD`, and the upstream files at HEAD). Compare it with the Toolkit copy in skills/<skill>/ and its NOTICE.md, which lists the deliberate local changes. Judge whether the change is a real improvement worth porting, noise, or something the Toolkit removed on purpose.\n7. Reply with one table: skill, upstream, number of commits, what changed in substance, recommendation (update, port one part, or skip), and effort. Then the new-skill list from step 3. Then the top items to act on. Separate facts from opinion.\n\nShell aliases for ls and cat are broken; use /bin/ls, /bin/cat, or the Read tool. For temporary downloads use `d=$(mktemp -d \"${TMPDIR:?}/up.XXXXXX\")` and remove only \"${d:?}\".\n\nDo NOT edit, create, or delete files in the repository. Do NOT commit, push, install, delegate, or publish. Updates stay a manual decision of the user."
+  },
+  {
+    "name": "Daily worktree cleanup",
+    "cron": "30 7 * * *",
+    "timezone": "Europe/Berlin",
+    "provider": "claude",
+    "model": "claude-opus-5-5",
+    "mode": "auto",
+    "thinking": "medium",
+    "archiveOnFinish": true,
+    "prompt": "Role: Adviser (Toolkit role, see %TOOLKIT%/shared/hosts/paseo-roles.md). This is the daily worktree cleanup.\n\nThe user authorizes exactly one state change: run `~/.local/bin/agent-worktree-gc --apply` once, as a separate call. It archives or removes only the worktrees that it reports as safe, and it fast-forwards clean main checkouts that no process uses. If it exits with an error, report the message and stop. Do not run it again.\n\nThen reply with a short report:\n1. The worktrees that it removed or archived, and the main checkouts that it fast-forwarded, with counts and paths.\n2. One table of the remaining candidates that need a decision of the user: dirty worktrees, worktrees that are not merged and older than 7 days, and worktrees in the temporary directory. Columns: repository, path, branch, reason, age.\n3. Each line of the helper that starts with `failed:`, unchanged.\n\nDo nothing else. Do not run other commands that change files, branches, worktrees, workspaces, or agents. Do not commit, push, install, delegate, or publish."
+  }
+]

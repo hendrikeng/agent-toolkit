@@ -66,9 +66,11 @@ Use Paseo's workspace browser tools and current browser documentation. Browser t
 Report missing capabilities. Use web search/fetch for research and GitHub CLI inspection for PRs and Actions.
 
 Collect results and check evidence, integrate required changes, then archive disposable agents and temporary editing workspaces explicitly.
-After a task branch is merged and its results are safely delivered, archive its completed disposable workspaces.
+Archive each worker workspace and its worktree in the same turn that its PR merges or its batch is integrated. Keep only the workspaces that still have open work.
+After the branch of a Claude Code native subagent worktree (`.claude/worktrees/*`) merges, remove that worktree with `git worktree remove`.
 A merged branch alone does not remove its worktree. Paseo removes an owned worktree after its last active workspace reference is archived.
 Verify removal through the native workspace list and the returned worktree path. Report cleanup failures instead of leaving them silent.
 Retain blocked or unresolved workspaces. Never archive the coordinator workspace, a handoff recipient, or user-retained resources.
 Cross-workspace children remain subagents. Archiving a parent does not prove that child workspaces were removed.
-Handoffs name the receiving agent/workspace and leave detachment to the user. No timer-based cleanup or separate lifecycle collector.
+Handoffs name the receiving agent/workspace and leave detachment to the user.
+The daily `agent-worktree-gc` schedule is only a safety net. It does not replace the archive step in the same turn.

@@ -154,6 +154,7 @@ It also offers:
 
 - A default-off System Prompt context (`daemon.appendSystemPrompt`). It points to the [role guidance](shared/hosts/paseo-roles.md) and makes primary sessions Orchestrator by default. Without it, name the role in the first prompt.
 - The [Paseo tool trust](#paseo-tool-trust) plugin. The question defaults to no.
+- The [Toolkit schedules](#scheduled-jobs). The question defaults to no.
 
 Create only the profiles that you use. In Paseo, select Codex Auto-review mode to keep automatic approval review.
 
@@ -179,6 +180,18 @@ To make Opus the default for native subagents, set `CLAUDE_CODE_SUBAGENT_MODEL` 
 Workers use the provider family and account alias of the Orchestrator unless the user requests another.
 A profile name does not set permissions, and native Plan mode is not a read-only sandbox. Verify effective settings in a fresh session.
 The [profile guide](docs/paseo-profiles.md) gives the steps to create and update profiles, and notes on effort and Fable. The [role instructions](shared/hosts/paseo-roles.md) give the text for each role. The [canonical presets](shared/hosts/paseo-profiles.json) supply the values.
+
+### Scheduled jobs
+
+`./setup-paseo.sh` offers to create the Paseo schedules in [`paseo/schedules.json`](paseo/schedules.json). The question defaults to no.
+
+| Schedule | When (Berlin time) | What it does |
+|---|---|---|
+| Weekly upstream skill check | Monday 08:00 | An adviser runs the [upstream check](#upstream-check) and recommends updates. It keeps its workspace. |
+| Daily worktree cleanup | Every day 07:30 | An adviser runs `agent-worktree-gc --apply` and reports what it removed and the worktrees that need your decision. Paseo archives the run afterwards. |
+
+Setup records the ID of each schedule that it creates in `~/.local/share/agent-toolkit/paseo-schedules-<hash>.json`. It updates the prompt and cadence of such a schedule when the file changes. Before an update, it saves the previous schedule in a private backup.
+If you rename, edit, or delete a schedule in Paseo, setup does not change or create it again. If an existing schedule has the same name and is identical, setup takes ownership of it. If it differs, setup leaves it unchanged. Setup never deletes a schedule.
 
 ### Paseo tool trust
 
@@ -296,6 +309,7 @@ Agents call the helpers by full path, for example `/Users/<name>/.local/bin/pg-t
 | `agent-display-off` | Turn off the displays after three seconds |
 | `agent-heavy -- <command>` | Run a heavy check in a machine-wide slot |
 | `agent-stop <pid>`, `agent-stop --port <port>` | Stop a server from an earlier call |
+| `agent-worktree-gc [--apply]` | Report linked Git worktrees, and remove the safe ones |
 | `pg-test` | Create and remove disposable PostgreSQL 18 databases |
 | `paseo-service` | Record cross-workspace service pairs |
 
@@ -322,6 +336,26 @@ Do not add `agent-heavy` to `excludedCommands`, because it runs any command.
 ### Stop background processes
 
 With the Claude sandbox on, the sandbox blocks the signals of `agent-stop`, so run `agent-stop` through the escape. See [the sandbox guide](docs/claude-sandbox.md#stop-background-processes).
+
+### Remove old worktrees
+
+`agent-worktree-gc` scans the Git repositories below the project roots (see [Local configuration](#local-configuration)) and below `worktrees.root` in `~/.paseo/config.json`.
+It prints one table row for each linked worktree, including `.claude/worktrees/*`, and one row for each main checkout. Without `--apply`, it changes nothing.
+
+A linked worktree is safe to remove only if all of these conditions are true:
+
+- Its branch is merged. Its commit is in `origin/HEAD`, `origin/main`, `origin/master`, `origin/dev`, or `origin/develop`, or `gh pr list --head <branch>` shows a merged PR for the same commit. A closed PR that was not merged does not count. The PR condition also finds squash merges.
+- It has no changes, no untracked files, and no files marked `skip-worktree` or `assume-unchanged`. Ignored files do not count.
+- It contains no other worktree, such as `.claude/worktrees/*` of a worker.
+- No process has its working directory inside it (`lsof`), and no active Paseo agent or workspace uses it.
+- Its last commit and its creation are more than 24 hours old.
+
+The helper never changes worktrees in the temporary directory, detached or locked worktrees, dirty worktrees, or worktrees whose path or Git record is missing. It only reports them.
+With `--apply`, it runs `git fetch --prune` in each repository. Then it archives the Paseo workspaces of each safe worktree with `paseo workspace archive`, and Paseo removes its own worktrees.
+It removes other safe worktrees with `git worktree remove` without `--force`, and runs `git worktree prune` in those repositories. It skips the prune in a repository that has a worktree with a missing path or a broken Git record, because the prune would delete that record.
+It also fast-forwards each clean main checkout to its upstream with `git merge --ff-only`, if no process and no active Paseo agent use the checkout. It never deletes a branch.
+If `lsof` or the Paseo CLI gives no answer, or `~/.paseo` exists but the `paseo` CLI is missing, the helper stops and changes nothing.
+It does not fast-forward a checkout if the upstream adds a file at the path of a local ignored file.
 
 ### Disposable PostgreSQL
 
@@ -453,7 +487,7 @@ A skill has changes when the Git object SHA of one of its upstream paths differs
 | 2 | At least one check failed |
 
 Each vendored copy has local changes, so you update a skill by hand. When you change a pin in a `NOTICE.md` file, change `scripts/upstream.json` in the same commit. `./verify.sh` fails when the two files differ.
-A Paseo schedule, "Weekly upstream skill check", runs this check every Monday at 08:00 Berlin time. If a skill changed, an adviser reads the diff and recommends update, port one part, or skip. It also lists new skills in `emilkowalski/skills` and `mattpocock/skills`. It fast-forwards a clean checkout with `git pull --ff-only` and changes nothing else. The schedule is host configuration and is not stored in this repository.
+A Paseo schedule, "Weekly upstream skill check", runs this check every Monday at 08:00 Berlin time. If a skill changed, an adviser reads the diff and recommends update, port one part, or skip. It also lists new skills in `emilkowalski/skills` and `mattpocock/skills`. It fast-forwards a clean checkout with `git pull --ff-only` and changes nothing else. Its definition is in `paseo/schedules.json` (see [Scheduled jobs](#scheduled-jobs)).
 From `emilkowalski/skills`, UI Craft and UI Audit include 17 of 23 skills, and the UI usage table above adapts `ask-emil`. `skills/ui-craft/NOTICE.md` lists the six skills that are not vendored and the reasons.
 
 ## Verification and limits
@@ -470,8 +504,9 @@ They do not prove a provider security boundary, model adherence, a live review, 
 | `skills/` | Shared skill collection |
 | `shared/AGENTS.md`, `shared/hosts/` | Startup guidance and Paseo instructions |
 | `shared/install.cjs` | Installation |
-| `setup-paseo.sh`, `shared/paseo-setup.cjs` | Paseo profile, System Prompt, and tool trust setup |
+| `setup-paseo.sh`, `shared/paseo-setup.cjs` | Paseo profile, System Prompt, tool trust, and schedule setup |
+| `paseo/schedules.json` | Toolkit Paseo schedules |
 | `paseo/tool-trust/` | Paseo tool trust plugin |
 | `shared/postgres/` | PostgreSQL helpers |
-| `shared/agent-heavy.pl`, `shared/agent-stop.pl` | Heavy-check limit and background process stop |
+| `shared/agent-heavy.pl`, `shared/agent-stop.pl`, `shared/agent-worktree-gc.cjs` | Heavy-check limit, background process stop, and worktree cleanup |
 | `docs/` | Sandbox, code review, Paseo profile, worktree, and acceptance guides |

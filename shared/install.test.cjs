@@ -22,7 +22,7 @@ function fixture(t, checkout = repo) {
 // A Git checkout copy: the installer reads the tracked skill list from Git.
 function checkout(f) {
   const directory = path.join(f.home, 'checkout')
-  for (const entry of ['skills', 'shared', 'paseo/tool-trust', 'docs/paseo-worktrees.md', 'docs/claude-sandbox.md', 'docs/code-review.md']) {
+  for (const entry of ['skills', 'shared', 'paseo/tool-trust', 'paseo/schedules.json', 'docs/paseo-worktrees.md', 'docs/claude-sandbox.md', 'docs/code-review.md']) {
     fs.cpSync(path.join(repo, entry), path.join(directory, entry), { recursive: true, filter: file => !['node_modules', '__pycache__', '.git'].includes(path.basename(file)) })
   }
   const git = (...args) => spawnSync('git', ['-C', directory, ...args], { encoding: 'utf8' })
@@ -171,7 +171,7 @@ test('permission-preserving install and repeat install preserve configuration, i
   assert.equal(fs.existsSync(path.join(repeat, '.local/share/agent-toolkit/resources')), false)
   assert.deepEqual(fs.readdirSync(path.join(f.home, '.local/share/agent-toolkit')).filter(name => name.startsWith('.install-')), [])
   for (const [file, content] of Object.entries(untouched)) assert.equal(fs.readFileSync(path.join(f.home, file), 'utf8'), content, file)
-  for (const command of ['pg-test', 'paseo-service', 'agent-heavy', 'agent-stop']) assert.ok(fs.statSync(path.join(f.home, '.local/bin', command)).mode & 0o111, command + ' must be executable')
+  for (const command of ['pg-test', 'paseo-service', 'agent-heavy', 'agent-stop', 'agent-worktree-gc']) assert.ok(fs.statSync(path.join(f.home, '.local/bin', command)).mode & 0o111, command + ' must be executable')
   assert.equal(fs.readFileSync(path.join(f.home, '.local/bin/pg-test'), 'utf8'), fs.readFileSync(path.join(repo, 'shared/postgres/pg-test.cjs'), 'utf8'))
   const pairing = spawnSync(process.execPath, [path.join(f.home, '.local/bin/paseo-service')], { encoding: 'utf8', env: { PATH: process.env.PATH } })
   assert.equal(pairing.status, 1)

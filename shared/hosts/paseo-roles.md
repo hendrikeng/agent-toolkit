@@ -35,6 +35,8 @@ Relay unresolved human decisions rather than inventing answers.
 Collect results and check evidence before integration.
 Verify the integrated result against the acceptance criteria.
 Preserve required results before archiving disposable agents and temporary editing workspaces.
+Archive each worker workspace and its worktree in the same turn that its PR merges or its batch is integrated. Keep only the workspaces that still have open work.
+After the branch of a native subagent worktree (`.claude/worktrees/*`) merges, remove that worktree with `git worktree remove`.
 Retain blocked, unresolved, active, handoff, and user-retained resources.
 
 ## Planner

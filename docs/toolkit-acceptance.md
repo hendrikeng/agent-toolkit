@@ -17,6 +17,7 @@ For each trial, record the host, account alias, model, effort, mode, features, a
 - [ ] A second `./setup-paseo.sh` with no changes writes nothing.
 - [ ] `list_profiles` shows the expected aliases, models, effort, modes, and explicit feature values.
 - [ ] If setup reports a partial save, inspect its backup before you try again.
+- [ ] `paseo schedule ls` shows "Daily worktree cleanup". Run it once with `paseo schedule run-once <id>`. Its report lists the removed worktrees and the candidates that need a decision.
 
 ## Fixture repository
 

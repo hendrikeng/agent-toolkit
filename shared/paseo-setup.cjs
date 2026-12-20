@@ -143,6 +143,64 @@ function installToolTrust({ paseoHome, resources }, run = native) {
   if (!Array.isArray(plugins) || !plugins.some(plugin => plugin.id === 'agent-toolkit-paseo-tool-trust' && plugin.status === 'running')) throw Error('Paseo tool trust did not reach running status. Inspect native plugin logs; no retry attempted.')
 }
 
+// Toolkit schedules. Setup owns a schedule by the ID in its schedule receipt. It adopts an unowned schedule by name only if
+// the schedule is identical, and it never overwrites a schedule that changed in Paseo since setup last saved it.
+const digest = paseoHome => createHash('sha256').update(paseoHome).digest('hex').slice(0, 16)
+const scheduleFields = s => ({ name: s.name, prompt: s.prompt, cron: s.cadence?.expression, timezone: s.cadence?.timezone, provider: s.target?.config?.provider, model: s.target?.config?.model, mode: s.target?.config?.modeId, archiveOnFinish: s.target?.config?.archiveOnFinish, cwd: s.target?.config?.cwd })
+
+function prepareSchedules({ definitions, live, owned, resources, repo }) {
+  return definitions.map(d => {
+    const want = { name: d.name, prompt: d.prompt.replaceAll('%TOOLKIT%', resources).replaceAll('%REPO%', repo), cron: d.cron, timezone: d.timezone, provider: d.provider, model: d.model, mode: d.mode, archiveOnFinish: d.archiveOnFinish, cwd: repo }
+    // The native update command has no thinking option, so thinking applies only when setup creates the schedule.
+    const step = { name: d.name, want, thinking: d.thinking }
+    const mine = owned[d.name] && live.find(s => s.id === owned[d.name].id)
+    if (owned[d.name] && !mine) return { ...step, action: 'preserve', reason: 'deleted in Paseo; remove its entry from the schedule receipt to create it again' }
+    if (mine) {
+      const have = scheduleFields(mine)
+      if (!isDeepStrictEqual(have, owned[d.name].applied)) return { ...step, action: 'preserve', id: mine.id, reason: 'changed in Paseo since the last setup' }
+      if (mine.status !== 'active') return { ...step, action: 'preserve', id: mine.id, reason: `${mine.status} in Paseo` }
+      return { ...step, action: isDeepStrictEqual(have, want) ? 'keep' : 'update', id: mine.id, current: mine }
+    }
+    const named = live.filter(s => s.name === d.name && s.status !== 'completed')
+    if (named.length > 1) return { ...step, action: 'preserve', reason: 'several schedules have this name' }
+    if (named.length) return isDeepStrictEqual(scheduleFields(named[0]), want) ? { ...step, action: 'adopt', id: named[0].id } : { ...step, action: 'preserve', id: named[0].id, reason: 'an unowned schedule with this name differs' }
+    return { ...step, action: 'create' }
+  })
+}
+
+function applySchedules({ paseoHome, dataRoot, steps }, run = native) {
+  const receiptPath = path.join(dataRoot, `paseo-schedules-${digest(paseoHome)}.json`)
+  const changing = steps.filter(step => ['create', 'update', 'adopt'].includes(step.action))
+  if (!changing.length) return { backup: null }
+  const receipt = fs.existsSync(receiptPath) ? json(receiptPath) : {}
+  fs.mkdirSync(path.join(dataRoot, 'backups'), { recursive: true, mode: 0o700 })
+  const backup = fs.mkdtempSync(path.join(dataRoot, 'backups/paseo-schedules-'))
+  if (fs.existsSync(receiptPath)) fs.copyFileSync(receiptPath, path.join(backup, 'receipt.json'))
+  for (const step of changing) if (step.current) fs.writeFileSync(path.join(backup, `${step.id}.json`), JSON.stringify(step.current, null, 2) + '\n', { mode: 0o600, flag: 'wx' })
+  const home = ['--home', paseoHome]
+  const flags = w => ['--cron', w.cron, '--timezone', w.timezone, '--mode', w.mode, '--cwd', w.cwd, w.archiveOnFinish ? '--archive-on-finish' : '--no-archive-on-finish', ...home]
+  try {
+    for (const step of changing) {
+      const w = step.want
+      let id = step.id
+      if (step.action === 'create') id = run(['schedule', 'create', w.prompt, '--name', w.name, '--provider', `${w.provider}/${w.model}`, '--thinking', step.thinking, ...flags(w)])?.id
+      if (typeof id !== 'string') throw Error(`Paseo returned no ID for the new schedule "${step.name}". Inspect \`paseo schedule ls\`.`)
+      // The user can edit a schedule in Paseo while setup waits for the confirmation.
+      if (step.action !== 'create' && !isDeepStrictEqual(scheduleFields(run(['schedule', 'inspect', id, ...home])), step.current ? scheduleFields(step.current) : w)) throw Error(`Schedule "${step.name}" (${id}) changed in Paseo during setup. Run setup again.`)
+      if (step.action === 'update') run(['schedule', 'update', id, '--name', w.name, '--prompt', w.prompt, '--provider', w.provider, '--model', w.model, ...flags(w)])
+      if (!isDeepStrictEqual(scheduleFields(run(['schedule', 'inspect', id, ...home])), w)) throw Error(`Paseo did not save the requested schedule "${step.name}" (${id}).`)
+      receipt[step.name] = { id, applied: w }
+    }
+    return { backup }
+  } catch (error) {
+    throw Error(`${error.message} Schedules can be partially saved. Inspect them and private backup ${backup}; no automatic rollback was attempted.`)
+  } finally {
+    const temporary = `${receiptPath}.${process.pid}.tmp`
+    fs.writeFileSync(temporary, JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600, flag: 'wx' })
+    fs.renameSync(temporary, receiptPath)
+  }
+}
+
 async function main() {
   if (process.argv.length !== 2 || !process.stdin.isTTY || !process.stdout.isTTY) throw Error('Run ./setup-paseo.sh without arguments from a trusted human terminal.')
   const paseoHome = path.resolve(process.env.PASEO_HOME ?? path.join(os.homedir(), '.paseo'))
@@ -179,14 +237,31 @@ async function main() {
     const trustChoice = (await terminal.question('Auto-approve allowlisted Paseo MCP tools for Codex/Claude (discovery, status, workspaces; Claude agent launches in safe modes)? Enables trusted, unsandboxed plugins on this daemon. Terminals, browser, prompts to other agents, shell, and other MCP approvals still prompt. [y/N]: ')).trim().toLowerCase()
     if (!['', 'y', 'n'].includes(trustChoice)) throw Error('Enter y or n for Paseo tool trust; no changes saved.')
     const trustTools = trustChoice === 'y'
+    const definitions = json(path.join(resources, 'paseo/schedules.json'))
+    const scheduleChoice = (await terminal.question(`Create or update the Toolkit Paseo schedules (${definitions.map(d => d.name).join(', ')})? Schedules that you changed in Paseo stay unchanged. [y/N]: `)).trim().toLowerCase()
+    if (!['', 'y', 'n'].includes(scheduleChoice)) throw Error('Enter y or n for the Toolkit schedules; no changes saved.')
+    let steps = []
+    if (scheduleChoice === 'y') {
+      const schedulesReceipt = path.join(dataRoot, `paseo-schedules-${digest(paseoHome)}.json`)
+      if (fs.existsSync(schedulesReceipt) && fs.lstatSync(schedulesReceipt).isSymbolicLink()) throw Error('Refusing a symlink schedule receipt.')
+      const owned = fs.existsSync(schedulesReceipt) ? json(schedulesReceipt) : {}
+      const listed = native(['schedule', 'ls', '--home', paseoHome])
+      if (!Array.isArray(listed)) throw Error('Unexpected schedule discovery response.')
+      const ids = new Set(Object.values(owned).map(entry => entry.id))
+      const live = listed.filter(s => ids.has(s.id) || definitions.some(d => d.name === s.name)).map(s => native(['schedule', 'inspect', s.id, '--home', paseoHome]))
+      steps = prepareSchedules({ definitions, live, owned, resources, repo: path.resolve(__dirname, '..') })
+    }
     const plan = prepareSetup({ config, presets, context, resources, previousPrompt, selections, providers, models, installContext })
     console.log(`Add: ${plan.added.join(', ') || 'none'}\nUpdate notes: ${plan.updated.join(', ') || 'none'}\nPreserve existing: ${plan.preserved.join(', ') || 'none'}\n${installContext ? 'Add/update only the owned, compact Paseo context in System Prompt.' : 'Leave the System Prompt unchanged.'}\n${trustTools ? 'Enable plugins and install Paseo MCP tool trust.' : 'Leave plugin trust unchanged.'} Provider modes and tool-injection settings stay unchanged.`)
+    if (steps.length) console.log('Schedules: ' + steps.map(step => `${step.action} "${step.name}"${step.reason ? ` (${step.reason})` : ''}`).join(', '))
     if ((await terminal.question(`Save these changes through the native Paseo CLI? [y/N]: `)).trim().toLowerCase() !== 'y') { console.log('Cancelled. No changes saved.'); return }
     const result = applySetup({ paseoHome, dataRoot, original, plan })
     if (trustTools) installToolTrust({ paseoHome, resources })
+    const schedules = applySchedules({ paseoHome, dataRoot, steps })
+    if (schedules.backup) console.log(`Saved the Toolkit schedules. Private backup: ${schedules.backup}`)
     console.log(`Added ${result.added.length} profiles. ${result.backup ? `Private backup: ${result.backup}` : 'Profiles already configured.'}\nStart fresh Paseo sessions and verify effective settings, features, and skill loading. Tool injection still needs your deliberate host selection.`)
   } finally { terminal.close() }
 }
 
-module.exports = { prepareSetup, applySetup, installToolTrust }
+module.exports = { prepareSetup, applySetup, installToolTrust, prepareSchedules, applySchedules }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })

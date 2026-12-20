@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
 const { spawnSync } = require('node:child_process')
-const { prepareSetup, applySetup, installToolTrust } = require('./paseo-setup.cjs')
+const { prepareSetup, applySetup, installToolTrust, prepareSchedules, applySchedules } = require('./paseo-setup.cjs')
 const presets = JSON.parse(fs.readFileSync(path.join(__dirname, 'hosts/paseo-profiles.json'), 'utf8'))
 
 test('tool trust uses the selected daemon, preserves an enabled switch, and requires a running plugin', () => {
@@ -236,6 +236,85 @@ test('prompt persistence followed by reload failure retains ownership for delibe
   assert.equal(recovered.prompt, config.daemon.appendSystemPrompt)
   config.daemon.appendSystemPrompt = config.daemon.appendSystemPrompt.replace(receipt.prompt, receipt.prompt.replace('\n', '\nHuman edit inside the owned block\n'))
   assert.throws(() => prepareSetup({ ...input(config), previousPrompt: receipt.prompt }), /reconciliation/)
+})
+
+// Substitutes the native schedule store. It maps the CLI flags to the fields that `paseo schedule inspect --json` returns.
+function scheduleStore() {
+  const schedules = new Map(), calls = []
+  const value = (args, flag) => args[args.indexOf(flag) + 1]
+  const run = args => {
+    calls.push(args)
+    assert.deepEqual(args.slice(-2), ['--home', '/selected/paseo'])
+    const [, action, first] = args
+    if (action === 'inspect') return structuredClone(schedules.get(first))
+    const s = action === 'create' ? { id: `s${schedules.size + 1}`, prompt: first, status: 'active', target: { type: 'new-agent', config: { thinkingOptionId: value(args, '--thinking') } } } : schedules.get(first)
+    if (action === 'update') s.prompt = value(args, '--prompt')
+    const [provider, model] = action === 'create' ? value(args, '--provider').split('/') : [value(args, '--provider'), value(args, '--model')]
+    Object.assign(s, { name: value(args, '--name'), cadence: { type: 'cron', expression: value(args, '--cron'), timezone: value(args, '--timezone') } })
+    Object.assign(s.target.config, { provider, model, modeId: value(args, '--mode'), cwd: value(args, '--cwd'), archiveOnFinish: args.includes('--archive-on-finish') })
+    schedules.set(s.id, s)
+    return s
+  }
+  return { schedules, calls, run, live: () => [...schedules.values()].map(s => structuredClone(s)) }
+}
+
+test('schedules: setup creates missing ones, updates its own unchanged ones with a backup, and repeats without writes', t => {
+  const f = fixture(t), store = scheduleStore(), definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '../paseo/schedules.json'), 'utf8'))
+  const receipt = () => JSON.parse(fs.readFileSync(path.join(f.dataRoot, fs.readdirSync(f.dataRoot).find(n => n.startsWith('paseo-schedules-')))))
+  const plan = (defs = definitions) => prepareSchedules({ definitions: defs, live: store.live(), owned: fs.existsSync(f.dataRoot) ? receipt() : {}, resources: '/installed', repo: '/checkout' })
+  const apply = steps => applySchedules({ paseoHome: '/selected/paseo', dataRoot: f.dataRoot, steps }, store.run)
+  const created = plan()
+  assert.deepEqual(created.map(step => step.action), ['create', 'create'])
+  apply(created)
+  const cleanup = [...store.schedules.values()].find(s => s.name === 'Daily worktree cleanup')
+  assert.deepEqual([cleanup.cadence, cleanup.target.config], [{ type: 'cron', expression: '30 7 * * *', timezone: 'Europe/Berlin' }, { thinkingOptionId: 'medium', provider: 'claude', model: 'claude-opus-5-5', modeId: 'auto', cwd: '/checkout', archiveOnFinish: true }])
+  assert.match(cleanup.prompt, /^Role: Adviser \(Toolkit role, see \/installed\/shared\/hosts\/paseo-roles\.md\)/)
+  assert.match(cleanup.prompt, /agent-worktree-gc --apply/)
+  assert.ok(![...store.schedules.values()].some(s => s.prompt.includes('%')), 'placeholders are replaced')
+  assert.equal(receipt()['Daily worktree cleanup'].id, cleanup.id)
+  const calls = store.calls.length
+  const repeat = plan()
+  assert.deepEqual(repeat.map(step => step.action), ['keep', 'keep'])
+  assert.equal(apply(repeat).backup, null)
+  assert.equal(store.calls.length, calls)
+  const changed = definitions.map(d => d.name === 'Daily worktree cleanup' ? { ...d, cron: '0 6 * * *', prompt: d.prompt + '\nNew line.' } : d)
+  const update = plan(changed)
+  assert.deepEqual(update.map(step => step.action), ['keep', 'update'])
+  // An edit in Paseo after the plan, while setup waits for the confirmation, stops the update.
+  const edited = store.schedules.get(cleanup.id)
+  edited.prompt += '\nEdit during setup.'
+  assert.throws(() => apply(update), /changed in Paseo during setup/)
+  assert.ok(edited.prompt.endsWith('\nEdit during setup.'))
+  edited.prompt = edited.prompt.replace('\nEdit during setup.', '')
+  const { backup } = apply(update)
+  assert.equal(JSON.parse(fs.readFileSync(path.join(backup, `${cleanup.id}.json`), 'utf8')).cadence.expression, '30 7 * * *')
+  assert.equal(store.schedules.get(cleanup.id).cadence.expression, '0 6 * * *')
+  assert.ok(store.schedules.get(cleanup.id).prompt.endsWith('\nNew line.'))
+  assert.equal(store.schedules.size, 2)
+})
+
+test('schedules: an owned schedule that the user renamed or edited, and an unowned or ambiguous one, stay unchanged', t => {
+  const f = fixture(t), store = scheduleStore(), definitions = JSON.parse(fs.readFileSync(path.join(__dirname, '../paseo/schedules.json'), 'utf8'))
+  const input = { definitions, resources: '/installed', repo: '/checkout' }
+  applySchedules({ paseoHome: '/selected/paseo', dataRoot: f.dataRoot, steps: prepareSchedules({ ...input, live: [], owned: {} }) }, store.run)
+  const owned = JSON.parse(fs.readFileSync(path.join(f.dataRoot, fs.readdirSync(f.dataRoot).find(n => n.startsWith('paseo-schedules-')))))
+  const [weekly, daily] = store.live()
+  weekly.name = 'My upstream check'
+  daily.prompt += '\nUser edit.'
+  const newer = definitions.map(d => ({ ...d, cron: '0 5 * * *' }))
+  const edited = prepareSchedules({ ...input, definitions: newer, live: [weekly, daily], owned })
+  assert.deepEqual(edited.map(step => [step.action, step.reason]), [['preserve', 'changed in Paseo since the last setup'], ['preserve', 'changed in Paseo since the last setup']])
+  // Without a receipt, a schedule with the same name is adopted only if it is identical.
+  const [same, other] = store.live()
+  other.prompt = 'Human prompt'
+  assert.deepEqual(prepareSchedules({ ...input, live: [same, other], owned: {} }).map(step => [step.action, step.id]), [['adopt', same.id], ['preserve', other.id]])
+  assert.equal(prepareSchedules({ ...input, live: [same, { ...same, id: 'copy' }], owned: {} })[0].reason, 'several schedules have this name')
+  // A paused schedule stays paused and unchanged.
+  const paused = store.live().map(s => ({ ...s, status: 'paused' }))
+  assert.deepEqual(prepareSchedules({ ...input, definitions: newer, live: paused, owned }).map(step => step.reason), ['paused in Paseo', 'paused in Paseo'])
+  // A schedule that the user deleted in Paseo is not created again.
+  assert.deepEqual(prepareSchedules({ ...input, live: [], owned }).map(step => step.action), ['preserve', 'preserve'])
+  assert.equal(applySchedules({ paseoHome: '/selected/paseo', dataRoot: f.dataRoot, steps: edited }, () => assert.fail('Preserved schedules must not be saved')).backup, null)
 })
 
 test('the entry point rejects noninteractive execution before using any native host controls', () => {

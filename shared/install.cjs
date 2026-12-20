@@ -181,7 +181,7 @@ function planInstall(options) {
     link(path.join(home, '.agents/skills', name), path.join(resources, 'skills', name))
     link(path.join(claudeDir, 'skills', name), path.join(resources, 'skills', name))
   }
-  for (const [command, filename] of [['pg-test', 'shared/postgres/pg-test.cjs'], ['paseo-service', 'shared/paseo-service.cjs'], ['agent-heavy', 'shared/agent-heavy.pl'], ['agent-stop', 'shared/agent-stop.pl']]) {
+  for (const [command, filename] of [['pg-test', 'shared/postgres/pg-test.cjs'], ['paseo-service', 'shared/paseo-service.cjs'], ['agent-heavy', 'shared/agent-heavy.pl'], ['agent-stop', 'shared/agent-stop.pl'], ['agent-worktree-gc', 'shared/agent-worktree-gc.cjs']]) {
     link(path.join(home, '.local/bin', command), path.join(resources, filename))
   }
   if (process.platform === 'darwin') for (const command of ['agent-awake', 'agent-sleep', 'paseo-awake', 'paseo-sleep', 'agent-display-off']) {
@@ -238,7 +238,7 @@ function install(plan) {
       copy(path.join(repo, directory), path.join(stage, directory))
     }
     fs.copyFileSync(path.join(repo, 'shared/AGENTS.md'), path.join(stage, 'shared/AGENTS.md'))
-    for (const file of ['shared/paseo-service.cjs', 'shared/agent-heavy.pl', 'shared/agent-stop.pl']) fs.copyFileSync(path.join(repo, file), path.join(stage, file))
+    for (const file of ['shared/paseo-service.cjs', 'shared/agent-heavy.pl', 'shared/agent-stop.pl', 'shared/agent-worktree-gc.cjs', 'paseo/schedules.json']) fs.copyFileSync(path.join(repo, file), path.join(stage, file))
     fs.mkdirSync(path.join(stage, 'docs'), { recursive: true })
     for (const file of ['docs/paseo-worktrees.md', 'docs/claude-sandbox.md', 'docs/code-review.md', 'shared/sandbox-probe.sh', 'shared/local-config.sh']) fs.copyFileSync(path.join(repo, file), path.join(stage, file))
     treeHash(stage) // Reject source symlinks before changing an installed resource.
