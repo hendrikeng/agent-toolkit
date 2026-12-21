@@ -29,6 +29,9 @@ function native(args) {
   catch (error) { throw Error(`Paseo command failed (${error.code ?? error.status ?? 'invalid JSON'}). Stop and inspect the selected daemon; no retry or permission bypass was attempted.`) }
 }
 
+// Earlier preset models. Setup moves an unchanged Toolkit profile from these to the current preset model.
+const previousModels = { 'claude-opus-5-6': ['claude-opus-5-5'] }
+
 function prepareSetup({ config, presets, context, resources, previousPrompt, selections, providers, models, installContext = false }) {
   const profiles = config.daemon?.agentProfiles ?? []
   if (!Array.isArray(profiles) || profiles.some(p => !p || typeof p.id !== 'string' || typeof p.name !== 'string')) throw Error('Invalid existing profile list.')
@@ -38,10 +41,12 @@ function prepareSetup({ config, presets, context, resources, previousPrompt, sel
     const matches = profiles.filter(p => p.name === preset.name)
     if (matches.length > 1) throw Error(`Ambiguous profile name: ${preset.name}`)
     if (matches.length) {
-      // Notes are Toolkit text. Refresh them only when the model and effort still match the preset; other changes stay human choices.
+      // Notes and the model are Toolkit text. Refresh them only when the model is this or an earlier preset model and the effort matches. Move a model only when the provider lists the new one. Other changes stay human choices.
       const existing = matches[0]
-      if (existing.model === preset.model && existing.thinkingOptionId === preset.thinkingOptionId && existing.notes !== preset.notes) {
-        next[next.indexOf(existing)] = { ...existing, notes: preset.notes }
+      const available = models[existing.provider]?.find(m => m.id === preset.model)?.thinkingOptionIds?.includes(preset.thinkingOptionId)
+      const owned = existing.model === preset.model || (available && previousModels[preset.model]?.includes(existing.model))
+      if (owned && existing.thinkingOptionId === preset.thinkingOptionId && (existing.model !== preset.model || existing.notes !== preset.notes)) {
+        next[next.indexOf(existing)] = { ...existing, model: preset.model, notes: preset.notes }
         updated.push(preset.name)
       } else preserved.push(preset.name)
       continue
@@ -252,7 +257,7 @@ async function main() {
       steps = prepareSchedules({ definitions, live, owned, resources, repo: path.resolve(__dirname, '..') })
     }
     const plan = prepareSetup({ config, presets, context, resources, previousPrompt, selections, providers, models, installContext })
-    console.log(`Add: ${plan.added.join(', ') || 'none'}\nUpdate notes: ${plan.updated.join(', ') || 'none'}\nPreserve existing: ${plan.preserved.join(', ') || 'none'}\n${installContext ? 'Add/update only the owned, compact Paseo context in System Prompt.' : 'Leave the System Prompt unchanged.'}\n${trustTools ? 'Enable plugins and install Paseo MCP tool trust.' : 'Leave plugin trust unchanged.'} Provider modes and tool-injection settings stay unchanged.`)
+    console.log(`Add: ${plan.added.join(', ') || 'none'}\nUpdate notes or model: ${plan.updated.join(', ') || 'none'}\nPreserve existing: ${plan.preserved.join(', ') || 'none'}\n${installContext ? 'Add/update only the owned, compact Paseo context in System Prompt.' : 'Leave the System Prompt unchanged.'}\n${trustTools ? 'Enable plugins and install Paseo MCP tool trust.' : 'Leave plugin trust unchanged.'} Provider modes and tool-injection settings stay unchanged.`)
     if (steps.length) console.log('Schedules: ' + steps.map(step => `${step.action} "${step.name}"${step.reason ? ` (${step.reason})` : ''}`).join(', '))
     if ((await terminal.question(`Save these changes through the native Paseo CLI? [y/N]: `)).trim().toLowerCase() !== 'y') { console.log('Cancelled. No changes saved.'); return }
     const result = applySetup({ paseoHome, dataRoot, original, plan })

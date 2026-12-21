@@ -55,7 +55,7 @@ function input(config = {}) {
     ],
     models: {
       'codex-work': [{ id: 'gpt-6.1-sol', thinkingOptionIds: ['medium', 'high'] }, { id: 'gpt-6-astra', thinkingOptionIds: ['medium', 'high'] }],
-      'claude-work': [{ id: 'claude-opus-5-5', thinkingOptionIds: ['medium', 'high'] }, { id: 'claude-fable-5-2', thinkingOptionIds: ['medium', 'high'] }],
+      'claude-work': [{ id: 'claude-opus-5-6', thinkingOptionIds: ['medium', 'high'] }, { id: 'claude-fable-5-2', thinkingOptionIds: ['medium', 'high'] }],
     },
   }
 }
@@ -139,16 +139,23 @@ test('setup fills the catalog, preserves existing choices, backs up original byt
   assert.deepEqual(repeat.profiles[0], existing)
 })
 
-test('setup refreshes Toolkit notes only on a profile whose model and effort still match the preset', () => {
+test('setup refreshes Toolkit notes and earlier preset models only on a profile whose effort still matches the preset', () => {
   const worker = presets.find(p => p.name === 'Toolkit Med - Claude Worker')
   const stale = { ...worker, id: 'w', provider: 'claude-work', modeId: 'auto', notes: 'Old notes' }
   const changed = { ...presets.find(p => p.name === 'Toolkit Med - Claude Adviser'), id: 'a', provider: 'claude-work', modeId: 'auto', thinkingOptionId: 'high', notes: 'Old notes' }
+  const orchestrator = presets.find(p => p.name === 'Toolkit Med - Claude Orchestrator')
+  const earlier = { ...orchestrator, id: 'o', provider: 'claude-work', modeId: 'auto', model: 'claude-opus-5-5', notes: 'Old notes' }
   const config = configuration()
-  config.daemon.agentProfiles = [stale, changed]
+  config.daemon.agentProfiles = [stale, changed, earlier]
   const plan = prepareSetup({ ...input(config), installContext: false })
-  assert.deepEqual(plan.updated, ['Toolkit Med - Claude Worker'])
+  assert.deepEqual(plan.updated, ['Toolkit Med - Claude Orchestrator', 'Toolkit Med - Claude Worker'])
   assert.deepEqual(plan.profiles[0], { ...stale, notes: worker.notes })
   assert.deepEqual(plan.profiles[1], changed)
+  assert.deepEqual(plan.profiles[2], { ...earlier, model: orchestrator.model, notes: orchestrator.notes })
+  const unlisted = input(config)
+  unlisted.selections = { codex: unlisted.selections.codex }
+  unlisted.models = { ...unlisted.models, 'claude-work': unlisted.models['claude-work'].filter(m => m.id !== orchestrator.model) }
+  assert.deepEqual(prepareSetup({ ...unlisted, installContext: false }).profiles[2], earlier)
 })
 
 test('unsupported choices and ambiguous ownership refuse before mutation; an omitted family is skipped', () => {
@@ -267,7 +274,7 @@ test('schedules: setup creates missing ones, updates its own unchanged ones with
   assert.deepEqual(created.map(step => step.action), ['create', 'create'])
   apply(created)
   const cleanup = [...store.schedules.values()].find(s => s.name === 'Daily worktree cleanup')
-  assert.deepEqual([cleanup.cadence, cleanup.target.config], [{ type: 'cron', expression: '30 7 * * *', timezone: 'Europe/Berlin' }, { thinkingOptionId: 'medium', provider: 'claude', model: 'claude-opus-5-5', modeId: 'auto', cwd: '/checkout', archiveOnFinish: true }])
+  assert.deepEqual([cleanup.cadence, cleanup.target.config], [{ type: 'cron', expression: '30 7 * * *', timezone: 'Europe/Berlin' }, { thinkingOptionId: 'medium', provider: 'claude', model: 'claude-opus-5-6', modeId: 'auto', cwd: '/checkout', archiveOnFinish: true }])
   assert.match(cleanup.prompt, /^Role: Adviser \(Toolkit role, see \/installed\/shared\/hosts\/paseo-roles\.md\)/)
   assert.match(cleanup.prompt, /agent-worktree-gc --apply/)
   assert.ok(![...store.schedules.values()].some(s => s.prompt.includes('%')), 'placeholders are replaced')

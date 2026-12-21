@@ -10,16 +10,16 @@ The values come from [paseo-profiles.json](../shared/hosts/paseo-profiles.json).
 | Profile | Model | Effort | Mode | When to use |
 |---|---|---|---|---|
 | Toolkit Med - Codex Orchestrator | `gpt-6.1-sol` | Medium | `auto-review` | Default primary session |
-| Toolkit Med - Claude Orchestrator | `claude-opus-5-5` | Medium | `auto` | Default primary session |
+| Toolkit Med - Claude Orchestrator | `claude-opus-5-6` | Medium | `auto` | Default primary session |
 | Toolkit High - Codex Orchestrator | `gpt-6.1-sol` | High | `auto-review` | Primary session for hard work: migrations, concurrency, security, difficult integration |
 | Toolkit High - Codex Planner | `gpt-6.1-sol` | High | `auto-review`, `plan_mode: true` | Plan substantial work before implementation |
 | Toolkit High - Claude Fable Planner | `claude-fable-5-2` | High | `plan` | Plan substantial work before implementation |
 | Toolkit Med - Codex Worker | `gpt-6.1-sol` | Medium | `auto-review` | Bounded implementation and checks |
-| Toolkit Med - Claude Worker | `claude-opus-5-5` | Medium | `auto` | Bounded implementation and checks |
+| Toolkit Med - Claude Worker | `claude-opus-5-6` | Medium | `auto` | Bounded implementation and checks |
 | Toolkit Med - Codex UI Worker | `gpt-6.1-sol` | Medium | `auto-review` | Frontend, accessibility, and browser checks |
-| Toolkit Med - Claude UI Worker | `claude-opus-5-5` | Medium | `auto` | Frontend, accessibility, and browser checks |
+| Toolkit Med - Claude UI Worker | `claude-opus-5-6` | Medium | `auto` | Frontend, accessibility, and browser checks |
 | Toolkit Med - Codex Adviser | `gpt-6.1-sol` | Medium | `auto-review` | Second opinion on a bounded question, no edits |
-| Toolkit Med - Claude Adviser | `claude-opus-5-5` | Medium | `auto` | Second opinion on a bounded question, no edits |
+| Toolkit Med - Claude Adviser | `claude-opus-5-6` | Medium | `auto` | Second opinion on a bounded question, no edits |
 | Toolkit High - Claude Fable Adviser | `claude-fable-5-2` | High | `auto` | Hard decisions that the Opus Orchestrator consults |
 
 Codex profiles set `plan_mode: false` unless the table says otherwise. Claude profiles set `fast_mode: false`.
@@ -45,6 +45,8 @@ If the editor shows Off but does not save an explicit `false`, toggle the value 
 `./update.sh` refreshes installed skills and guidance. It does not change saved profiles.
 To add new profiles, run `./setup-paseo.sh` again. For a profile-only update, decline the context refresh and enter `n` for tool trust.
 Keep the profile editor idle during setup.
+Setup also moves an unchanged Toolkit profile from an earlier preset model to the current one, for example from `claude-opus-5-5` to `claude-opus-5-6`. It keeps a profile with another model or effort as it is.
+Update Paseo first, so that its model list has the new model.
 To change an existing profile, use the native Paseo editor.
 Start fresh sessions after an update. Resumed sessions keep their old settings.
 
@@ -59,7 +61,7 @@ Start fresh sessions after an update. Resumed sessions keep their old settings.
 
 ## Fable
 
-The Claude Planner and the High Adviser use Fable 5.2. All other Claude profiles, including the Orchestrator, use Opus 5.5.
+The Claude Planner and the High Adviser use Fable 5.2. All other Claude profiles, including the Orchestrator, use Opus 5.6.
 At API prices, Fable costs two times more per token than Opus. Cache reads cost the same.
 This follows Anthropic's advisor strategy: a less expensive model does the work, and a stronger model gives guidance at decision points.
 The Opus Orchestrator consults the Fable Adviser for hard decisions instead of running Fable for the whole session.

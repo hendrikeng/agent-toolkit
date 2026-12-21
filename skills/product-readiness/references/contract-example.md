@@ -84,7 +84,7 @@ Alternatives: <Competitor A>, <Competitor B>, <Competitor C>, <the manual way>. 
 
 ## 8. Workers and budget
 
-- Workers and advisers: <one model only, for example Claude Opus 5.5 at medium effort>. No other model without approval.
+- Workers and advisers: <one model only, for example Claude Opus 5.6 at medium effort>. No other model without approval.
 - Worktrees: each worker has its own worktree. <Authorized by name on date, if the project rules require an instruction.>
 - Budget: 3 batches, 3 parallel workers, <end date>.
 - Heartbeat: none.
