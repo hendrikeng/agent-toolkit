@@ -57,6 +57,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 
 [k6](https://grafana.com/docs/k6/latest/) is an open-source load tool. It is optional. Without it, `/api-audit` reads the code and reports findings without speed numbers.
 To measure, install it once with `brew install k6`. The Toolkit installer and the agents do not install it. The skill writes the k6 script, sends load only to `127.0.0.1`, and turns off the usage report of k6.
+On request, it also finds the load at which the API breaks and records a CPU profile. The results compare versions on your computer. They do not show the capacity of production.
 
 ### UI skills: when to use what
 
@@ -158,7 +159,7 @@ The [Paseo worktree guide](docs/paseo-worktrees.md) covers project setup, cross-
 
 After installation, run `./setup-paseo.sh` on the daemon machine with the intended local `PASEO_HOME`.
 
-It adds up to six missing presets for each provider family. Select an account alias and a permission mode, or enter `-` to skip a family. Customized profiles stay unchanged, and private backups protect recovery.
+It adds up to six missing presets for each provider family. Select an account alias and a permission mode, or enter `-` to skip a family. Customized profiles stay unchanged, and private backups protect recovery. If a Toolkit profile still has an earlier preset model and the preset effort, setup moves it to the current model.
 It also offers:
 
 - A default-off System Prompt context (`daemon.appendSystemPrompt`). It points to the [role guidance](shared/hosts/paseo-roles.md) and makes primary sessions Orchestrator by default. Without it, name the role in the first prompt.
