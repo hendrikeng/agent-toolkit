@@ -25,3 +25,22 @@ For these findings, write the concrete case as steps in order: who does what, an
 
 If a fix changes stored data, a schema, or a public interface, say so in the Fix part.
 Name what must be migrated and what breaks for existing callers or old data.
+
+## Dead code
+
+- If the project has a dead code check, for example Knip or Vulture, run it without its fix option. Do not download or add a tool. If the project has no check, say under `Not checked:` that the list is not complete.
+- A search result or a tool result is a candidate, not a finding. Search the whole repository for each candidate, also when the audit has a smaller scope. Include raw SQL, scripts, configuration, framework files, and peer dependencies. Read the Git history.
+- For dead code, the concrete case is the proof: the searches that you ran, and that they found no use.
+- Never call these dead only because a search finds no use:
+  - A public interface: a package export, an API route, a command, or a webhook
+  - Code that runs rarely, for example a job or a year-end step
+  - A database table or column, a migration, or code that reads old stored data
+  - A rule for tax, filing, period locks, permissions, or the audit trail
+  - Code that the program finds by name, for example in a registry or in the database
+  - Code behind a flag or a setting
+  - New code that can be unfinished work
+- List these under `Ask the user:`, one line each, after the findings. Say if a missing connection can be the real problem.
+- Report code that only tests call together with those tests.
+- If only the `export` is unnecessary, give the count, not a finding.
+- Put dead code that one commit can delete into one finding, and list its paths.
+- In the Fix part, say: delete one finding in one commit, then run the tests and the build.

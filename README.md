@@ -31,7 +31,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | Command | Use when |
 |---|---|
 | `/ponytail-review` | You want a quality review of one change, commit, or PR |
-| `/ponytail-audit` | You want a health check of the whole repository: every few months, or before a big refactor. It reports findings and changes nothing. |
+| `/ponytail-audit` | You want a health check of the whole repository: every few months, or before a big refactor. It also looks for dead code. It reports findings and changes nothing. |
 | `/ponytail-debt` | You want a list of the `shortcut:` and older `ponytail:` markers that the code still has |
 | `/security-audit` | Before a launch, or after changes to authentication, payment, or permissions. Also for a security review of one change, or a first threat model file. A full audit starts one reader process for each unit of about 12 files, so agree on the scope and the number of agents first. |
 | `/ui-audit [mode] <target>` | You want a ranked list of UI problems on a screen. Modes: `all` (default), `data`, `motion`, `mobile`, `a11y`, `text`, `visual`. |

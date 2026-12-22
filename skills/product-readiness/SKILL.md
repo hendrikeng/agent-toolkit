@@ -162,7 +162,7 @@ Class A: the plan names it, and the user starts it in their own message. Class B
 
 | Skill or tool | Class | When |
 |---|---|---|
-| `ponytail-audit` | B | Proposed at takeover when no report is newer than three months. Scope: the journey code. |
+| `ponytail-audit` | B | Proposed at takeover when no report is newer than three months. Scope: the journey code. Approved deletions go into the first batch. |
 | `ponytail-review` | C | The native review covers batches |
 | `security-audit` | A | Always proposed before real users, with scope and budget. Never inside the `drive` loop. |
 | `/security-review`, `/code-review ultra` | A | Started by the user only |
@@ -172,7 +172,7 @@ Class A: the plan names it, and the user starts it in their own message. Class B
 | `api-audit` | B | The slowest request of a step that misses its budget is slow in the server, or the load test (D2) fails. Scope: the requests of that step. It measures only if k6 is installed. If k6 is missing, put `brew install k6` under `Decisions for you:`. |
 | `database-audit` | B | `api-audit` or a trace shows that the time goes into SQL. It needs its own approval. |
 | `web-speed-audit` | B | A journey page misses F1 in the lab, or a step misses its budget and no request is slow in the server. Scope: the pages of that step. |
-| `test-audit` | auto | Its prune workflow is class A |
+| `test-audit` | auto | Its prune workflow is class A. The plan names it as the last item, to start after `Ready`. Scope: the tests of the journey code. |
 | `diagnosing-bugs` | B | After a first fix failed |
 | `grill-me` | A | Product decisions stay open after one round of questions |
 | `react-doctor` | B | React and Next.js only. One full scan at the start of `drive`. Never on Vue. The first run downloads the pinned package. |
