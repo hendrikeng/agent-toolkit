@@ -45,10 +45,12 @@ A review takes about 1-4 minutes. Run it in the background or with a long timeou
 Before a push, scan the outgoing commits for secrets:
 
 ```sh
-trufflehog git file://. --since-commit <upstream> --no-verification --no-update --fail
+trufflehog git file://. --since-commit "$(git rev-parse <upstream>)" --no-verification --no-update --fail
 ```
 
 Use the upstream branch, for example `origin/main`, as `<upstream>`. If the branch has no upstream, use the merge base with the default branch. If `trufflehog` is not installed, report that and continue.
+
+Always pass the commit ID from `git rev-parse`, not the branch name. `trufflehog` scans a clone, and in that clone `origin/main` is your local `main`. With the name, the scan skips the outgoing commits and still exits with code 0. Run the scan before the push. If `chunks` in the output is 0, the scan covered nothing.
 
 Always keep `--no-verification`. Without it, trufflehog sends each found credential to its provider API to test it. `--no-update` stops the update check. `--fail` exits with code 183 when it finds results. Report hits, but never repeat secret values.
 
