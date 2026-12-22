@@ -23,7 +23,7 @@ A journey is one task that a user does from start to end, for example "sign up a
 4. A comparison with the alternatives on the same journeys.
 5. One ranked gap list. Each gap goes to a worker batch, a specialist skill, or a user decision.
 
-It does not judge code quality, vulnerabilities, UI craft, API speed, query speed, test quality, or bug causes. The routing table names the skill for each.
+It does not judge code quality, vulnerabilities, UI craft, page speed, API speed, query speed, test quality, or bug causes. The routing table names the skill for each.
 
 Run this skill in the repository that owns the readiness file.
 
@@ -69,7 +69,7 @@ Follow the plan system and the worktree rules of the project, for example `docs/
 
 This skill never starts an explicit-request skill by itself. `assess` proposes each audit with its scope, its trigger, its maximum number of runs, and its cost. The approval of the user at the plan gate is the explicit request. The readiness file records each approval with its date, scope, and number of runs. Without a number, an approval covers one run.
 
-These skills have `disable-model-invocation: true`, so the skill tool does not list them. To run an approved skill, the Orchestrator names it and reads its `SKILL.md` in the sibling directory of this skill in full, then follows it. A worker that runs it gets the approval in its brief. The safety rules of that skill stay in force: `ui-audit` uses demo data on a local or test environment, `database-audit` uses a disposable database with synthetic data, and `api-audit` sends load only to a local copy with stubs for outside services. When that skill says to wait for the user to choose fixes, the Orchestrator chooses only the fixes that are technical calls inside the journey scope. Each audit proposal states this. Rule changes, product choices, and each item on the propose list go to the user.
+These skills have `disable-model-invocation: true`, so the skill tool does not list them. To run an approved skill, the Orchestrator names it and reads its `SKILL.md` in the sibling directory of this skill in full, then follows it. A worker that runs it gets the approval in its brief. The safety rules of that skill stay in force: `ui-audit` uses demo data on a local or test environment, `database-audit` uses a disposable database with synthetic data, and `api-audit` sends load only to a local copy with stubs for outside services. `web-speed-audit` measures only a local production build. When that skill says to wait for the user to choose fixes, the Orchestrator chooses only the fixes that are technical calls inside the journey scope. Each audit proposal states this. Rule changes, product choices, and each item on the propose list go to the user.
 
 ## The contract
 
@@ -171,6 +171,7 @@ Class A: the plan names it, and the user starts it in their own message. Class B
 | Storybook | propose | If the project has Storybook, UI Workers follow the Storybook guidance of the project. If the project has many shared components and no Storybook, put it under `Decisions for you:`. Never add it without approval. |
 | `api-audit` | B | The slowest request of a step that misses its budget is slow in the server, or the load test (D2) fails. Scope: the requests of that step. It measures only if k6 is installed. If k6 is missing, put `brew install k6` under `Decisions for you:`. |
 | `database-audit` | B | `api-audit` or a trace shows that the time goes into SQL. It needs its own approval. |
+| `web-speed-audit` | B | A journey page misses F1 in the lab, or a step misses its budget and no request is slow in the server. Scope: the pages of that step. |
 | `test-audit` | auto | Its prune workflow is class A |
 | `diagnosing-bugs` | B | After a first fix failed |
 | `grill-me` | A | Product decisions stay open after one round of questions |

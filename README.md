@@ -39,6 +39,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
 | `/database-audit` | You suspect slow queries or want an index and query review of a SQL database. Findings only. It measures only on a disposable test database after you agree. |
 | `/api-audit [endpoint or flow]` | An API is slow, or you want to know what breaks under load. It follows each hot request from entry to response. Findings only. It measures only on a local copy after you agree, and only if [k6](#api-audit-and-k6) is installed. |
+| `/web-speed-audit [page or flow]` | A page loads or reacts slowly. It measures a local production build with the Playwright of the project and reports findings. Fixes start only after you choose them, and they keep the look of the page. |
 | `/react-doctor` | You want a deterministic scan of a React or Next.js project, for example `/react-doctor changed` |
 | `/product-readiness [assess\|drive]` | You take a project to real users. `assess` reports the journeys, a launch checklist, and a ranked plan, and changes no code. `drive` executes the approved plan in batches. |
 
@@ -49,6 +50,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 - Before real users: run `/product-readiness assess`. It names which audits to run.
 - Before a launch: run `/security-audit`.
 - Before a release: run `/ui-audit` on the changed screens.
+- A slow page: run `/web-speed-audit` first. If a request of the page is slow in the server, its report names `/api-audit`.
 - A slow request: run `/api-audit` first. Run `/database-audit` if the report says that the time goes into SQL.
 
 ### API Audit and k6
@@ -477,11 +479,11 @@ A crash or an existing lock needs manual inspection.
 | Postgres | Toolkit-owned skill. Its 12 reference files come from [`supabase/agent-skills`](https://github.com/supabase/agent-skills) `supabase-postgres-best-practices` at revision `c9be0e931b7930f7d02126d04774d904c381e7d7`, MIT, automatic for PostgreSQL schema, migration, and SQL work. Local changes are in `skills/postgres/NOTICE.md`. |
 | Storybook, Playwright | Not vendored. The agent reads the guidance that the installed package ships: `storybook skills` and `playwright-core/lib/tools/skills`. |
 | UI text rules, Database Audit, Ponytail Audit additions | Ideas from prompts by Kitze on [spellbook.to](https://spellbook.to), restated in Toolkit words. Not vendored and not tracked. |
-| API Audit | Toolkit-owned. The idea comes from a shared prompt, "Make this API as fast as it can honestly go". The load method follows the [k6 documentation](https://grafana.com/docs/k6/latest/). Not vendored and not tracked. |
+| API Audit, Web Speed Audit, UI test patterns in Test Audit | Toolkit-owned. The ideas come from shared prompts, for example "Make this API as fast as it can honestly go", and are restated in Toolkit words. The load method follows the [k6 documentation](https://grafana.com/docs/k6/latest/). Not vendored and not tracked. |
 | uv and Ruff rules in Python | Facts from [`astral-sh/agent-plugins`](https://github.com/astral-sh/agent-plugins) at revision `5909ea5a409ca1c5cd089c5129fcd0c3467cf67f`, Apache-2.0 or MIT, restated in Toolkit words. Not vendored and not tracked. |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
-Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills and files (`python`, `database-audit`, `api-audit`, `product-readiness`, `ponytail-audit/toolkit-additions.md`, and `test-audit/toolkit-additions.md`) have no upstream. The `postgres` skill is Toolkit-owned too, but its reference files have an upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
+Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills and files (`python`, `database-audit`, `api-audit`, `web-speed-audit`, `product-readiness`, `ponytail-audit/toolkit-additions.md`, and `test-audit/toolkit-additions.md`) have no upstream. The `postgres` skill is Toolkit-owned too, but its reference files have an upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
 
 ### Upstream check
 
