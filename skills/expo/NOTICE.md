@@ -1,7 +1,7 @@
 # Attribution
 
-Vendored from [`expo/skills`](https://github.com/expo/skills), plugin `expo` version 1.17.8,
-at revision `d7589dd9875ad491421babcd1cc530a330cee9d4` on 2026-12-10.
+Vendored from [`expo/skills`](https://github.com/expo/skills), plugin `expo` version 1.17.11,
+at revision `759923e0f388dbdab41d014a47fbf87a74bf6621` on 2026-12-22.
 
 The upstream skills are MIT licensed. See `LICENSE` in this directory.
 

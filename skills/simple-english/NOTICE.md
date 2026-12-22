@@ -1,19 +1,25 @@
 # Attribution
 
 Vendored from [`AminBlg/SimpleEnglish`](https://github.com/AminBlg/SimpleEnglish),
-skill `simple-english` version 2.1.2, at revision
-`300432a9e4c473229a7049ab61b8ca2522d9214c`.
+skill `simple-english` version 3.0.2, at revision
+`01c43f690f33631d788e0af3055c1c07d5974128`.
 
-The previous Toolkit copy was version 1.2.0, at revision
+The previous Toolkit copies were version 2.1.2, at revision
+`300432a9e4c473229a7049ab61b8ca2522d9214c`, and version 1.2.0, at revision
 `59bf6702197a5aadc96d197ea17f290d8d50dcd3`.
 
 The upstream skill is MIT licensed. See `LICENSE` in this directory. The
-license text did not change between the two revisions.
+license text did not change between these revisions.
 
-The four files in `references/` are upstream copies. The only change is one
+The four vendored files in `references/` are upstream copies. The only change is one
 removed blank line at the end of `references/rule-catalog.md`. The Toolkit vendors
 only `SKILL.md` and `references/`. It does not install the upstream hooks,
 linters, evals, plugins, output styles, prompts, or tools.
+
+The Toolkit also does not copy the levels of version 3 (lite, full, ultra):
+the `Levels` section, `references/level-full.md`, `references/level-ultra.md`,
+and `scripts/`. The full level gets text samples from the network, and the ultra
+level starts more agents. The Toolkit uses the text that upstream calls lite.
 
 Toolkit changes to the upstream `SKILL.md`:
 
@@ -31,11 +37,12 @@ Toolkit changes to the upstream `SKILL.md`:
   and Simple English applies to persisted documentation. Two reply registers
   conflict, so `caveman` wins unless the user asks for a Simple English
   reply.
+- The self-check of a reply and the Modes section name the same condition.
 - The Limits section keeps the trademark notice from upstream 1.2.0. ASD and
   STEMG do not endorse the skill, and ASD-STE100 is a registered trademark of
   ASD.
 
-Toolkit changes from 1.2.0 that this update drops:
+Toolkit changes from 1.2.0 that the update to 2.1.2 dropped:
 
 - The short `SKILL.md` with the full catalog in `references/rules.md`.
   Upstream 2.x now has the same split, with the catalog in

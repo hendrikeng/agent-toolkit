@@ -1,8 +1,8 @@
 # Upstream source
 
-Source: [openclaw/openclaw](https://github.com/openclaw/openclaw/blob/198cfde8859a78eaa63f7956a1ef132a51860b92/.agents/skills/test-audit/SKILL.md).
+Source: [openclaw/openclaw](https://github.com/openclaw/openclaw/blob/827a4056b6d7c3c321469d9398a5b5335d149c11/.agents/skills/test-audit/SKILL.md).
 
-Current reviewed pin: `198cfde8859a78eaa63f7956a1ef132a51860b92` (2026-12-19). `scripts/upstream.json` uses this pin. The history below lists each review.
+Current reviewed pin: `827a4056b6d7c3c321469d9398a5b5335d149c11` (2026-12-22). `scripts/upstream.json` uses this pin. The history below lists each review.
 
 First vendored from revision `b74bd07a2fb073d04b1f2de3687513d495d26f11`.
 
@@ -15,5 +15,7 @@ Reviewed against revision `caf6a4006332c9ecb42d67640de4247a20947c4e`. The Toolki
 Reviewed against revision `1d823ecb640480569c085fbe4706d194f4bd2001` on 2026-12-10. That revision removes the line-count baseline from OpenClaw campaign files that the Toolkit does not vendor. The Toolkit keeps its rule to prefer net-negative production code when it removes a test-only seam.
 
 Reviewed against revision `198cfde8859a78eaa63f7956a1ef132a51860b92` on 2026-12-19. That revision compresses the text again and removes the mandatory AI review, which the Toolkit removed before. The Toolkit adds four authoring rules from it: a new function alone needs no test, do not assert a type guarantee at runtime, move a test with many internal mocks to the next public interface, and fix a test that a refactor breaks when the contract still holds. The Toolkit does not copy the OpenClaw links and the campaign changes.
+
+Reviewed against revision `827a4056b6d7c3c321469d9398a5b5335d149c11` on 2026-12-22. That revision changes only link paths to OpenClaw documents, which the Toolkit does not copy. The Toolkit text did not change.
 
 Toolkit change: the last line of `SKILL.md` points to `toolkit-additions.md`. That file is Toolkit text, not upstream text. It points to the trace commands and the trace guide that the installed Playwright ships. It also lists UI test patterns and the numbers of an audit. When you update from upstream, keep the file and add the pointer line again.
