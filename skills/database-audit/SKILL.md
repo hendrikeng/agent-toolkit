@@ -70,7 +70,7 @@ Pick the requests and jobs that matter most: the most frequent, the slowest know
 - The number of round trips for each request
 - N+1 loops: one query for a list, then one query for each item
 - Independent queries that run one after the other
-- The same data fetched twice in different layers
+- The same data fetched twice in different layers, for example the session, the user, or the permissions
 - Columns or rows that the caller does not use
 - Predicates that block index use: a function on the column, a leading wildcard, a type cast, `OR` across columns
 - Transactions that stay open around a call to another service
@@ -97,7 +97,7 @@ Measure only after the user agrees. If no engine reference gives a fixture, do n
 2. Apply the schema from the repository files, without a script that loads env files.
 3. Load synthetic data at a stated volume and skew. State the row count of each table. Small tables give misleading plans.
 4. Refresh the statistics of the engine.
-5. Capture the plan and the time before the fix, apply the fix to the fixture only, and capture them again.
+5. Capture the plan and the time before the fix at least three times. The highest time minus the lowest time is the noise. Apply the fix to the fixture only, and capture them again. Then alternate: remove the fix, measure, apply it, measure, at least three times. Report a gain only if it is larger than the noise in each pair.
 6. Record the engine version of the fixture. If it differs from the project version, say so.
 7. Remove the fixture and the work directory, also when a step fails.
 
@@ -122,6 +122,6 @@ End with two sections:
 - `Not checked:` each check that you skipped, with the reason.
 - `For the owner to run:` the live statements from step 6, if any.
 
-End with: "Say `fix all` or `fix 1, 3`." Then stop. Change no files until the user chooses fixes.
+End with: "Say `fix all` or `fix 1, 3`." Then stop. Change no files until the user chooses fixes. If the time of a request does not go into SQL, name `/api-audit` in the report. Do not start it.
 
-When the user chooses fixes, follow safety rule 7. Put all index and schema changes of one run into one migration, with a rollout note for each. After the fixes, check each finding again: measure again on the fixture if the finding was measured, or read the changed code again if it was read from code. Report the result before and after as text. Do not drop an index without production evidence.
+When the user chooses fixes, follow safety rule 7. Put all index and schema changes of one run into one migration, with a rollout note for each. After the fixes, check each finding again: measure again on the fixture if the finding was measured, or read the changed code again if it was read from code. Make sure that each changed query returns the same rows in the same order as before, for a second user or tenant, for an empty result, and for null values. If the results differ, the fix is wrong. Report the result before and after as text. Do not drop an index without production evidence.

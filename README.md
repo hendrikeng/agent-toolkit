@@ -38,6 +38,7 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 | `/diagnosing-bugs` | A hard bug, a flaky test, a performance regression, or a first fix that failed |
 | `/grill-me` | You want the agent to stress-test a plan or a decision with questions until each one has an answer |
 | `/database-audit` | You suspect slow queries or want an index and query review of a SQL database. Findings only. It measures only on a disposable test database after you agree. |
+| `/api-audit [endpoint or flow]` | An API is slow, or you want to know what breaks under load. It follows each hot request from entry to response. Findings only. It measures only on a local copy after you agree, and only if [k6](#api-audit-and-k6) is installed. |
 | `/react-doctor` | You want a deterministic scan of a React or Next.js project, for example `/react-doctor changed` |
 | `/product-readiness [assess\|drive]` | You take a project to real users. `assess` reports the journeys, a launch checklist, and a ranked plan, and changes no code. `drive` executes the approved plan in batches. |
 
@@ -48,6 +49,12 @@ Call these skills with the provider syntax: `/name` in Claude Code, `$name` in C
 - Before real users: run `/product-readiness assess`. It names which audits to run.
 - Before a launch: run `/security-audit`.
 - Before a release: run `/ui-audit` on the changed screens.
+- A slow request: run `/api-audit` first. Run `/database-audit` if the report says that the time goes into SQL.
+
+### API Audit and k6
+
+[k6](https://grafana.com/docs/k6/latest/) is an open-source load tool. It is optional. Without it, `/api-audit` reads the code and reports findings without speed numbers.
+To measure, install it once with `brew install k6`. The Toolkit installer and the agents do not install it. The skill writes the k6 script, sends load only to `127.0.0.1`, and turns off the usage report of k6.
 
 ### UI skills: when to use what
 
@@ -381,7 +388,7 @@ All start modes create PostgreSQL 18 fixtures with IDs `pg18-…`. Homebrew Post
 | `start-migration` | Same owner with `CREATEROLE`, without `BYPASSRLS` |
 | `start-admin` | Same owner with `CREATEROLE` and `BYPASSRLS` |
 
-Database Audit uses `pg-test start` for PostgreSQL measurements.
+Database Audit and API Audit use `pg-test start` for PostgreSQL measurements.
 Roles are never superusers. Use the returned URL only in the test process. Files stay under the temporary directory of the session, so use the same root for `status` and `stop`.
 `stop` removes the database files, socket, and log, and is safe to repeat. Before each start, `pg-test` cleans its own root: it stops fixtures whose recorded owner process ended, releases stopped fixtures, removes old records, and removes empty fixture directories that are older than two hours. It never stops a running fixture without an owner. `gc` stops ownerless fixtures after two hours. Only a human terminal runs `gc`, so run it from time to time, for example weekly.
 
@@ -470,10 +477,11 @@ A crash or an existing lock needs manual inspection.
 | Postgres | Toolkit-owned skill. Its 12 reference files come from [`supabase/agent-skills`](https://github.com/supabase/agent-skills) `supabase-postgres-best-practices` at revision `c9be0e931b7930f7d02126d04774d904c381e7d7`, MIT, automatic for PostgreSQL schema, migration, and SQL work. Local changes are in `skills/postgres/NOTICE.md`. |
 | Storybook, Playwright | Not vendored. The agent reads the guidance that the installed package ships: `storybook skills` and `playwright-core/lib/tools/skills`. |
 | UI text rules, Database Audit, Ponytail Audit additions | Ideas from prompts by Kitze on [spellbook.to](https://spellbook.to), restated in Toolkit words. Not vendored and not tracked. |
+| API Audit | Toolkit-owned. The idea comes from a shared prompt, "Make this API as fast as it can honestly go". The load method follows the [k6 documentation](https://grafana.com/docs/k6/latest/). Not vendored and not tracked. |
 | uv and Ruff rules in Python | Facts from [`astral-sh/agent-plugins`](https://github.com/astral-sh/agent-plugins) at revision `5909ea5a409ca1c5cd089c5129fcd0c3467cf67f`, Apache-2.0 or MIT, restated in Toolkit words. Not vendored and not tracked. |
 | Installer configuration parsers | `smol-toml@1.9.0`, `jsonc-parser@3.3.1`, locked in `shared/` |
 
-Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills and files (`python`, `database-audit`, `product-readiness`, `ponytail-audit/toolkit-additions.md`, and `test-audit/toolkit-additions.md`) have no upstream. The `postgres` skill is Toolkit-owned too, but its reference files have an upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
+Each vendored skill keeps its license and `NOTICE.md` beside the skill. The Toolkit-owned skills and files (`python`, `database-audit`, `api-audit`, `product-readiness`, `ponytail-audit/toolkit-additions.md`, and `test-audit/toolkit-additions.md`) have no upstream. The `postgres` skill is Toolkit-owned too, but its reference files have an upstream. Change pins in source and in `scripts/upstream.json`, run the checks, then install again.
 
 ### Upstream check
 

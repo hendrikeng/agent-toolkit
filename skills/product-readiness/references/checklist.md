@@ -92,7 +92,7 @@ The dates when L9 to L12 apply come from memory, not from a source. Check them w
 | ID | Item | Applies when | Evidence | Route |
 |---|---|---|---|---|
 | D1 | The expected load is recorded | Always | Users, requests, and data volume in the contract | User decision |
-| D2 | A load test exists for the expected load | The expected load is above a single user | Command, result, date, or `no` | Worker batch, `database-audit` (B) if slow |
+| D2 | A load test exists for the expected load | The expected load is above a single user | Command, environment, rate, p95, errors, and date, or `no`. A local run compares versions and does not prove production capacity. | Worker batch, `api-audit` (B) if slow |
 | D3 | The plans and quotas of each provider cover the expected load | Paid or rate-limited providers | Plan, quota, and expected use for each provider | User decision |
 
 ## Public pages
