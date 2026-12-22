@@ -1,6 +1,6 @@
 ---
 name: fastapi
-description: FastAPI best practices and conventions. Use when working with FastAPI APIs, Pydantic models, dependencies, streaming responses including Server-Sent Events (SSE), and serving frontend apps. Keeps FastAPI code clean and up to date with the latest features and patterns.
+description: Official FastAPI guidance for writing or upgrading applications, including path operations, dependencies, Pydantic models, streaming, Server-Sent Events (SSE), and serving frontends. Use for FastAPI work. Follows the FastAPI version of the repository.
 ---
 
 # FastAPI
@@ -18,8 +18,14 @@ Find the pinned FastAPI version before you use a pattern below. Do not upgrade F
 | `Depends(..., scope="lifespan")` | 0.166.0 | The existing lifespan handler |
 | An `Annotated` alias in `dependencies=` | 0.167.0 | `dependencies=[Depends(...)]` |
 | A context manager function in `Depends()` | 0.168.0 | A plain generator dependency |
-
-These features are also recent. Make sure that the installed version has them: `app.frontend()`, `router.frontend()`, `fastapi.sse`, `yield` directly in a path operation, native OpenTelemetry, `Depends(max_concurrency=...)`, and multiple or optional parameter models. The fallbacks are `StaticFiles`, an explicit `StreamingResponse`, and the existing integration of the project.
+| `Depends(max_concurrency=...)` | 0.163.0 | The existing limits of the project |
+| Multiple or optional parameter models, as the reference describes them | 0.162.0 | One required model for each location, or separate parameters |
+| Native OpenTelemetry | 0.142.0 (exporter setup is opt-in from 0.143.0) | The existing telemetry of the project |
+| `app.frontend()` and `router.frontend()` | 0.138.0 | `StaticFiles` |
+| `fastapi.sse` | 0.135.0 | The existing SSE integration of the project |
+| `yield` directly in a path operation | 0.134.0 | An explicit `StreamingResponse` |
+| JSON responses that Pydantic serializes in Rust | 0.130.0 | The existing response class |
+| `Depends(..., scope="function")` or `scope="request"` | 0.121.0 | `Depends(...)` without a scope |
 
 For a new project, install `fastapi[standard]`. In an existing project, keep its dependencies.
 
@@ -43,14 +49,14 @@ Read the [upgrade guide](references/upgrading.md) only when the user asks for an
 
 ## Configuration and tooling
 
-Declare the app's import string in `pyproject.toml`.
+If the project uses the FastAPI CLI, declare the app's import string in `pyproject.toml`.
 
 ```toml
 [tool.fastapi]
 entrypoint = "my_app.main:app"
 ```
 
-From that directory, use `fastapi dev` for local development with reload and `fastapi run` for production.
+In an existing project, keep its start commands. In a new project, from that directory, use `fastapi dev` for local development with reload and `fastapi run` for production.
 
 * Use `max_body_size` on the app, router, or operation for the total incoming bytes, including files and multipart overhead. The most specific configured limit wins. `None` inherits and `0` permits only an empty body. Middleware reading before routing uses the app limit. Use `form_limits` for field and file counts and for individual text field sizes. See [request body limits](https://fastapi.tiangolo.com/advanced/request-body-limits/).
 * Use FastAPI's native OpenTelemetry traces, metrics, and logs with existing providers. If the user wants FastAPI to configure exporters, install `fastapi[standard]`, set `FASTAPI_OTEL_AUTO_CONFIGURE=true`, and configure `OTEL_SERVICE_NAME` and `OTEL_EXPORTER_OTLP_ENDPOINT`. See [OpenTelemetry](https://fastapi.tiangolo.com/advanced/opentelemetry/) for headers, providers, and signal selection.

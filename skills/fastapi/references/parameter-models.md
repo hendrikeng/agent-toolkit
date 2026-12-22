@@ -42,6 +42,8 @@ def read_items(
 
 ## Extra fields and shared names
 
+The behavior in this section requires FastAPI 0.160.0 or later.
+
 Each model's `extra` setting applies to all submitted fields in the same location, including sibling parameters and dependencies. For forms, this includes files.
 
 * `extra="ignore"` is the default and lets independent groups coexist.
@@ -56,6 +58,6 @@ Forms require `python-multipart`, which is included in `fastapi[standard]`. Comb
 
 Forms also support optional unions such as `contact: Annotated[Person | Company | None, Form(discriminator="kind")] = None`. Give each model a distinct `Literal` value for `kind`. Unions can coexist with other unions, models, form fields, and files.
 
-An empty submitted form value counts as supplying a field and triggers validation. Omitted boolean fields use defaults or produce missing-field errors. Use `False` defaults for HTML checkboxes.
+An empty submitted form value counts as supplying a field and triggers validation. Omitted boolean fields use defaults or produce missing-field errors in FastAPI 0.162.0 or later. Use `False` defaults for HTML checkboxes.
 
 See the [query model documentation](https://fastapi.tiangolo.com/tutorial/query-param-models/) and [form model documentation](https://fastapi.tiangolo.com/tutorial/request-form-models/) for more examples.

@@ -1,6 +1,6 @@
 # Responses
 
-Declare a return type such as `Item`, `list[int]`, or `dict[str, str]`. FastAPI uses it to validate, filter, document, and serialize the result. Pydantic serializes it directly in Rust. The alternative response classes `ORJSONResponse` and `UJSONResponse` are deprecated.
+Declare a return type such as `Item`, `list[int]`, or `dict[str, str]`. FastAPI uses it to validate, filter, document, and serialize the result. Pydantic serializes it directly in Rust. The alternative response classes `ORJSONResponse` and `UJSONResponse` are deprecated. These two facts apply to FastAPI 0.131.0 or later. In older versions, keep the response class of the project.
 
 Use `response_model` when the endpoint returns a different type from the public schema. Keep the actual Python return annotation. Here FastAPI filters `secret_key` out of the response.
 

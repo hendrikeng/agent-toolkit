@@ -38,6 +38,9 @@ Toolkit changes to the upstream `SKILL.md`:
   conflict, so `caveman` wins unless the user asks for a Simple English
   reply.
 - The self-check of a reply and the Modes section name the same condition.
+- The Modes section says which catalog rules a Plain check does not report.
+  Upstream 3.0.2 relaxed these rules for writing, but its catalog still has
+  them.
 - The Limits section keeps the trademark notice from upstream 1.2.0. ASD and
   STEMG do not endorse the skill, and ASD-STE100 is a registered trademark of
   ASD.

@@ -15,10 +15,12 @@ Local changes:
 - Compatibility guidance was added. The skill follows each repository's pinned
   versions, and it does not add optional tools without a task-driven need.
   The section "Compatibility first" in `SKILL.md` names the first FastAPI
-  version and the fallback for each recent feature. Three reference files
-  (`dependencies.md`, `path-operations.md`, `streaming.md`) repeat the version
-  next to the pattern.
-- `fastapi[standard]`, the module-level `app`, and HTTPX2 apply to new projects.
+  version and the fallback for each recent feature. Five reference files
+  (`dependencies.md`, `parameter-models.md`, `path-operations.md`,
+  `responses.md`, `streaming.md`) give the version next to the pattern.
+- The description adds SSE, the trigger "Use for FastAPI work", and the version
+  rule to the upstream text.
+- `fastapi[standard]`, the FastAPI CLI, the module-level `app`, and HTTPX2 apply to new projects.
   An existing project keeps its dependencies, its app factory, and its HTTP
   client. `references/other-tools.md` starts with the same rule.
 - `references/upgrading.md` is an upstream copy. The agent reads it only when

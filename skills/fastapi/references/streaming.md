@@ -1,6 +1,6 @@
 # Streaming
 
-Direct `yield` in a path operation and `fastapi.sse` need a recent FastAPI version. In an older version, return an explicit `StreamingResponse` or keep the SSE integration of the project.
+Direct `yield` in a path operation requires FastAPI 0.134.0 or later, and `fastapi.sse` requires 0.135.0 or later. In older versions, return an explicit `StreamingResponse` or keep the SSE integration of the project.
 
 ## Stream JSON Lines
 
