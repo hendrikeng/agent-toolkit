@@ -81,6 +81,8 @@ If the user refused a measurement, skip this section. If not, run `command -v k6
 - If k6 is missing, do not measure. Finish the report from code. Put the measurement under `Not checked:` with the install command: `brew install k6` on macOS, or the [k6 install page](https://grafana.com/docs/k6/latest/set-up/install-k6/) for other systems.
 - If k6 is present, read [references/measure.md](references/measure.md) in full. Then ask the user. Say what you want to measure, what you will create, what the setup needs, how long it takes, and how you remove it. Measure only after the user agrees. If the app cannot start as that file says, do not measure.
 
+The measurement also has two optional parts: the breaking point under rising load, and a CPU profile. Propose the first when the user asks what breaks under load. Propose the second when the time goes into the code of the API and not into waits.
+
 ## Output
 
 Start with what you detected, the hot endpoints, and how you chose them. If you measured, add one table: endpoint, requests, rate, p50, p95, p99, errors, and noise.

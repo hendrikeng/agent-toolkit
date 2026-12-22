@@ -49,6 +49,15 @@ Read [references/measure.md](references/measure.md) in full, and follow it. If t
 
 ## 3. Look for
 
+Start with the largest part of the LCP. A smaller image does not help when the time goes into the render delay.
+
+| LCP part | Usual share | Typical cause |
+| --- | --- | --- |
+| Time to first byte (TTFB) | About 40% | Slow server or a redirect. Name `/api-audit`. |
+| Load delay | Under 10% | The browser finds the image late, or gives it a low priority. |
+| Load duration | About 40% | The file is too large. |
+| Render delay | Under 10% | CSS, JavaScript, or a font blocks the element. |
+
 | Group | Look for |
 | --- | --- |
 | JavaScript | Large packages in the first load, two versions of one package, imports of a whole library, a heavy editor or chart that the first view does not show, and polyfills that the supported browsers do not need. |
@@ -71,7 +80,7 @@ Read [references/measure.md](references/measure.md) in full, and follow it. If t
 
 ## Output
 
-Start with what you detected. Then give one table for the measured pages: page, profile, LCP, CLS, blocking time, interaction, and transferred bytes for each type.
+Start with what you detected. Then give one table for the measured pages: page, profile, TTFB, FCP, LCP, CLS, blocking time, interaction, and transferred bytes for each type. For each page, name the largest of the four LCP parts.
 
 Then give at most 15 findings, ranked by the effect on the user:
 

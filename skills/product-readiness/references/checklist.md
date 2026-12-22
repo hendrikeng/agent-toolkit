@@ -85,7 +85,7 @@ The dates when L9 to L12 apply come from memory, not from a source. Check them w
 
 | ID | Item | Applies when | Evidence | Route |
 |---|---|---|---|---|
-| F1 | Core Web Vitals meet LCP 2.5 s, INP 200 ms, and CLS 0.1 at the 75th percentile | A web interface | Lab values for each journey page before launch, field values after launch, date | Worker batch, `web-speed-audit` (B) if a page misses |
+| F1 | Core Web Vitals meet LCP 2.5 s, INP 200 ms, and CLS 0.1 at the 75th percentile | A web interface | Before launch: lab values for LCP, CLS, and blocking time of each journey page. After launch: field values, also for INP, which a lab run cannot give. Date | Worker batch, `web-speed-audit` (B) if a page misses |
 
 ## Load
 
