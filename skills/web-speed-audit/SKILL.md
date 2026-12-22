@@ -41,7 +41,7 @@ Name the file that proves each fact:
 - The third-party scripts and what each one does
 - The speed budgets and the stored results of the project, with their dates
 
-Load the framework skill, for example `vue` or `react`. Read only its parts about loading and rendering. For another framework, read its official performance guide for the installed version. Prefer its built-in options.
+Load the framework skill, for example `vue` or `react`. Read only its rules about loading, bundles, server rendering, and data requests. For another framework, read its official performance guide for the installed version. Prefer its built-in options.
 
 ## 2. Measure
 
@@ -67,6 +67,7 @@ Start with the largest part of the LCP. A smaller image does not help when the t
 | CSS | Unused CSS in the first load, and CSS that blocks rendering but belongs to another page. |
 | Data | Requests that run one after the other, requests that start only after the component code loads, and data that the first view does not show. |
 | Layout shift | Each cause in [the layout shift catalog of UI Audit](../ui-audit/references/layout-shift-catalog.md). |
+| Time to react | A control that is visible but does not react yet, because its code loads late or waits behind other requests. Measure it with `--ready`. |
 | Interactions | Long tasks on click or input, long lists without virtualization, and work that runs again on each key press. |
 | Navigation | No preload of the likely next page. Preload on hover, keyboard focus, and touch, because touch devices have no hover. Skip links that users seldom follow. |
 | Third parties | Scripts that block rendering or that no feature uses. |
@@ -80,7 +81,7 @@ Start with the largest part of the LCP. A smaller image does not help when the t
 
 ## Output
 
-Start with what you detected. Then give one table for the measured pages: page, profile, TTFB, FCP, LCP, CLS, blocking time, interaction, and transferred bytes for each type. For each page, name the largest of the four LCP parts.
+Start with what you detected. Then give one table for the measured pages: page, profile, TTFB, FCP, LCP, time to react, CLS, blocking time, interaction, and transferred bytes for each type. For each page, name the largest of the four LCP parts.
 
 Then give at most 15 findings, ranked by the effect on the user:
 
@@ -90,7 +91,7 @@ Then give at most 15 findings, ranked by the effect on the user:
 
 The evidence level is one of `measured locally`, `measured earlier` (with the environment, date, and file), `read from code`, or `needs field data`. Give a gain only when you measured it.
 
-Compare with the targets for real users at the 75th percentile: LCP 2.5 s, INP 200 ms, and CLS 0.1. A local run does not prove these targets. Do not use a Lighthouse score as the goal.
+Compare with the targets for real users at the 75th percentile: LCP 2.5 s, INP 200 ms, and CLS 0.1. A local run does not prove these targets. Compare with a budget of the project only if its device and network profile match yours. Do not use a Lighthouse score as the goal.
 
 After the table, write these sections:
 

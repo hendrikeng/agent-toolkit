@@ -5,10 +5,12 @@ The values are from a simulated phone or desktop on this computer. Use them to c
 ## Set up
 
 1. Create the work directory with `d=$(mktemp -d "${TMPDIR:?}/webspeed.XXXXXX")`. Register its removal at once, and remove only `"${d:?}"`.
-2. Make the production build with `agent-heavy --`. Never measure a development server.
-3. Start the build on `127.0.0.1`, with a local or test backend that has synthetic data. Record the process ID.
-4. Find out if the local server compresses files. If it does not, say so. Then also compress each file of the first load with Node `zlib`, in the format that production sends, and report that size.
-5. If the page needs a sign-in, save a session as the layout shift procedure of [UI Audit](../../ui-audit/references/layout-shift.md) says. Pass its path in `AUTH`.
+2. Choose the ports before the build, because many frameworks write public addresses into the build. Read each package script before you use it. Scripts and frameworks can load `.env` files.
+3. Make the production build with `agent-heavy --`. Never measure a development server.
+4. Start the build on `127.0.0.1`, with a local or test backend that has synthetic data. Start each process with `env -i` and only the variables that it needs, in the network block that [the API Audit measuring guide](../../api-audit/references/measure.md) describes. Record the process ID.
+5. Find out if the local server compresses files. If production compresses and the local server does not, put a small compressing proxy in front of it, in the work directory. Uncompressed files make each time on the slow connection wrong. The proxy must pass event streams on without a delay.
+6. If production uses HTTP/2, let the proxy use it too, with a test certificate. The script accepts test certificates of local hosts.
+7. If the page needs a sign-in, save a session as the layout shift procedure of [UI Audit](../../ui-audit/references/layout-shift.md) says. Pass its path in `AUTH`. With a disposable database, you can create a test session yourself. Use the same type of session as production, because another type can turn off server rendering. If the server reads a cookie with the screen size, save one session for each profile.
 
 The script is `scripts/page-speed.cjs` in this skill. It needs `@playwright/test` in `APP_DIR`. Chromium does not start in the macOS sandbox, so follow the Toolkit sandbox rules.
 
@@ -22,16 +24,23 @@ D="$d" APP_DIR=<app directory> node <skill>/scripts/page-speed.cjs measure http:
 | --- | --- |
 | `--desktop` | Uses 1440 px and a fast connection. The default is a phone at 390 px with touch, a phone user agent, a pixel density of 1.75, slow 4G, and a CPU that is 4 times slower. |
 | `--runs 3` | Sets the number of cold loads. The default is 5. |
-| `--click <selector>` | Clicks one element after the load and measures the slowest event. Use a control that is safe to click. |
+| `--ready <selector>` | Reports when the first element that matches starts to react (`readyMs`). It works with React and Vue 3. In Vue, name an element that has its own event handler. |
+| `--click <selector>` | Clicks one element after the load and measures the slowest event. Use a control that changes no data, or use disposable data. For example, opening a message can mark it as read. |
+| `--click-ready <selector>` | With `--click`, reports the time from the press until this element is visible (`clickReadyMs`). |
 
-The script loads the page once before the first run, so that no run meets a cold server. Each run starts with an empty browser cache. The result has the median, the lowest, and the highest value, the parts of the LCP, the five requests with the longest server wait, the bytes for each type, the 10 largest files, the LCP element, the blocked hosts, and the page errors.
+The script loads the page once before the first run, so that no run meets a cold server. Each run starts with an empty browser cache. The terminal shows the median, the lowest, and the highest value, the parts of the LCP, the bytes for each type, the LCP elements, the blocked hosts, and the page errors. For the first run, it also shows the requests with the longest server wait, the repeated requests, and the 10 largest files. The file `<label>.json` in the work directory has each request of each run, with its start and end.
 
 - Run one measurement at a time. Parallel runs change each other's values.
 - Check `status`, `finalUrl`, and `pageErrors` first. A redirect to the sign-in page is not the page that you want.
+- Use `--ready` on the main control of each page that the server renders. A page can look complete seconds before it reacts to a tap.
+- Read the request list in the file. Look for repeated requests, and for late requests that the first screen needs.
+- If `settled` is `false`, requests were still open after 30 seconds. Name them in the report.
+- Record the load average of the computer with each series. If the spread could change your conclusion, repeat the series when the computer is less busy.
+- `blockingMs` counts long tasks from the first paint until about 3 seconds after the last request.
 - The script blocks outside hosts. List them in the report. Their weight and their effect on the page are not in the result.
 - `interactionMs` is one event on this computer. It is not the INP of real users. A value of 0 means less than 16 ms.
-- The TTFB of a local server is lower than in production. Compare it between versions only.
-- To find the package behind a large file, use the bundle report of the bundler if the project has one. If not, read the source map or the manifest of the build.
+- The TTFB includes the simulated delay of the connection, but a local server answers faster than production. Compare it between versions only.
+- To find the package behind a large file, use the bundle report of the bundler if the project has one. If not, read the source map or the manifest of the build. In Next.js with Turbopack, look for `.next/diagnostics/route-bundle-stats.json`, or run `next experimental-analyze --output`.
 
 ## Look check
 
