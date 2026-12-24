@@ -116,7 +116,7 @@ The sections, in this order:
 
 1. If the readiness file does not exist, copy the template to the default path. Fill sections 3 and 4 from the message of the user and the project instructions. If the user named no status source or no walk environment, ask for them now. Read no status file before it has a reading rule.
 2. Read the project instructions and each status source by its reading rule in the contract. For a handoff file, search the headings and read only the newest sections. Never read a large handoff file in full. List each status statement that is out of date, with the newer source. If two sources disagree and the newer one is not clear, list both under `Decisions for you:`. The user decides.
-3. Draft the other sections of the contract. Ask one round of numbered questions, each with a recommended answer. If decisions stay open, name `/grill-me`.
+3. Draft the other sections of the contract. Ask one round of numbered questions, each with a recommended answer. One question lists the main features and integrations that you found, and asks which ones the users really use. A feature that nobody uses gets no journey and no audit scope. Record it in section 2. If decisions stay open, name `/grill-me`.
 4. Walk each journey. Follow [references/walk.md](references/walk.md). If the walks are independent, give each journey to one worker. Use Production only when the user says so, and only to view.
 5. Fill [references/checklist.md](references/checklist.md) for the project.
 6. Compare the journeys with the baseline and the named alternatives, as the walk reference says. Send no private project data to a search.
@@ -140,7 +140,7 @@ For each batch:
 6. Bring the merged commits to the walk environment by the deploy path in the contract. If the contract does not authorize that path, stop.
 7. Walk the affected journeys again. A journey is affected when the batch changed a screen, a request, or shared code of one of its steps. An agent that did not write the fix does the walk. If the project has an end-to-end test tool, a journey that passes gets one test there, under the `test-audit` gate. If it has none, propose one.
 8. Clean up the batch. Archive each finished worker and its workspace as `shared/hosts/paseo.md` says, and make sure that its worktree is gone. Delete each heartbeat of the batch. Keep a blocked or open workspace, and record it with the reason in the run state.
-9. Update the readiness file and the handoff file. Then stop at a gate, or start the next batch.
+9. Update the readiness file and the handoff file. In section 5, write the result, the date, and the commit of the newest walk for each journey. If a batch changed a journey and no walk followed, set its status to `changed after the last walk`. Then stop at a gate, or start the next batch.
 
 Stop and report when one of these happens:
 

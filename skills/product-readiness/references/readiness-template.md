@@ -19,6 +19,7 @@ Priority document: `<path>`. <One line: what it permits and what waits.>
 - Users: <who, how many accounts, how many active each day>
 - Data volume: <the largest real record set that a journey must handle>
 - Concurrency: <users at the same time on the heaviest step>
+- Features that nobody uses: <name, confirmed by name on date> | none. They get no journey and no audit scope.
 
 ## 3. Status sources and handoff
 
@@ -55,7 +56,7 @@ Side effects on <environment>: <each action that sends email, takes money, or ca
 <!-- Widths in pixels. Each step has a time budget at the data volume of section 2. -->
 | ID | Journey | Actor and start state | Steps | Widths | Status | Last walk |
 |---|---|---|---|---|---|---|
-| J1 | <name> | <actor, start state> | `<journey document>` <step IDs>, or the table below | 1440, 2560, 390 | <not walked / n of m steps pass / done> | <date, commits, link to the walk record> |
+| J1 | <name> | <actor, start state> | `<journey document>` <step IDs>, or the table below | 1440, 2560, 390 | <not walked / n of m steps pass / done / changed after the last walk> | <date, commits, link to the walk record> |
 
 Steps of J1 (only if no journey document exists):
 
