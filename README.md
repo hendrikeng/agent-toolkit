@@ -378,6 +378,9 @@ pg-test start
 pg-test start-migration
 pg-test start-admin
 pg-test start --set max_connections=200
+pg-test start-migration --build-template
+pg-test save-template <id> <key>
+pg-test start-migration --template <key>
 pg-test list
 pg-test list --text
 pg-test status <id>
@@ -407,6 +410,18 @@ Each fixture records its owner process: the PID and the start time of that proce
 The agent ID is the `CLAUDE_CODE_SESSION_ID` or `CODEX_THREAD_ID` of the nearest agent process. The JSON also shows `PASEO_AGENT_ID`, which nested agents share.
 
 Clusters start with `max_locks_per_transaction = 256`. To change a server setting, add `--set name=value` to a start command, once for each setting. `pg-test` accepts only a fixed list of resource and planner settings. If you use another name, the error shows the list. Settings that name a command, library, file, or address stay blocked, because `pg-test` runs outside the agent sandbox. Statement logging stays blocked, because the log would contain the fixture password. For timeouts, use `SET` in the client.
+A template is a prepared data folder. It saves time when many tests start their own server and each one runs the same migrations.
+
+1. Start a server with `--build-template`, and run the migrations on its URL.
+2. Run `pg-test save-template <id> <key>`. This stops the server and saves its data folder. The key is 16 to 64 hexadecimal characters. Use a hash of everything that changes the schema or the first rows.
+3. Start each test server with `--template <key>` and the same profile. It gets a copy with its own port and password.
+
+If no template exists for the key, the profile, and the installed PostgreSQL version, the start ends with exit code 3. A template keeps no server setting, so repeat each `--set` option. A template expires when nobody used it for 23 hours, and a later start removes it.
+If two builds save the same key, the first one stays, and the second one reports `already exists`.
+Templates and the running copies are in `~/.local/state/agent-toolkit/pg-templates`, not in the temporary directory. The agent sandbox cannot write there, so it cannot change a template. Do not add this directory to `allowWrite`.
+All your sessions and projects share the templates, so each agent that can run `pg-test` can also save one. The key prevents an old schema. It does not protect against a harmful agent.
+The [guide for database tests](skills/test-audit/references/database-tests.md) says when a template helps.
+
 macOS allows 128 System V shared memory IDs by default, and each running cluster uses one. If none is free, the error shows the count.
 If PostgreSQL reports denied shared-memory initialization, use the native approval path or a trusted human terminal.
 

@@ -21,8 +21,33 @@ function fixtureRoot() {
  fs.chmodSync(root, 0o700)
  return root
 }
+// Prepared data folders, the clusters that build them, and their running copies. A sandboxed command cannot write here.
+// In the temporary directory, it could replace the data folder of a copy with a link to a template during the start.
+function templateRoot() {
+ const root = path.join(fs.realpathSync(os.userInfo().homedir), '.local/state/agent-toolkit/pg-templates')
+ // A part of this path can be a link, for example ~/.local from a dotfiles repository.
+ try { return fs.realpathSync(root) } catch (error) { if (error.code === 'ENOENT') return root; throw error }
+}
+// The Homebrew version in the name includes the package revision, so an upgrade never reuses an old folder.
+const templatePath = (bin, key, profile) => path.join(templateRoot(), `${key}-${path.basename(path.dirname(bin))}-${profile}`)
+// Age counts from the last use. Rename first, so an interrupted removal never looks like a complete folder.
+function removeOldTemplates() {
+ let names
+ try { names = fs.readdirSync(templateRoot()) } catch { return }
+ for (const name of names.filter(name => /^[a-f0-9]{16,64}-/.test(name))) {
+  const template = path.join(templateRoot(), name), removed = `${template.replace(/\.removed$/, '')}.removed`
+  // Another start can remove the same folder at the same time.
+  try {
+   if (template !== removed) {
+    if (Date.now() - fs.statSync(template).mtimeMs <= 24 * 60 * 60 * 1000) continue
+    fs.renameSync(template, removed)
+   }
+   fs.rmSync(removed, { recursive: true, force: true })
+  } catch {}
+ }
+}
 function fixtureRoots(primary) {
- const roots = [primary, path.join(os.userInfo().homedir, 'Code/.agent-toolkit-scratch/agent-toolkit-fixtures')]
+ const roots = [primary, templateRoot(), path.join(os.userInfo().homedir, 'Code/.agent-toolkit-scratch/agent-toolkit-fixtures')]
  const add = value => {
   try { roots.push(path.join(fs.realpathSync(value), 'agent-toolkit-fixtures')) } catch {}
  }
@@ -224,7 +249,8 @@ function releaseStoppedFiles(root, state, candidates) {
  if (hasData) directory(data)
  if (hasLog) file(root, 'postgres.log')
  if (hasSocket) {
-  const socketRoots = new Set(candidates.map(fixtures => path.resolve(path.dirname(fixtures))))
+  // A build record is outside the sandbox, so its socket path is reliable, also with the TMPDIR of another session.
+  const socketRoots = new Set(path.dirname(root) === templateRoot() ? [path.dirname(socket)] : candidates.filter(fixtures => fixtures !== templateRoot()).map(fixtures => path.resolve(path.dirname(fixtures))))
   if (path.basename(socket) !== socketName || !socketRoots.has(path.dirname(socket))) throw Error('Socket directory is outside the fixture roots.')
   directory(socket)
  }
@@ -344,19 +370,23 @@ function listText({ fixtures }) {
  const widths = rows[0].map((_, column) => Math.max(...rows.map(row => row[column].length)))
  return rows.map(row => row.map((value, column) => value.padEnd(widths[column])).join('  ').trimEnd()).join('\n')
 }
+const templateKey = /^[a-f0-9]{16,64}$/
 // pg-test runs outside the agent sandbox. Never add a setting that names a command, library, file, or address.
 // Never add statement logging: the log would contain the role password from the bootstrap. Timeouts can cancel the bootstrap, and clients can set them.
 const allowedSettings = new Set(['autovacuum', 'deadlock_timeout', 'default_statistics_target', 'effective_cache_size', 'fsync', 'full_page_writes', 'jit', 'maintenance_work_mem', 'max_connections', 'max_locks_per_transaction', 'max_parallel_workers', 'max_parallel_workers_per_gather', 'max_pred_locks_per_transaction', 'max_prepared_transactions', 'max_replication_slots', 'max_wal_senders', 'max_wal_size', 'max_worker_processes', 'random_page_cost', 'shared_buffers', 'synchronous_commit', 'temp_buffers', 'track_io_timing', 'wal_level', 'work_mem'])
-// Returns postgresql.conf lines, or undefined if the arguments are not pairs of --set name=value.
-function serverSettings(options) {
+// Returns the postgresql.conf lines and the template option, or undefined if an argument is unknown.
+function startOptions(options) {
  const lines = ['max_locks_per_transaction = 256']
+ let build = false, key
  for (let index = 0; index < options.length; index += 2) {
+  if (options[index] === '--build-template' && !build && !key) { build = true; index -= 1; continue }
+  if (options[index] === '--template' && !build && !key && templateKey.test(options[index + 1] ?? '')) { key = options[index + 1]; continue }
   const match = /^([a-z_]+)=(-?[A-Za-z0-9._]+)$/.exec(options[index + 1] ?? '')
   if (options[index] !== '--set' || !match) return undefined
   if (!allowedSettings.has(match[1])) throw Error(`Server setting ${match[1]} is not allowed. Allowed settings: ${[...allowedSettings].join(', ')}.`)
   lines.push(`${match[1]} = '${match[2]}'`)
  }
- return lines.join('\n')
+ return { settings: lines.join('\n'), build, key }
 }
 function sharedMemoryExhausted() {
  let usage = ''
@@ -377,15 +407,49 @@ function freePort() {
  })
 }
 const quote = value => `'${value.replaceAll('\\', '\\\\').replaceAll("'", "''")}'`
+// Turns a stopped --build-template cluster into the source for later copies.
+function saveTemplate(roots, id, key) {
+ const root = fixturePath([templateRoot()], id), major = id.slice(2, 4), data = path.join(root, 'data')
+ const state = JSON.parse(fs.readFileSync(file(root, 'pg-test.json'), 'utf8'))
+ if (!validState(state, major) || !state.ready) throw Error('Invalid or incomplete template cluster. Preserve it for inspection.')
+ // This rename also claims the build, so a second save of the same ID fails here.
+ const config = path.join(root, 'saved.conf')
+ fs.renameSync(file(root, 'initdb.conf'), config)
+ // The cleanup of a parallel start removes a stopped cluster without a living owner, so own it until the end.
+ state.owner = { pid: process.pid, started: processStarted(root, process.pid) }
+ save(root, state)
+ stop(root, state, major)
+ if (fs.readdirSync(path.join(data, 'pg_tblspc')).length) throw Error('A template cannot contain tablespaces, because their links point outside the copy.')
+ // Its locks would return in each copy and block the bootstrap.
+ if (fs.readdirSync(path.join(data, 'pg_twophase')).length) throw Error('A template cannot contain prepared transactions.')
+ // Single-user mode opens no port or socket. The fixture role does not own the postgres database.
+ // No VACUUM or ANALYZE: a copy must give the same query plans as a server that ran the migrations itself.
+ run(state.bin, 'postgres', ['--single', '-D', data, '-c', 'exit_on_error=on', 'postgres'], root, 'ALTER ROLE toolkit_test PASSWORD NULL;\nALTER ROLE toolkit_admin LOGIN;\n')
+ fs.renameSync(config, path.join(data, 'postgresql.conf'))
+ fs.rmSync(path.join(data, 'postmaster.opts'), { force: true })
+ const template = templatePath(state.bin, key, state.profile)
+ fs.utimesSync(data, new Date(), new Date())
+ // The first of several parallel builds wins. A rename never replaces a folder with content.
+ let status = 'saved'
+ try { fs.renameSync(data, template) } catch (error) {
+  if (!['ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error
+  status = 'already exists'
+  fs.utimesSync(template, new Date(), new Date())
+ }
+ releaseStoppedFiles(root, state, roots)
+ return { id, status, template: key, path: template }
+}
 async function main(args) {
  const [action, id] = args
  const starting = action === 'start' || action === 'start-admin' || action === 'start-migration'
  const collecting = action === 'gc', listing = action === 'list'
- const settings = starting ? serverSettings(args.slice(1)) : undefined
- if (!['start', 'start-admin', 'start-migration', 'status', 'stop', 'list', 'gc'].includes(action) || (starting ? !settings : listing ? args.length > 2 || args.length === 2 && id !== '--text' : collecting ? args.length !== 1 : args.length !== 2 || !/^pg18-[A-Za-z0-9]{6}$/.test(id))) throw Error('Usage: pg-test start|start-admin|start-migration [--set name=value]... | pg-test list [--text] | pg-test status <id> | pg-test stop <id> | pg-test gc. New clusters use PostgreSQL 18. No raw commands, paths or SQL.')
+ const saving = action === 'save-template'
+ const options = starting ? startOptions(args.slice(1)) : undefined
+ if (!['start', 'start-admin', 'start-migration', 'save-template', 'status', 'stop', 'list', 'gc'].includes(action) || (starting ? !options : saving ? args.length !== 3 || !/^pg18-[A-Za-z0-9]{6}$/.test(id) || !templateKey.test(args[2]) : listing ? args.length > 2 || args.length === 2 && id !== '--text' : collecting ? args.length !== 1 : args.length !== 2 || !/^pg18-[A-Za-z0-9]{6}$/.test(id))) throw Error('Usage: pg-test start|start-admin|start-migration [--build-template | --template <key>] [--set name=value]... | pg-test save-template <id> <key> | pg-test list [--text] | pg-test status <id> | pg-test stop <id> | pg-test gc. New clusters use PostgreSQL 18. A key is 16 to 64 hexadecimal characters. No raw commands, paths or SQL.')
  const fixtures = fixtureRoot()
  const roots = fixtureRoots(fixtures)
  if (collecting) return garbageCollect(roots)
+ if (saving) return saveTemplate(roots, id, args[2])
  if (listing) return id ? listText(list(roots)) : list(roots)
  const major = starting ? '18' : id.slice(2, 4)
  if (!starting) {
@@ -402,10 +466,24 @@ async function main(args) {
  }
  // Only the caller's own fixture root. pg-test gc checks every root and runs only from a human terminal.
  garbageCollect([fixtures], true)
+ garbageCollect([templateRoot()], true)
+ removeOldTemplates()
  const bin = binaries(major)
+ const profile = action === 'start-admin' ? 'admin' : action === 'start-migration' ? 'migration' : 'restricted'
+ const template = options.key && templatePath(bin, options.key, profile)
+ if (template) {
+  // A start uses no template that is older than 23 hours, and removal begins at 24. So no start copies a folder during its removal.
+  let age = Infinity
+  try { age = Date.now() - fs.statSync(directory(template)).mtimeMs } catch (error) { if (error.code !== 'ENOENT') throw error }
+  if (age <= 23 * 60 * 60 * 1000) fs.utimesSync(template, new Date(), new Date())
+  else {
+   throw Object.assign(Error(`Template ${options.key} does not exist for this profile and PostgreSQL version. Build it with --build-template and save-template.`), { exitCode: 3 })
+  }
+ }
+ if (options.build) fs.mkdirSync(templateRoot(), { recursive: true, mode: 0o700 })
  const agent = agentProcess(fixtures)
  const owner = fixtureOwner(fixtures, agent), origin = fixtureOrigin(fixtures, agent)
- const root = fs.mkdtempSync(path.join(fixtures, `pg${major}-`))
+ const root = fs.mkdtempSync(path.join(options.build || template ? directory(templateRoot()) : fixtures, `pg${major}-`))
  fs.chmodSync(root, 0o700)
  // Keep sockets inside the same session's permitted temporary directory.
  const temporary = os.tmpdir()
@@ -413,7 +491,7 @@ async function main(args) {
  const administrative = action === 'start-admin'
  const migration = action === 'start-migration'
  const role = 'toolkit_test'
- const state = { version: 1, bin, port: await freePort(), ready: false, profile: administrative ? 'admin' : migration ? 'migration' : 'restricted', socket, owner, origin }
+ const state = { version: 1, bin, port: await freePort(), ready: false, profile, socket, owner, origin }
  save(root, state)
  let operation = 'PostgreSQL version check'
  try {
@@ -421,9 +499,16 @@ async function main(args) {
   operation = 'socket path check'
   if (Buffer.byteLength(path.join(socket, `.s.PGSQL.${state.port}`)) > 103) throw Error('Temporary socket path is too long for this platform.')
   fs.mkdirSync(socket, { mode: 0o700 })
-  operation = 'initdb'
-  run(bin, 'initdb', ['-D', data, '--username=toolkit_admin', '--auth-local=trust', '--auth-host=scram-sha-256', '--encoding=UTF8', '--no-locale'], root)
-  fs.appendFileSync(file(data, 'postgresql.conf'), `\nlisten_addresses = '127.0.0.1'\nport = ${state.port}\nunix_socket_directories = ${quote(socket)}\nunix_socket_permissions = 0700\nssl = off\nlogging_collector = off\n${settings}\n`)
+  if (template) {
+   operation = 'template copy'
+   fs.cpSync(template, data, { recursive: true, mode: fs.constants.COPYFILE_FICLONE })
+   fs.writeFileSync(file(data, 'pg_hba.conf'), 'local all toolkit_admin trust\n')
+  } else {
+   operation = 'initdb'
+   run(bin, 'initdb', ['-D', data, '--username=toolkit_admin', '--auth-local=trust', '--auth-host=scram-sha-256', '--encoding=UTF8', '--no-locale'], root)
+  }
+  if (options.build) fs.copyFileSync(file(data, 'postgresql.conf'), path.join(root, 'initdb.conf'))
+  fs.appendFileSync(file(data, 'postgresql.conf'), `\nlisten_addresses = '127.0.0.1'\nport = ${state.port}\nunix_socket_directories = ${quote(socket)}\nunix_socket_permissions = 0700\nssl = off\nlogging_collector = off\n${options.settings}\n`)
   // ponytail: release the temporary port reservation before pg_ctl; a collision fails closed, with no automatic retry.
   operation = 'pg_ctl start'
   run(bin, 'pg_ctl', ['-D', data, '-w', '-t', '30', '-l', path.join(root, 'postgres.log'), 'start'], root)
@@ -433,8 +518,9 @@ async function main(args) {
   const password = randomBytes(24).toString('hex')
   const client = ['-X', '--no-password', '-h', socket, '-p', String(state.port), '-U', 'toolkit_admin', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1']
   operation = 'database bootstrap'
-  run(bin, 'psql', client, root, `CREATE ROLE ${role} LOGIN NOSUPERUSER NOCREATEDB ${administrative ? 'CREATEROLE NOREPLICATION BYPASSRLS' : migration ? 'CREATEROLE NOREPLICATION NOBYPASSRLS' : 'NOCREATEROLE NOREPLICATION NOBYPASSRLS'} PASSWORD '${password}';\n`)
-  run(bin, 'psql', client, root, `CREATE DATABASE toolkit_test OWNER ${role};\n`)
+  if (template) run(bin, 'psql', client, root, `ALTER ROLE ${role} PASSWORD '${password}';\n`)
+  else run(bin, 'psql', client, root, `CREATE ROLE ${role} LOGIN NOSUPERUSER NOCREATEDB ${administrative ? 'CREATEROLE NOREPLICATION BYPASSRLS' : migration ? 'CREATEROLE NOREPLICATION NOBYPASSRLS' : 'NOCREATEROLE NOREPLICATION NOBYPASSRLS'} PASSWORD '${password}';\n`)
+  if (!template) run(bin, 'psql', client, root, `CREATE DATABASE toolkit_test OWNER ${role};\n`)
   run(bin, 'psql', client, root, 'ALTER ROLE toolkit_admin NOLOGIN;\n')
   // The admin profile gives the fixture owner only the extra attributes required to create migration roles.
   fs.writeFileSync(file(data, 'pg_hba.conf'), `local all all reject\nhost ${administrative || migration ? 'all all' : 'toolkit_test toolkit_test'} 127.0.0.1/32 scram-sha-256\nhost all all 0.0.0.0/0 reject\nhost all all ::0/0 reject\n`)
@@ -472,4 +558,4 @@ async function main(args) {
 module.exports = { main }
 // Garbage collection affects fixtures of every session, so only a human terminal can request it.
 const humanOnly = args => args[0] === 'gc' && !(process.stdin.isTTY && process.stdout.isTTY) ? Promise.reject(Error('pg-test gc runs only from a human terminal. Stop your own fixture with pg-test stop <id>.')) : main(args)
-if (require.main === module) humanOnly(process.argv.slice(2)).then(result => console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2)), error => { console.error(error.message); process.exitCode = 1 })
+if (require.main === module) humanOnly(process.argv.slice(2)).then(result => console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2)), error => { console.error(error.message); process.exitCode = error.exitCode ?? 1 })

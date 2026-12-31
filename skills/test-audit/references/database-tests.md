@@ -48,10 +48,11 @@ A rollback is the fastest reset, but it is a weaker check. Deferred constraints,
 
 **Copy of a prepared data folder**
 
-This is one step of the fixture tool, not of each project, because the tool owns the port, the password, and the cleanup.
+This is one step of the fixture tool, not of each project, because the tool owns the port, the password, and the cleanup. On a Mac with the Toolkit, use `pg-test start --build-template`, `pg-test save-template <id> <key>`, and `pg-test start --template <key>`. They follow the rules below. The project supplies the key and runs its migrations. In CI on Linux, the project's own helper must follow the same rules.
 
-- Run the migrations once, run `VACUUM (FREEZE, ANALYZE)`, and stop the server in `fast` mode. A stop in `immediate` mode makes each copy start with a recovery.
-- Copy the folder without `postmaster.pid` and `postmaster.opts`. Give each copy its own port, socket folder, and password. No login role in the prepared folder keeps a usable password.
+- Run the migrations once, and stop the server in `fast` mode. A stop in `immediate` mode makes each copy start with a recovery.
+- Do not run `VACUUM` or `ANALYZE` before the stop, unless the present setup does. They change the row estimates of the tables, so queries can get other plans than on a server that ran the migrations.
+- Copy the folder without `postmaster.pid` and `postmaster.opts`. Give each copy its own port, socket folder, and password. The role that `pg-test` creates has no password in the prepared folder. Roles that the migrations create keep theirs, so use only test passwords.
 - Refuse a folder with tablespaces, because their links point outside the copy.
 - Do not use copies for tests of replication. All copies have the same system identifier.
 - Counters in the statistics views start with the values of the template. Compare differences, not absolute values.

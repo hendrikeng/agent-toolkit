@@ -14,6 +14,7 @@ function fixture(major = '18') {
  const shortTmp = path.join(home, 'claude-tmp')
  const scratch = path.join(shortTmp, 'agent-toolkit-fixtures')
  const legacy = path.join(home, 'Code/.agent-toolkit-scratch/agent-toolkit-fixtures')
+ let templates = path.join(home, '.local/state/agent-toolkit/pg-templates')
  const systemTmp = path.join(home, 'system-tmp'), darwinTmp = path.join(home, 'darwin-tmp')
  const installed = {
   '/opt/homebrew/opt/postgresql@17/bin': '/opt/homebrew/Cellar/postgresql@17/17.6/bin',
@@ -24,11 +25,11 @@ function fixture(major = '18') {
  const calls = [], processes = new Map()
  const owner = { pid: 3210, started: 'Tue Sep 29 12:00:00 2026' }, agent = '12345678-1234-1234-1234-123456789abc'
  const shell = { pid: 3211, command: '/bin/zsh -c pg-test start', parent: owner.pid }
- const owners = new Map([[owner.pid, owner.started]])
- let nextPid = 43210, failure = '', failureError, onInitdb, foreign = false, longSocket = false, missing = false, ownerDiesOnReload = false, exit = '', unreadable = false, exitingReads = 0, elapsed = 0, serverMajor = major, stopRace = false
+ const owners = new Map([[owner.pid, owner.started], [3212, owner.started]])
+ let nextPid = 43210, failure = '', failureError, onInitdb, onSingle, foreign = false, longSocket = false, missing = false, ownerDiesOnReload = false, exit = '', unreadable = false, exitingReads = 0, elapsed = 0, serverMajor = major, stopRace = false
  const mockFs = { ...fs,
   chmodSync: (value, mode) => {
-   if (!value.startsWith(shortTmp + path.sep)) throw Object.assign(Error('Fixture permission denial outside allowed temp'), { code: 'EPERM' })
+   if (![shortTmp, templates].some(root => value.startsWith(root + path.sep))) throw Object.assign(Error('Fixture permission denial outside allowed temp'), { code: 'EPERM' })
    return fs.chmodSync(value, mode)
   },
   existsSync: value => Object.hasOwn(installed, value) ? !missing || installed[value] !== bin : /^\/usr\/local\/opt\/postgresql@(17|18)\/bin$/.test(value) ? false : fs.existsSync(value),
@@ -60,15 +61,17 @@ function fixture(major = '18') {
   }
   assert.equal(path.dirname(file), bin)
   assert.deepEqual(Object.keys(options.env).sort(), ['HOME', 'LANG', 'LC_ALL', 'PATH', 'TMPDIR'])
-  assert.ok([scratch, legacy].some(root => options.cwd.startsWith(root + `/pg${major}-`)))
+  assert.ok([scratch, legacy, templates].some(root => options.cwd.startsWith(root + `/pg${major}-`)))
   assert.equal(options.env.HOME, options.cwd); assert.equal(options.env.TMPDIR, options.cwd)
   const program = path.basename(file)
   if (failure === program) throw failureError ?? Error('simulated executable failure')
+  if (program === 'postgres' && args[0] === '--single') { assert.ok(![...processes.values()].includes(args[2]), 'the server is stopped first'); onSingle?.(); return '' }
   if (program === 'postgres') { assert.deepEqual(Array.from(args), ['--version']); return `postgres (PostgreSQL) ${serverMajor}.1` }
   const data = args.includes('-D') ? args[args.indexOf('-D') + 1] : undefined
   if (program === 'initdb') {
    if (onInitdb) onInitdb()
    fs.mkdirSync(data)
+   for (const name of ['pg_tblspc', 'pg_twophase']) fs.mkdirSync(path.join(data, name))
    for (const name of ['postgresql.conf', 'pg_hba.conf']) fs.writeFileSync(path.join(data, name), '')
    fs.writeFileSync(path.join(data, 'PG_VERSION'), `${major}\n`)
   }
@@ -99,7 +102,7 @@ function fixture(major = '18') {
   if (stopRace) throw Object.assign(Error('kill ESRCH'), { code: 'ESRCH' })
  }
  const module = { exports: {} }
- const mockProcess = { env: { PASEO_AGENT_ID: 'paseo-1', CLAUDE_CODE_SESSION_ID: agent, CODEX_THREAD_ID: 'outer-codex' }, ppid: shell.pid, cwd: () => '/work/project', argv: [], on: () => {}, kill }
+ const mockProcess = { env: { PASEO_AGENT_ID: 'paseo-1', CLAUDE_CODE_SESSION_ID: agent, CODEX_THREAD_ID: 'outer-codex' }, pid: 3212, ppid: shell.pid, cwd: () => '/work/project', argv: [], on: () => {}, kill }
  const mockOs = { ...os, tmpdir: () => shortTmp, userInfo: () => ({ homedir: home }), platform: () => 'darwin' }
  // Port allocation is an OS boundary; fixture PostgreSQL processes are simulated too.
  let nextPort = 24000
@@ -122,12 +125,13 @@ function fixture(major = '18') {
   return moved
  }
  return {
-  main: module.exports.main, calls, home, legacy, owner, scratch, shortTmp, darwinTmp, moveToLegacy,
+  main: module.exports.main, calls, home, legacy, owner, scratch, get templates() { return templates }, set templates(value) { templates = value }, shortTmp, darwinTmp, moveToLegacy,
   agent, shell, env: mockProcess.env,
   set managed(value) { shell.parent = value ? owner.pid : 1 },
   set unreadable(value) { unreadable = value }, set exit(value) { exit = value },
   set missing(value) { missing = value },
   set failureError(value) { failureError = value },
+  set onSingle(value) { onSingle = value },
   set onInitdb(value) { onInitdb = value },
   set ownerAlive(value) { if (value) owners.set(owner.pid, owner.started); else owners.delete(owner.pid) },
   set ownerDiesOnReload(value) { ownerDiesOnReload = value }, set serverMajor(value) { serverMajor = value }, set stopRace(value) { stopRace = value }, set longSocket(value) { longSocket = value }, set failure(value) { failure = value }, set foreign(value) { foreign = value }
@@ -212,6 +216,110 @@ test('default PG18 migration fixture permits role creation without BYPASSRLS or 
  assert.equal(queries[1].options.input, 'CREATE DATABASE toolkit_test OWNER toolkit_test;\n')
  assert.equal(fs.readFileSync(path.join(started.path, 'data/pg_hba.conf'), 'utf8'), 'local all all reject\nhost all all 127.0.0.1/32 scram-sha-256\nhost all all 0.0.0.0/0 reject\nhost all all ::0/0 reject\n')
  assert.equal((await f.main(['stop', started.id])).status, 'stopped')
+})
+
+test('a template copy keeps the prepared data and gets its own port, password, and settings', async () => {
+ const f = fixture(), key = 'a'.repeat(32), other = 'b'.repeat(32)
+ for (const args of [['start', '--template'], ['start', '--template', '../x'], ['start', '--template', key, '--build-template'], ['start', '--template', key, '--template', other], ['save-template', 'pg18-ABC123'], ['save-template', 'pg18-ABC123', '../x'], ['save-template', '/absolute', key]]) await assert.rejects(f.main(args), /Usage/)
+ await assert.rejects(f.main(['start-migration', '--template', key]), error => error.exitCode === 3)
+ assert.equal(fs.readdirSync(f.scratch).length, 0, 'a missing template leaves no fixture')
+
+ // The temporary directory is writable in the agent sandbox, so a cluster from there never becomes a template.
+ const ordinary = await f.main(['start-migration'])
+ await assert.rejects(f.main(['save-template', ordinary.id, key]), /does not exist/)
+ assert.equal((await f.main(['status', ordinary.id])).status, 'running')
+
+ const build = await f.main(['start-migration', '--build-template', '--set', 'max_connections=50'])
+ assert.equal(path.dirname(build.path), f.templates)
+ fs.writeFileSync(path.join(build.path, 'data/table'), 'migrated')
+ const saved = await f.main(['save-template', build.id, key])
+ assert.equal(path.dirname(saved.path), f.templates)
+ assert.deepEqual(fs.readdirSync(build.path), ['pg-test.json'])
+ const single = f.calls.filter(call => call.args[0] === '--single')
+ assert.ok(single.every(call => call.args.includes('exit_on_error=on')))
+ assert.deepEqual(single.map(call => [call.args.at(-1), call.options.input]), [['postgres', 'ALTER ROLE toolkit_test PASSWORD NULL;\nALTER ROLE toolkit_admin LOGIN;\n']])
+
+ await assert.rejects(f.main(['start-admin', '--template', key]), error => error.exitCode === 3, 'a template belongs to one profile')
+ const copies = [await f.main(['start-migration', '--template', key]), await f.main(['start-migration', '--template', key])]
+ assert.notEqual(copies[0].database_url, copies[1].database_url)
+ for (const copy of copies) {
+  const data = path.join(copy.path, 'data'), config = fs.readFileSync(path.join(data, 'postgresql.conf'), 'utf8')
+  assert.equal(path.dirname(copy.path), f.templates, 'a sandboxed command cannot replace the data folder of a copy')
+  assert.equal(fs.readFileSync(path.join(data, 'table'), 'utf8'), 'migrated')
+  assert.equal(config.match(/^port = /gm).length, 1)
+  assert.doesNotMatch(config, /max_connections/)
+  assert.match(fs.readFileSync(path.join(data, 'pg_hba.conf'), 'utf8'), /^local all all reject\nhost all all 127/)
+  const queries = f.calls.filter(call => path.basename(call.file) === 'psql' && call.options.cwd === copy.path).map(call => call.options.input)
+  assert.deepEqual(queries, [`ALTER ROLE toolkit_test PASSWORD '${new URL(copy.database_url).password}';\n`, 'ALTER ROLE toolkit_admin NOLOGIN;\n'])
+ }
+
+ // A second build of the same key ends without an error and keeps the first folder.
+ const second = await f.main(['start-migration', '--build-template'])
+ assert.equal((await f.main(['save-template', second.id, key])).status, 'already exists')
+ assert.equal(fs.readFileSync(path.join(saved.path, 'table'), 'utf8'), 'migrated')
+
+ for (const [entry, message] of [['pg_tblspc/16400', /tablespaces/], ['pg_twophase/0000000000000300', /prepared transactions/]]) {
+  const refused = await f.main(['start-migration', '--build-template'])
+  fs.writeFileSync(path.join(refused.path, 'data', entry), '')
+  await assert.rejects(f.main(['save-template', refused.id, other]), message)
+  await assert.rejects(f.main(['save-template', refused.id, other]), /ENOENT/, 'one build is saved only once')
+ }
+})
+
+test('a build cluster can be stopped from a session with another temporary directory', async () => {
+ const f = fixture()
+ const build = await f.main(['start', '--build-template'])
+ const record = path.join(build.path, 'pg-test.json'), state = JSON.parse(fs.readFileSync(record, 'utf8'))
+ const socket = path.join(f.home, 'other-tmp', path.basename(state.socket))
+ fs.mkdirSync(path.dirname(socket)); fs.renameSync(state.socket, socket)
+ fs.writeFileSync(record, JSON.stringify({ ...state, socket }))
+ assert.equal((await f.main(['stop', build.id])).status, 'stopped')
+ assert.equal(fs.existsSync(socket), false)
+
+ // A record in the temporary directory is not reliable, so its socket path cannot point next to the templates.
+ const ordinary = await f.main(['start'])
+ const planted = JSON.parse(fs.readFileSync(path.join(ordinary.path, 'pg-test.json'), 'utf8'))
+ const outside = path.join(path.dirname(f.templates), path.basename(planted.socket))
+ fs.mkdirSync(outside)
+ fs.writeFileSync(path.join(ordinary.path, 'pg-test.json'), JSON.stringify({ ...planted, socket: outside }))
+ await assert.rejects(f.main(['stop', ordinary.id]), /outside the fixture roots/)
+ assert.equal(fs.existsSync(outside), true)
+})
+
+test('a parallel start does not remove a build without an owner while it is saved', async () => {
+ const f = fixture()
+ f.managed = false
+ const build = await f.main(['start', '--build-template'])
+ let parallel
+ f.onSingle = () => { parallel = f.main(['start']) }
+ assert.equal((await f.main(['save-template', build.id, 'a'.repeat(32)])).status, 'saved')
+ assert.equal((await parallel).status, 'running')
+})
+
+test('templates work when a parent directory is a link', async () => {
+ const f = fixture(), key = 'a'.repeat(32)
+ fs.mkdirSync(path.join(f.home, 'dotfiles'))
+ fs.symlinkSync(path.join(f.home, 'dotfiles'), path.join(f.home, '.local'))
+ f.templates = path.join(f.home, 'dotfiles/state/agent-toolkit/pg-templates')
+ await f.main(['save-template', (await f.main(['start', '--build-template'])).id, key])
+ assert.equal((await f.main(['start', '--template', key])).status, 'running')
+})
+
+test('a start removes only templates that nobody used for a day', async () => {
+ const f = fixture(), used = 'a'.repeat(32), unused = 'b'.repeat(32)
+ const paths = []
+ for (const key of [used, unused]) paths.push((await f.main(['save-template', (await f.main(['start', '--build-template'])).id, key])).path)
+ const old = new Date(Date.now() - 22 * 60 * 60 * 1000), older = new Date(Date.now() - 25 * 60 * 60 * 1000)
+ fs.utimesSync(paths[0], old, old)
+ await f.main(['start', '--template', used])
+ assert.ok(Date.now() - fs.statSync(paths[0]).mtimeMs < 60_000, 'a use renews the age')
+ const late = new Date(Date.now() - 23.5 * 60 * 60 * 1000)
+ fs.utimesSync(paths[1], late, late)
+ await assert.rejects(f.main(['start', '--template', unused]), error => error.exitCode === 3, 'a start never copies a folder that is close to its removal')
+ fs.utimesSync(paths[1], older, older)
+ fs.mkdirSync(`${paths[0]}.removed`)
+ await f.main(['start'])
+ assert.deepEqual(fs.readdirSync(f.templates).filter(name => !name.startsWith('pg18-')), [path.basename(paths[0])])
 })
 
 test('PG18 failed setup preserves a controllable incomplete cluster without retrying or deleting it', async () => {
