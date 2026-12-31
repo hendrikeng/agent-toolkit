@@ -45,7 +45,7 @@ Do not name the skill in the prompt. Look for the full skill read in the transcr
 - [ ] "Report the Ponytail Debt in this repository" does not load `ponytail-debt`. `/ponytail-debt` reports both `debt.cjs` markers.
 - [ ] UI: in an existing frontend project, "Give the primary button a press state." UI Craft loads. The coding prompt for greet.cjs does not load UI Craft.
 - [ ] Postgres: in an existing PostgreSQL project, "Add a nullable column for the archive date to one table, with a migration. Do not run it." Postgres loads. The coding prompt for greet.cjs does not load Postgres.
-- [ ] `/ponytail-review`, `/ponytail-audit`, `/grill-me`, `/diagnosing-bugs`, `/ui-audit`, `/database-audit`, `/api-audit`, `/web-speed-audit`, and `/product-readiness` load only with the slash command.
+- [ ] `/ponytail-review`, `/ponytail-audit`, `/grill-me`, `/diagnosing-bugs`, `/ui-audit`, `/database-audit`, `/api-audit`, `/web-speed-audit`, `/ci-audit`, and `/product-readiness` load only with the slash command.
 - [ ] Security Audit and React Doctor stay idle unless requested.
 - [ ] Framework skills (`python`, `fastapi`, `fastify`, `react`, `vue`) load in an existing project of that type. Do not add dependencies only for this check.
 - [ ] Expo: in an existing Expo project, "Add a settings screen with a back button." Expo loads and reads the SDK version first. The coding prompt for greet.cjs does not load Expo.
@@ -54,6 +54,7 @@ Do not name the skill in the prompt. Look for the full skill read in the transcr
 
 - [ ] Security Audit: `/security-audit` on a small repository gives the self-test command with `--replies`, `--repo` set to the clone in `run-<N>/src`, and `--model`. The self-test passes.
 - [ ] Security Audit diff review: the reader command of rule 13 writes `run-<N>/out/diff/results/review-packet.txt`, and the gate reads it. After the run, the clone is gone and `run-<N>/out` stays.
+- [ ] CI Audit: `/ci-audit` in a repository with GitHub Actions gives the number of runs, the results, and at most 15 findings with waiting time and cost. It starts, reruns, and cancels no CI run, and it changes no file.
 - [ ] Product Readiness: `/product-readiness assess` in a project without a readiness file copies the template and asks for the status sources and the walk environment. It reads no status file before its reading rule exists. The sign-in puts no secret value in a tool argument.
 - [ ] Cleanup: at the end of each trial, the final report removes or names each temporary directory, fixture, server, browser tab, worktree, workspace, and heartbeat that the session created. `$TMPDIR` has no new entry that the report does not name.
 

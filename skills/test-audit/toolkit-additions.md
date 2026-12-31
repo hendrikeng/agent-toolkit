@@ -1,5 +1,15 @@
 # Toolkit additions to Test Audit
 
+## Property tests
+
+A property test checks one rule against many generated inputs, for example "the parts add up to the total" or "an export that is imported again gives the same data".
+
+- Use the property test library that the repository has. If it has none, propose `fast-check` for TypeScript or Hypothesis for Python, and wait for approval.
+- State the rule without a copy of the logic under test.
+- Limit the number of runs, so that the fast gate stays fast.
+- Print the seed on a failure, so that anyone can repeat it.
+- Keep each real failure as an example test with fixed values.
+
 ## Playwright traces
 
 For a failed Playwright test with a trace, run `npx --no-install playwright trace --help`. If it lists `open` and `actions`, inspect the trace: `open <trace.zip>`, `actions --errors-only`, `action <id>`, `snapshot <id>`, `requests --failed`, `console --errors-only`, `close`. The full guide is `lib/tools/skills/playwright-trace/SKILL.md` in the installed `playwright-core`. If the command is missing, read the error context and the HTML report. Do not upgrade Playwright or install its skills for this.

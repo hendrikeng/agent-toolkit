@@ -73,6 +73,7 @@ The dates when L9 to L12 apply come from memory, not from a source. Check them w
 | S3 | The runtime version is supported | Always | Version and its end-of-life date | Worker batch |
 | S4 | One secret scan of the full Git history | Always | Command and result, without secret values | Worker batch, `security-audit` if hits |
 | S5 | CI actions are pinned to a commit, and new package versions install only after a delay | Always | Workflow lines and the package manager configuration | Worker batch |
+| S6 | CI runs for each change, and each required check really ran | Always | For each required check: the newest run with the result `success` or `failure`, and its date. If a check has only skipped or cancelled runs, `Exercised` is `no`, and the item stays open. A full local gate on the exact commit is evidence for that commit only. | Worker batch, `ci-audit` (B) if CI is slow, often red, or does not run |
 
 ## Accessibility
 

@@ -1,5 +1,6 @@
 [
   { "skill": "caveman", "repo": "JuliusBrussee/caveman", "paths": ["skills/caveman"], "pin": "b4ee71d557d96e3cbc14f88fa6e953a1362865f5" },
+  { "skill": "ci-audit", "repo": "vincentkoc/vstack", "paths": ["skills/tune-ci"], "pin": "37f72b1cdffcfad1b6f13dd414af6ff7ab4cf662" },
   { "skill": "diagnosing-bugs", "repo": "mattpocock/skills", "paths": ["skills/engineering/diagnosing-bugs"], "pin": "9169c92c5e536f285f006f878095963b4afc675e" },
   { "skill": "expo", "repo": "expo/skills", "paths": ["plugins/expo/skills/expo-overview", "plugins/expo/skills/expo-project-structure", "plugins/expo/skills/expo-router", "plugins/expo/skills/expo-native-ui", "plugins/expo/skills/expo-ui", "plugins/expo/skills/expo-design-system", "plugins/expo/skills/expo-data-fetching", "plugins/expo/skills/expo-dev-client", "plugins/expo/skills/expo-upgrade", "plugins/expo/skills/expo-examples", "plugins/expo/skills/eas-app-stores", "plugins/expo/skills/eas-update", "plugins/expo/skills/eas-workflows"], "pin": "759923e0f388dbdab41d014a47fbf87a74bf6621", "deferred": "Reference files are unchanged upstream text. Review by 2027-03-01, when mobile work starts, or at each Expo SDK release." },
   { "skill": "fastapi", "repo": "fastapi/fastapi", "paths": ["fastapi/.agents/skills/fastapi"], "pin": "df8fb40fe519ee7af37c7cec6bb3d0638106111e" },

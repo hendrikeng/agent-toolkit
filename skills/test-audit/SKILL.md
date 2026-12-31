@@ -27,6 +27,24 @@ Prefer an existing table, fixture, or owner-boundary test over a near duplicate.
 
 A bug regression test must fail on the pre-fix code for the intended reason and pass after the owner-boundary fix. If you cannot show the pre-fix failure, report that. Do not repeat the same regression at each layer that it crosses.
 
+To keep a bug from coming back, take the first of these that works:
+
+1. A type that makes the wrong state impossible, for example separate ID types or a switch that must handle each case.
+2. A lint rule for the pattern, or a forbidden import across a boundary.
+3. A property test, for a rule that must hold for many inputs: money and tax sums, dates, import and export round trips, parsers, and permissions. Read "Property tests" in `toolkit-additions.md` first. Do not use one for UI or simple create, read, update, and delete code.
+4. An example test for this one bug.
+
+The check must catch the mistake, not only this instance. Do not write a check that matches the exact text, file, or line of the old bug.
+
+## Database tests
+
+Before you add a PostgreSQL test with its own server, database, or schema, and when database tests are slow, read [references/database-tests.md](references/database-tests.md). In short:
+
+- Reuse the fixture of the repository. Do not write a second one.
+- Measure the server start, the schema, the seed data, the test body, and the reset before you change anything.
+- Give a test only the isolation that it needs: a reset for rows, a copied database for its own schema, a copied server for roles, and the real migrations only for tests of migrations.
+- Tests run on the same runtime and the same PostgreSQL major version as production.
+
 ## Low-value patterns
 
 Reject or audit tests with these patterns unless they independently protect a retained contract:
@@ -46,6 +64,9 @@ Reject or audit tests with these patterns unless they independently protect a re
 - one identical mock that stands in for different APIs;
 - fixtures that supply the receipt, admission, persistence, or callback order that the owner must produce;
 - capability tests that repeat declared flags instead of exercising the promised behavior;
+- change detectors, which fail on each edit and on no wrong behavior, for example a snapshot of the fixed code;
+- fixed sleeps; wait for a condition with a limit, or use a fake timer;
+- a new server or a replay of all migrations for a test that changes only rows;
 - negative controls that pass because of a different guard or an unreachable path;
 - names or fixtures that promise more behavior than the input exercises.
 
@@ -76,6 +97,8 @@ Record these facts for each deletion candidate:
 
 If a fact is missing, do not delete the candidate.
 
+Agents copy the test patterns that they find. Count each bad pattern across the repository, report the ones that repeat most, and fix or remove those first.
+
 Choose one coherent owner-boundary batch. Remove obsolete test-only production seams instead of preserving aliases. Move retained regressions to their canonical owner. Consolidate repeated assertions into one owner-boundary contract.
 
 Do not add replacement tests that restate the same implementation. Prefer net-negative production code when removing a test-only seam.
@@ -92,6 +115,7 @@ Do not add replacement tests that restate the same implementation. Prefer net-ne
 
 Report:
 
+- the bad patterns that repeat most, with their counts;
 - the low-value categories removed;
 - production owner simplifications;
 - false positives retained and why they remain valuable;
@@ -99,4 +123,4 @@ Report:
 - production code versus test and test-support changes;
 - named follow-ups.
 
-Toolkit additions: for a failed Playwright test, UI test patterns, and audit numbers, read `toolkit-additions.md` in this directory.
+Toolkit additions: for database tests, read `references/database-tests.md`. For property tests, a failed Playwright test, UI test patterns, and audit numbers, read `toolkit-additions.md` in this directory.

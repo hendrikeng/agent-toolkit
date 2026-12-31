@@ -19,3 +19,5 @@ Reviewed against revision `198cfde8859a78eaa63f7956a1ef132a51860b92` on 2026-12-
 Reviewed against revision `827a4056b6d7c3c321469d9398a5b5335d149c11` on 2026-12-22. That revision changes only link paths to OpenClaw documents, which the Toolkit does not copy. The Toolkit text did not change.
 
 Toolkit change: the last line of `SKILL.md` points to `toolkit-additions.md`. That file is Toolkit text, not upstream text. It points to the trace commands and the trace guide that the installed Playwright ships. It also lists UI test patterns and the numbers of an audit. When you update from upstream, keep the file and add the pointer line again.
+
+Toolkit change on 2026-12-31: `SKILL.md` adds the order of checks that keep a bug from coming back, two low-value patterns (change detectors and fixed sleeps), and the count of repeated bad patterns in an audit. `toolkit-additions.md` adds the rules for property tests. The ideas come from shared prompts and are restated in Toolkit words. `references/database-tests.md` and the section "Database tests" are Toolkit text. When you update from upstream, add these parts again.
