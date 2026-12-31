@@ -31,13 +31,19 @@ Is the pointer currently down?
 ### Release phase
 
 - A custom drag finishes with a spring that starts at the velocity of the gesture. The element leaves the finger at the speed that it had. With a fixed-duration ease, each fling lands the same way, and that looks fake.
-- Dismiss on distance or velocity. A drag past a distance threshold (about 40 to 50% of the travel) dismisses. A fast flick over a short distance also dismisses. In Motion, read both from `info.offset` and `info.velocity` in `onDragEnd`. With a distance-only threshold, flicks feel ignored.
+- Dismiss on distance or velocity. A drag past a distance threshold (about 40 to 50% of the travel) dismisses. A fast flick over a short distance also dismisses. In Motion, read the distance from `info.offset` in `onDragEnd` and track the speed yourself (see "Motion drag properties"). With a distance-only threshold, flicks feel ignored.
+- Compare the direction of the flick with the direction of the drag. A quick flick back means cancel, also past the distance threshold.
+- Use the speed of the last move. If that move was more than about 50ms before the release, use zero, because a finger that stopped sends no more moves. An average over a longer window hides a quick change of direction.
+- A cancelled gesture is not a release. `pointercancel` fires when the browser takes over, usually to scroll. Always return to rest and skip both tests. Motion calls `onDragEnd` for it too, so test `event.type === "pointercancel"`.
+- Move a dismissed element past the edge of the viewport. On a wide screen, one card width is not enough, and the element disappears while it is still visible.
 - Bounce belongs only at the end of a drag. A drag applies force, like a ball thrown at a wall, so a small bounce on release feels physical. If a button press closes the same element, use zero bounce, because no force was applied. Keep bounce at 0.1 to 0.3. Smaller elements need more bounce to look the same.
 - Snap back fast. If the gesture does not pass the threshold, return quickly with the spring. A slow snap-back feels like the UI disagrees with the user.
 
 ## Interruptibility
 
 The user must be able to catch a sheet while it closes and drag it back. Springs allow this: a spring keeps its current velocity when it gets a new target. CSS `@keyframes` restart from zero and cannot be caught. For this reason, the early CSS enter animation of Sonner made toasts jump when a second toast arrived. Never use a keyframe animation on anything that a gesture can touch. Use CSS transitions and springs only.
+
+If you track the position yourself, read the current position on the screen at pointer-down (`getComputedStyle(el).transform`). Your state already holds the target, so a start from that value makes the element jump.
 
 ## Linked values
 
@@ -54,19 +60,32 @@ With one source of truth, the overlay always fades exactly as far as the drawer 
 
 ```jsx
 const y = useMotionValue(0);
+const last = useRef({ t: 0, velocity: 0 });
 
 <motion.div
   drag="y"
   style={{ y }}
+  onDragStart={() => { last.current = { t: performance.now(), velocity: 0 }; }}
+  onDrag={(e, info) => {
+    if (!info.delta.y) return; // Motion can repeat the last move on the next frame
+    const now = performance.now();
+    last.current = { velocity: (info.delta.y / Math.max(now - last.current.t, 8)) * 1000, t: now };
+  }}
   dragConstraints={{ top: 0 }}
   dragElastic={0.2}
   dragMomentum={false}
   onDragEnd={(e, info) => {
-    if (info.offset.y > threshold || info.velocity.y > 500) dismiss();
-    else animate(y, 0, { type: 'spring', duration: 0.5, bounce: 0.2, velocity: info.velocity.y });
+    const cancelled = e.type === 'pointercancel'; // the browser took over
+    const rested = performance.now() - last.current.t > 50;
+    const velocity = cancelled || rested ? 0 : last.current.velocity;
+    const flickedBack = velocity < -200;
+    if (!cancelled && !flickedBack && (info.offset.y > threshold || velocity > 500)) dismiss();
+    else animate(y, 0, { type: 'spring', duration: 0.5, bounce: 0.2, velocity });
   }}
 />
 ```
+
+Do not use `info.velocity` for the decision. Motion averages it over 100ms, so a quick flick back can still look like a forward move.
 
 `dragMomentum` is on by default. That is correct for a flung card and wrong for a simple move. Turn it off when the element must stop where the finger stops. The example turns it off because `onDragEnd` gives the release to its own spring. `dragConstraints` takes a ref or a bounds object.
 
@@ -91,6 +110,8 @@ An element dismisses in the direction from which it entered. The Sonner toast sl
 ## Hold gestures are asymmetric
 
 Hold-to-delete and similar press-and-hold interactions use `linear` during the hold. The animation shows time, and time passes linearly. Another curve gives a false picture of the remaining time. If the user releases before completion, snap back fast with `ease-out`. Symmetric timing here is a bug.
+
+Start the action from a timer, not from `transitionend`, and cancel when the finger slides off the button. The hold-to-confirm recipe in [animate.md](animate.md) gives the reasons.
 
 ## Touch checklist
 

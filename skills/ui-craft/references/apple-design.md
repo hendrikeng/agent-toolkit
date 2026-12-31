@@ -188,10 +188,16 @@ Also avoid moving backgrounds over the full viewport, slow looping oscillations 
 @media (prefers-reduced-motion: reduce) {
   .sheet { transition: opacity 200ms ease; transform: none !important; }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .toolbar { background: white; backdrop-filter: none; }
+/* After the light and dark rules, so these win. Set both the surface and its
+   text, once per theme, or dark mode ends up with light text on white. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .toolbar { background: Canvas; color: CanvasText; backdrop-filter: none; }
 }
 ```
+
+`Canvas` and `CanvasText` follow the `color-scheme` of the element. Use them only if the whole app supports light and dark through `color-scheme`. If the app has its own theme class or only a light theme, use its solid surface and text tokens instead. Test both settings at the same time, in light and in dark.
+
+Do not add a dark version to an app that has only a light one. The toolbar would turn dark with the system while its icons and buttons stay dark.
 
 ## 15. Typography
 

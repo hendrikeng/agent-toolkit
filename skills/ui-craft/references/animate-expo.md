@@ -304,36 +304,44 @@ function rubberband(overshoot, dimension, constant = 0.55) {
 Use this on each pressable in the app. It passes the frequency gate only because it is almost invisible: 120ms and a 3% scale, inside the press budget of 100 to 150ms. It needs no gesture and no shared value. A CSS transition is the whole implementation.
 
 ```jsx
-import Animated from 'react-native-reanimated';
+import { useState } from 'react';
+import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 import { Pressable, StyleSheet } from 'react-native';
 
-function PressableScale({ onPress, children }) {
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+function PressableScale({ onPress, style, children }) {
   const [pressed, setPressed] = useState(false);
+  const reduced = useReducedMotion();
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      hitSlop={12}
       pressRetentionOffset={16}
+      style={[style, styles.press, pressed && (reduced ? styles.dimmed : styles.pressed)]}
     >
-      <Animated.View style={[styles.box, pressed && styles.pressed]}>{children}</Animated.View>
-    </Pressable>
+      {children}
+    </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
-  box: {
+  press: {
+    opacity: 1,
     transform: [{ scale: 1 }],
-    transitionProperty: 'transform',
+    transitionProperty: ['transform', 'opacity'],
     transitionDuration: '120ms',
-    transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+    transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
   },
   pressed: { transform: [{ scale: 0.97 }] },
+  dimmed: { opacity: 0.8 },
 });
 ```
 
-`setState` is fine here, because it fires twice per press, not per frame. `hitSlop` brings a small icon up to the 44pt target without a larger visual. `pressRetentionOffset` stops a small finger drift from a cancel.
+Import `cubicBezier(…)` from Reanimated for a custom curve. The CSS string `'cubic-bezier(0.23, 1, 0.32, 1)'` throws `Invalid predefined timing function` when the component renders. Only keywords such as `'ease'`, `'ease-out'`, and `'linear'` work as strings.
+
+`setState` is fine here, because it fires twice per press, not per frame. The style of the button stays on the pressable, so `flex`, margins, and the touch area still work. Pass a plain style without `transform` or `opacity`, because the press styles replace them. `pressRetentionOffset` prevents a cancel when the finger drifts a little. Add `hitSlop` only when the visual is smaller than 44pt, such as a bare icon. On a full-size button, it takes taps from the neighbors.
 
 ## Bottom sheet that the user can drag to dismiss
 
@@ -406,6 +414,14 @@ const pan = useMemo(() => Gesture.Pan()
       x.set(withSpring(0, { duration: 300, dampingRatio: 1, velocity: e.velocityX }));
     }
   }), [onDelete, id]);
+```
+
+If a card can leave to both sides, change three lines of the recipe: remove the `Math.min(0, …)` limit in `onUpdate`, use the `dismiss` test below, and exit to `side * WIDTH`. Compare the direction too. With `Math.abs(projected)`, a hard flick back to cancel projects past the opposite threshold and dismisses the card on the other side. Dismiss only toward the side where the card already is, and let a flick back win over distance:
+
+```js
+const side = Math.sign(x.get());
+const flickedBack = Math.sign(e.velocityX) === -side && Math.abs(e.velocityX) > 200;
+const dismiss = !flickedBack && side * (x.get() + project(e.velocityX)) > SWIPE_THRESHOLD;
 ```
 
 The list closes the gap that the deleted row left, not the row:

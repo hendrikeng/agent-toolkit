@@ -224,6 +224,7 @@ Vaul hides a drawer this way before it animates the drawer in. If the user can d
 ```
 
 - The toast uses `ease`, not `ease-out`, and it is slower than typical UI. Sonner feels elegant partly because its motion matches the personality of the component, not the general UI budget.
+- For a toast that the user starts many times a day ("Saved", "Copied"), use 200 to 250ms and a shorter travel.
 - If `@starting-style` is not available, use a mount flag:
 
 ```jsx
@@ -281,17 +282,45 @@ Use this for destructive actions where a plain click is too easy to start by acc
   transition: clip-path 200ms var(--ease-out); /* release: snappy */
 }
 
-.button:active .overlay {
+/* Set by the same code that starts and clears the timer */
+.button[data-holding] .overlay {
   clip-path: inset(0 0 0 0);
   transition: clip-path 2s linear;             /* press: slow and deliberate */
 }
 
-.button:active {
+.button[data-holding] {
   transform: scale(0.97);
 }
 ```
 
 `linear` is correct here. The fill shows progress, and progress does not ease.
+
+Start the action from a timer, not from `transitionend`. If the user presses again while the fill still drains, the transition reverses, and the browser shortens a reversed transition. The second hold can then finish early and delete something. Start a 2s timer on press, clear it on release, and start the fill from empty each time:
+
+```js
+let timer;
+
+function startHold() {
+  clearTimeout(timer);
+  // Empty the fill without a transition, so a second press does not continue the old one
+  overlay.style.transition = 'none';
+  overlay.style.clipPath = 'inset(0 100% 0 0)';
+  overlay.getBoundingClientRect(); // apply it now
+  overlay.style.transition = '';
+  overlay.style.clipPath = '';
+  button.dataset.holding = '';
+  timer = setTimeout(() => { cancelHold(); onConfirm(); }, 2000);
+}
+
+function cancelHold() {
+  clearTimeout(timer);
+  delete button.dataset.holding;
+}
+```
+
+`onConfirm()` stands for your action. On `pointerdown`, call `startHold` only if `event.button === 0`, so that a right-click does not start the timer. On `contextmenu`, call only `preventDefault()`. Android sends this event about 500ms into a touch hold, so a cancel there makes the hold impossible. Also call `cancelHold` on `pointerup`, on `pointercancel` (the browser took over, for example to scroll), on `blur`, and when the pointer slides off the button. A mouse sends `pointerleave` for that, so call `cancelHold` there. For touch, compare the position with the button on `pointermove`, because touch does not send `pointerleave` during a press. For the keyboard, start on `keydown` of Space or Enter, ignore `event.repeat`, and cancel on `keyup`. Set `type="button"`, so that Enter does not submit a form.
+
+Keep the label readable on both colors. Clip a second, light copy of the label together with the fill.
 
 ## Tab indicator with a color transition
 
@@ -328,14 +357,29 @@ Start it with `IntersectionObserver`, or with Motion `useInView` and `{ once: tr
 Use springs, not durations, because the user can reverse the motion.
 
 ```js
-// Dismiss on a flick, not just on distance
-const timeTaken = Date.now() - dragStartTime.current;
-const velocity = Math.abs(swipeAmount) / timeTaken;
+// On pointerdown
+last = { y, t: performance.now(), velocity: 0 };
 
-if (Math.abs(swipeAmount) >= SWIPE_THRESHOLD || velocity > 0.11) {
+// On every pointermove: how fast is this move, in px/ms?
+if (y === last.y) return; // a sideways move does not end the flick
+const now = performance.now();
+last = { y, t: now, velocity: (y - last.y) / Math.max(now - last.t, 8) };
+```
+
+```js
+// On release: dismiss on a flick, not just on distance. A finger that rested
+// before lifting has no speed.
+const velocity = performance.now() - last.t < 50 ? last.velocity : 0;
+const dir = 1; // the way out: 1 is down, -1 is up
+const flickedBack = dir * velocity < -0.2;
+const flicked = dir * swipeAmount > 0 && dir * velocity > 0.5;
+
+if (!flickedBack && (flicked || dir * swipeAmount >= SWIPE_THRESHOLD)) {
   dismiss();
 }
 ```
+
+A flick back cancels, also past the distance threshold. The limits are the same as in [gestures.md](gestures.md): 500px/s forward and 200px/s back. A lower limit reacts to a small wobble of the finger. This recipe handles one element. For snap points and sheets, read [gestures.md](gestures.md).
 
 ```js
 // Set transform on the dragged element directly.
@@ -343,12 +387,13 @@ if (Math.abs(swipeAmount) >= SWIPE_THRESHOLD || velocity > 0.11) {
 element.style.transform = `translateY(${distance}px)`;
 ```
 
-Four details separate a good drag from a bad one:
+Five details separate a good drag from a bad one:
 
 - Capture the pointer when the drag starts, so that the drag continues when the pointer leaves the element.
 - Protect against multi-touch. Ignore new touch points with `if (isDragging) return`. Otherwise the element jumps when the user changes fingers.
 - Damp the motion past a boundary. The further the user drags past a natural edge, the less the element moves.
 - Use friction, not a wall. Allow the over-drag with more and more resistance.
+- Return on a cancelled drag. `pointercancel` means that the browser took over, usually to scroll. Skip the distance and velocity tests.
 
 Settle with a spring, so that an interrupted drag keeps its velocity:
 

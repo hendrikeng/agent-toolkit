@@ -62,22 +62,25 @@ Use `ease-out` to enter or exit, `ease-in-out` to move on screen, `ease` for hov
 | Tooltips, small popovers | 125–200ms |
 | Dropdowns, selects | 150–250ms |
 | Modals, drawers | 200–500ms |
+| Toasts | 400ms `ease`. 200–250ms for a confirmation that the user sees many times a day, such as "Saved" |
 | Marketing / explanatory | Can be longer |
 
 UI animation stays under 300 ms. Modals, drawers, sheets, and toasts are the exceptions. An exit is shorter than its entrance. A deliberate phase is slow and the system response is fast: a hold-to-confirm fill takes 2s `linear`, and the release takes 200ms `ease-out`. For drag, momentum, and gestures that the user can reverse, use a spring: `{ type: "spring", duration: 0.5, bounce: 0.2 }`. Keep bounce at 0.1 to 0.3, and use it only after a gesture with momentum.
 
 ## Properties, interruption, and access
 
-- Animate `transform` and `opacity`. `clip-path` is also allowed. Animate `height` only for an accordion. Never use `transition: all`.
+- Animate `transform` and `opacity`. `clip-path` is also allowed. Animate `height` only for an accordion. Never use `transition: all`, and always name the property, because `transition: 400ms ease` also means `all`.
+- If you write `var(--ease-out)`, make sure that the project defines it. An undefined variable makes the whole `transition` invalid, so nothing animates.
 - Never start from `scale(0)`. Start from `scale(0.95)` (0.9 to 0.97) with `opacity: 0`.
 - A popover, dropdown, menu, or tooltip scales from its trigger: set `transform-origin` to the origin variable of the library. Radix and reka-ui Select set this variable only with `position="popper"`. A modal stays centered.
 - Do not move a child through a CSS variable on its parent, because each descendant then recalculates its styles. Set `transform` on the element.
 - Animate from the current on-screen value. For anything that the user can trigger quickly or reverse, use CSS transitions or springs. Keyframes restart from zero, so use them only for spinners, marquees, and one-time entrances.
 - Never block, disable, or queue input while an animation runs. The state changes on the click, and the animation only shows the state.
 - An element exits along the path of its entrance.
+- If a closed element stays mounted, set `visibility: hidden` in the closed state and add `visibility` to the transition. With `opacity: 0` alone, the element still takes clicks and focus. `pointer-events: none` alone leaves it in the tab order.
 - Give each pressable element `transform: scale(0.97)` on `:active` with `transition: transform 160ms var(--ease-out)`. Show feedback on pointer-down, not on release.
 - Put hover motion inside `@media (hover: hover) and (pointer: fine)`. Touch screens keep a false hover after a tap. The Tailwind 4 `hover:` variant already applies only inside `@media (hover: hover)`, and that meets this rule.
-- With `prefers-reduced-motion: reduce`, use fewer and gentler animations, not zero. Keep opacity and color changes. Remove movement.
+- With `prefers-reduced-motion: reduce`, use fewer and gentler animations, not zero. Keep opacity and color changes. Remove movement. The reduced-motion rule must win, so match the specificity of the start and end states, for example `.popover[data-starting-style]`.
 - A group entrance has one entrance per container and a 30 to 80 ms stagger with uneven gaps. Never stagger UI that the user opens many times a day.
 
 ## Polish

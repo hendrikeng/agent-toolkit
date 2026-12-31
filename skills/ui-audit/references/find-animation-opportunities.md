@@ -28,7 +28,7 @@ Each of these classes is a known source of real opportunities:
 - Teleporting state: content that swaps, appears, or vanishes at once (conditional renders, route content, expanding sections) gets a fade or scale entrance from `scale(0.95–0.97)` with `opacity: 0`, `ease-out`, never `scale(0)`, and `@starting-style` for entry without JavaScript. Accordions that snap open get a height and opacity transition. List items that the user adds or removes with no bridge (on a list that is not high-frequency) get enter and exit transitions, not keyframes.
 - Missing spatial story: panels, popovers, and menus that appear with no connection to their trigger scale in with `transform-origin` at the trigger. Modals are exempt.
 - Group entrances: a grid or list that the user sees occasionally and that appears all at once gets an uneven 30 to 80 ms stagger, one entrance per container (see [the choreography reference](../../ui-craft/references/choreograph.md)). It never blocks interaction.
-- Gesture seams: draggable or swipeable elements that snap with no physics get springs (`{ type: "spring", duration: 0.5, bounce: 0.2 }`, bounce 0.1 to 0.3), dismissal by velocity (`Math.abs(distance)/elapsedMs > ~0.11`), and rubber-banding at boundaries.
+- Gesture seams: draggable or swipeable elements that snap with no physics get springs (`{ type: "spring", duration: 0.5, bounce: 0.2 }`, bounce 0.1 to 0.3), dismissal by velocity (the last move is faster than about `0.5px/ms` toward the way out, and a flick back cancels), and rubber-banding at boundaries.
 - The delight budget: rare moments with strong emotion that render flat, such as the first run, empty states, success, and completion. Only these moments welcome bounce, a generous stagger, or a longer beat.
 
 Useful searches: conditional renders with no transition (`{isOpen &&`, `v-if` without `<Transition>`, `display: none` toggles), `onClick` or `@click` handlers on elements with no `:active` or transition styles, `details` or accordion markup, drag handlers, lists rendered with `.map(` or `v-for`, and empty-state and success components.
@@ -46,7 +46,7 @@ Proposals are not findings. They go in the "Proposals" section of the audit outp
 
 | # | Location | Today | Purpose | Frequency | Proposed motion |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `Toast.vue:41` | New toasts appear instantly | Preventing a jarring change | Occasional | Enter via `@starting-style`: `opacity: 0; translateY(100%)` → settled, `transition: 400ms ease`, exit same edge |
+| 1 | `Toast.vue:41` | New toasts appear instantly | Preventing a jarring change | Occasional | Enter via `@starting-style`: `opacity: 0; translateY(100%)` → settled, `transition: transform 400ms ease, opacity 400ms ease`, exit same edge |
 | 2 | `Button.vue:18` | No press feedback | Feedback | Tens/day | `:active { transform: scale(0.97) }`, `transition: transform 160ms var(--ease-out)`: subtle enough for the frequency tier |
 
 Each "Proposed motion" cell has exact values: the curve, the duration, and the properties, from the project tokens or from UI Craft. Prefer `transform` and `opacity`. `clip-path` (hold-to-confirm) and a measured height (accordions) are the exceptions. Include reduced-motion handling (gentler, not zero), and the `@media (hover: hover) and (pointer: fine)` gate when the proposal uses hover.

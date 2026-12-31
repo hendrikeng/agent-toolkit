@@ -1,6 +1,6 @@
 ---
 name: fastapi
-description: Official FastAPI guidance for writing or upgrading applications, including path operations, dependencies, Pydantic models, streaming, Server-Sent Events (SSE), and serving frontends. Use for FastAPI work. Follows the FastAPI version of the repository.
+description: Official FastAPI guidance for writing or upgrading applications, including path operations, dependencies, Pydantic models, streaming, Server-Sent Events (SSE), MCP servers, and serving frontends. Use for FastAPI work. Follows the FastAPI version of the repository.
 ---
 
 # FastAPI
@@ -13,6 +13,7 @@ Find the pinned FastAPI version before you use a pattern below. Do not upgrade F
 
 | Feature | First version | Fallback |
 | --- | --- | --- |
+| `app.mcp()` | 0.169.0 | The existing MCP server of the project |
 | `max_body_size` | 0.164.0 | The existing limits of the project |
 | `form_limits` | 0.165.0 | The existing limits of the project |
 | `Depends(..., scope="lifespan")` | 0.166.0 | The existing lifespan handler |
@@ -39,6 +40,7 @@ Read the [upgrade guide](references/upgrading.md) only when the user asks for an
 * Put shared logic and resource acquisition in dependencies. Define a reusable alias such as `CurrentUserDep = Annotated[User, Depends(get_current_user)]`. Use `user: CurrentUserDep` to receive its value or `dependencies=[CurrentUserDep]` to run it without receiving the value. For resources shared across requests, use `scope="lifespan"`. See [dependencies](references/dependencies.md) for cleanup, scopes, class dependencies, and concurrency limits.
 * Use regular `def` for path operations and dependencies that call blocking code or when unsure. FastAPI runs them in a thread pool. Use `async def` for nonblocking code that awaits async calls.
 * Give each HTTP operation its own function. Declare shared prefixes, tags, and dependencies on the `APIRouter`. See [path operations and routing](references/path-operations.md).
+* To add an MCP server, use `mcp = app.mcp()` and register tools with `@mcp.tool`. It needs the `mcp` extra of FastAPI, so get approval before you add it to an existing project. FastAPI dependencies, including authentication dependencies, do not apply to MCP tools. Without `app.mcp(auth=...)`, anyone who can reach the server can call its tools. See [MCP servers](references/mcp.md).
 
 ## Responses and frontends
 

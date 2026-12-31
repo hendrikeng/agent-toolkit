@@ -1,7 +1,11 @@
 # Attribution
 
 Vendored from [`AminBlg/SimpleEnglish`](https://github.com/AminBlg/SimpleEnglish),
-skill `simple-english` version 3.0.2, at revision
+skill `simple-english` version 3.0.3, at revision
+`1f90ffd6eb1de9f43b7e577c7eeeb89b38610639`.
+
+Version 3.0.3 changes only the version number of the skill, so the Toolkit text did
+not change. The copy before it was version 3.0.2, at revision
 `01c43f690f33631d788e0af3055c1c07d5974128`.
 
 The previous Toolkit copies were version 2.1.2, at revision

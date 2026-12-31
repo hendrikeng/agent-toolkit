@@ -10,7 +10,7 @@ There are two failure modes. The worse one is to fix only what the desktop shows
 
 ## Rules
 
-1. Each fix has a reason. Apply a rule where its reason applies, not everywhere by habit. `user-select: none` on body text is a defect. On a button it is correct.
+1. Each fix has a reason. Apply a rule where its reason applies, not everywhere by habit. `user-select: none` on body text is a defect. On a button it is correct. If the task is one component, fix that component. A rule on `html` changes each other screen too.
 2. Use media queries, not device sniffing. `(hover: hover)`, `(pointer: fine)`, `env()`, and `dvh` tell you what the platform can do. Never branch on user agent strings or screen width to guess touch.
 3. Touch and mouse are not exclusive. iPads have trackpads, laptops have touchscreens, and phones can have a mouse. Write for both at once. Gate by capability, not by device.
 4. Never disable zoom. `user-scalable=no` and `maximum-scale=1` are accessibility failures. Fix the input font size instead, which caused the zoom.
@@ -56,12 +56,15 @@ Touch users still need press feedback. Give it through `:active` (see section 5)
 iOS Safari and Android Chrome paint a translucent highlight over each tapped element that has a click handler. It is the loudest "this is a website" signal, and it fights your press feedback.
 
 ```css
-html {
+.card {
   -webkit-tap-highlight-color: transparent;
+}
+.card:active {
+  background: var(--gray-4);
 }
 ```
 
-Set it once, globally. Then give each tappable element its own `:active` state, because you removed the only feedback that the browser gave.
+The two rules belong together. The flash is the only feedback that the browser gives, so remove it only from an element that has its own `:active` state. The property is inherited, so on `html` it removes the flash from each link and button in the app. That is correct for a new app where each control has a pressed state. It is a side effect when you fix one card.
 
 ## 3. Layout has the wrong height
 
@@ -125,7 +128,7 @@ Keep press feedback at 100 to 160ms with `ease-out`. Use the project tokens if t
 
 ## 6. Pull-to-refresh takes over scroll
 
-Scroll past the top of the page starts pull-to-refresh on Android Chrome and the whole-page rubber band on iOS. That is fine on a document. It is wrong in an app with its own scroll containers, a drawer that the user drags down, or a canvas.
+Scroll past the top of the page starts pull-to-refresh on Android Chrome and the whole-page rubber band on iOS. That is fine on a document. It is wrong in an app with its own scroll containers, a drawer that the user drags down, or a canvas. Turn it off only to solve that problem, because people use pull-to-refresh.
 
 ```css
 html, body {
@@ -164,7 +167,7 @@ By default, the browser keeps the page inside the safe area and leaves the notch
 }
 ```
 
-`viewport-fit=cover` puts the page under the notch, and `env(safe-area-inset-*)` gives the insets to pad back. Without the meta tag, all `env()` values are `0px`. Fixed headers, bottom tab bars, toasts, and sheets need this. Normal page content usually gets it through the padding of the header. Give `env()` a fallback (`env(safe-area-inset-bottom, 0px)`) when you use the value in a `calc`.
+`viewport-fit=cover` puts the page under the notch, and `env(safe-area-inset-*)` gives the insets to pad back. Without the meta tag, all `env()` values are `0px`. The inset adds to the height of the element, so do not count it twice. Put the height of the bar on the row inside it, or use `box-sizing: border-box` with `height: calc(56px + env(safe-area-inset-bottom, 0px))`. Reserve the same total at the end of the page. Fixed headers, bottom tab bars, toasts, and sheets need this. Normal page content usually gets it through the padding of the header. Give `env()` a fallback (`env(safe-area-inset-bottom, 0px)`) when you use the value in a `calc`.
 
 ## 8. Long-press selects button text
 

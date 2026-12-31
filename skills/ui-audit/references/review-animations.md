@@ -21,16 +21,17 @@ A violation of one of these is a finding:
 
 ## Flag these on sight
 
-- `transition: all`
+- `transition: all`, or a transition with no property name, which means `all`
 - `scale(0)`, or a pure fade entrance with no start transform (outside the reduced-motion variant)
 - `ease-in` on any UI interaction, or a weak built-in curve on a deliberate animation (a Sonner-style toast with `ease` is an exception)
 - An animation on a keyboard shortcut, a command palette toggle, or an action of 100 or more times a day
 - A UI duration over 300ms with no stated reason
 - `transform-origin: center` on a popover, dropdown, or tooltip anchored to a trigger
-- Keyframes on toasts, toggles, or anything that the user adds or triggers quickly (exit keyframes on Radix and reka-ui primitives are acceptable)
+- Keyframes on an element that the user toggles, drags, dismisses, or moves again before it settles. Name what interrupts it. A new toast is a new element and does not restart the others (exit keyframes on Radix and reka-ui primitives are acceptable)
 - Animated layout properties, except a measured accordion height
 - Motion `x`, `y`, or `scale` before `motion` 14.2, or layout animations, on motion that runs while the page is busy
 - A CSS variable on a parent that drives a child transform
+- A closed element that stays mounted at `opacity: 0` without `visibility: hidden`, so it still takes clicks and focus
 - Movement without `prefers-reduced-motion` handling
 - Hover motion without the hover media query
 - Symmetric enter and exit timing on a press-and-release or a hold interaction
@@ -43,7 +44,7 @@ Search the target for these patterns:
 - Purpose and frequency: animations on keyboard actions, command palettes with open and close transitions, and decoration on list items or hover states that the user hits constantly.
 - Easing and duration: `ease-in` anywhere, plain `ease` or `linear` on entrances, durations over 300ms on UI other than modals, drawers, sheets, and toasts, and a tooltip delay plus animation on each tooltip of a toolbar.
 - Physics and origin: `scale(0)`, pure fade entrances, `transform-origin: center` or no origin on elements anchored to a trigger, and pressable elements with no press feedback.
-- Interruptibility: `@keyframes` on toasts, toggles, or UI that the user triggers quickly, gesture handlers with fixed-duration keyframes, drags without dismissal by velocity, and hard stops at drag boundaries.
+- Interruptibility: `@keyframes` on an element that changes its target before it settles (a toggle, or a toast that is dismissed or moves up for a new one), gesture handlers with fixed-duration keyframes, drags without dismissal by velocity, and hard stops at drag boundaries.
 - Performance: `transition: all`, animated layout properties, Motion shorthands on busy pages before version 14.2, layout animations on busy pages, `setProperty('--x', …)` that drives child transforms, and `requestAnimationFrame` loops that CSS can replace.
 - Accessibility: movement without `prefers-reduced-motion` handling, ungated `:hover` motion, and reduced-motion code that removes all feedback.
 - Cohesion and tokens: easings and durations that are almost the same in several places (propose shared tokens), one bouncy component in a crisp app, group entrances without a stagger, and crossfades that show both states.
@@ -61,6 +62,16 @@ When you propose fixes, prefer the earlier steps:
 7. Asymmetric timing: slow the deliberate phase, make the response fast.
 8. Polish: blur to join crossfades, a stagger for groups, `@starting-style` for entries, a spring for elements that must feel alive.
 9. Accessibility and cohesion: add reduced motion and hover gating, and match the personality of the component.
+
+## Make sure that the fix works
+
+The user can apply the "Fix" column as written, so check these points before you report:
+
+- The fix defines each CSS variable that it uses, or it uses the literal curve.
+- A change from `scale(0)` to `scale(0.95)` leaves no invisible element that takes clicks. Put `visibility` in the fix.
+- After an animation is deleted, no element stays at `opacity: 0`.
+
+If a problem depends on how the element mounts or what triggers it, state what you assume.
 
 ## Report
 
