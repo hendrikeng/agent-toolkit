@@ -110,7 +110,17 @@ merge() {
     | .sandbox.excludedCommands = ((.sandbox.excludedCommands // []) | map(select((contains("capture.mjs") or IN($old[])) | not)))
     # Rules match the command text. Each prefix covers plain git, git with options such as -C, and git by path.
     | .permissions.deny |= append(["git push", "git -* push", "*/git push", "*/git -* push"]
-        | map("Bash(" + . + (" -f*", " * -f *", " *--force*", " +*", " * +*") + ")"))
+        | map("Bash(" + . + (" -f*", " * -f *", " *--force*", " *--mirror*", " +*", " * +*") + ")"))
+    # Deletes that cannot be undone: ignored files such as .env, and hosted apps, volumes, databases, and projects. A human runs them.
+    # These rules also hold in bypassPermissions mode, where nothing else reviews the command.
+    | .permissions.deny |= append([
+        # Listed flag groups, because "-*x*" would also match --exclude and paths such as Button.tsx.
+        (("git clean", "git -* clean") + (" -", " * -") + ("x", "fx", "dx", "fdx", "dfx", "ffdx", "X", "fX", "dX", "fdX", "dfX", "ffdX") + "*"),
+        (("fly", "flyctl") + (" destroy *", " * destroy *", ((" apps", " app", " volumes", " volume", " vol", " machine", " machines", " m") + (" delete *", " remove *", " rm *")))),
+        ("railway" + ("", " project", " environment", " env", " service", " volume", " bucket") + (" delete *", " remove *", " rm *")),
+        (("vercel", "vc") + ("", " project", " projects") + (" remove *", " rm *")),
+        (("neon", "neonctl") + (" projects", " project", " databases", " database", " db") + " delete *")
+        | "Bash(" + . + ")"])
     # Production servers ask before each ssh, scp, or rsync. Ask rules are only added, never removed.
     # An ask rule wins over each allow rule, so a generic ssh ask rule would also prompt for staging.
     | .permissions.ask |= append(($staging | split(" ")) as $stage | $servers | split(" ") | map(select(. != "" and (. as $s | $stage | index([$s]) | not)))

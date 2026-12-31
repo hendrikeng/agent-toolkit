@@ -193,7 +193,9 @@ test('the sandbox script keeps explicit stricter values and user entries, and re
   // Helpers and shell startup files run outside the sandbox later, so sandboxed commands must not change them.
   assert.deepEqual(settings.sandbox.filesystem.denyWrite, ['**/.env', ...['.local/bin', '.local/share/agent-toolkit', '.zshrc', '.zprofile', '.bashrc', '.bash_profile', '.profile'].map(name => `${f.home}/${name}`)])
   // The user rule stays. A + refspec and --force-with-lease are also denied, also with git options and git by path.
-  for (const rule of ['Bash(git push -f*)', 'Bash(git push * +*)', 'Bash(git push +*)', 'Bash(git push *--force*)', 'Bash(git -* push *--force*)', 'Bash(*/git push * +*)']) {
+  for (const rule of ['Bash(git push -f*)', 'Bash(git push * +*)', 'Bash(git push +*)', 'Bash(git push *--force*)', 'Bash(git -* push *--force*)', 'Bash(*/git push * +*)', 'Bash(git push *--mirror*)',
+    // Deletes that cannot be undone.
+    'Bash(git clean -fdx*)', 'Bash(git -* clean * -X*)', 'Bash(fly * destroy *)', 'Bash(flyctl volumes rm *)', 'Bash(railway delete *)', 'Bash(railway volume delete *)', 'Bash(vercel projects rm *)', 'Bash(neonctl projects delete *)']) {
     assert.ok(settings.permissions.deny.includes(rule), rule)
   }
   assert.equal(settings.hooks, undefined, 'the script adds no hooks')

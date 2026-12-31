@@ -115,8 +115,10 @@ The script keeps other entries that you added.
   },
   "permissions": {
     "deny": [
-      "Bash(git push -f*)", "Bash(git push * -f *)", "Bash(git push *--force*)", "Bash(git push +*)", "Bash(git push * +*)"
-      // The same five rules for the prefixes "git -* push", "*/git push", and "*/git -* push".
+      "Bash(git push -f*)", "Bash(git push * -f *)", "Bash(git push *--force*)", "Bash(git push *--mirror*)", "Bash(git push +*)", "Bash(git push * +*)",
+      // The same six rules for the prefixes "git -* push", "*/git push", and "*/git -* push".
+      "Bash(git clean -fdx*)", "Bash(fly * destroy *)", "Bash(railway volume delete *)", "Bash(vercel remove *)", "Bash(neonctl projects delete *)"
+      // The other spellings of these deletes. The script has the full list.
     ],
     "ask": [
       "Bash(ssh *ops@prod.example.com*)", "Bash(scp *ops@prod.example.com*)", "Bash(rsync *ops@prod.example.com*)"
@@ -152,7 +154,8 @@ Existing SSH remote URLs stay unchanged. The keychain credential helper supplies
 | `denyRead` for `~/.ssh` (absolute path) | Sandboxed commands cannot read SSH keys. Git uses HTTPS through the Git rule, so it does not need them. `ssh` runs outside the sandbox through the escape, so it still reads its keys. |
 | No `excludedCommands` | An excluded command runs outside the sandbox with an environment that the caller controls, for example `NODE_OPTIONS`, `BASH_ENV`, `PATH`, `HOME`, and `TMPDIR`. A helper path alone does not make the call safe. Helpers such as `pg-test`, `agent-stop`, `agent-awake`, and `/bin/ps` now use the escape, where the classifier sees the full call. |
 | No Docker socket | The Docker daemon has full host access, so the socket lets sandboxed code leave the sandbox. Docker, also from repository database scripts, goes through the escape. |
-| `permissions.deny` for force pushes | Each rule matches the command text. The rules cover `-f`, `--force`, `--force-with-lease`, and a `+` refspec, with plain `git`, `git` with options such as `-C`, and `git` by path. |
+| `permissions.deny` for force pushes | Each rule matches the command text. The rules cover `-f`, `--force`, `--force-with-lease`, `--mirror`, and a `+` refspec, with plain `git`, `git` with options such as `-C`, and `git` by path. |
+| `permissions.deny` for permanent deletes | `git clean -x` deletes ignored files such as `.env`. The other rules cover deletes of apps, volumes, databases, and projects at Fly, Railway, Vercel, and Neon. A human runs these commands in a terminal. The rules also apply with the sandbox off and in `bypassPermissions` mode. They do not cover deletes of secrets, domains, or Neon branches, or a command by path or through `npx`. |
 | No `ssh`, `scp`, or `rsync` exclusions | Plain `ssh` cannot pass the sandbox proxy. Do not exclude these commands for a server. Options such as `ssh -o ProxyCommand`, `scp -S`, and `rsync -e` run any local program, so each entry is a full escape without review. These commands go through the escape. |
 | `permissions.ask` for production servers | An ask rule wins over each allow rule. Thus a generic `Bash(ssh *)` ask rule with allow rules for staging prompts for staging too. The script reads the server list from `SANDBOX_SSH_SERVERS` and the staging servers from `SANDBOX_SSH_STAGING`. Both are empty by default. See [Local configuration](../README.md#local-configuration). Each other server is production and gets ask rules for `ssh`, `scp`, and `rsync`. The script only adds ask rules. It never removes an ask rule, so remove a rule for an old server by hand. A `*` in a rule matches any text, so options before the host also match. Staging uses the classifier-reviewed escape. |
 | No `paseo *` | The Paseo CLI can start agents and terminals in any permission mode, so an exclusion is a full escape. Agents use the Paseo MCP tools. A human can use the CLI in a terminal. |
@@ -296,7 +299,7 @@ Do the [first-session checklist](#first-session-checklist) after you apply them.
 - **The escape runs a command with full access.** The classifier and the ask rules review it, but they are not an OS boundary. The sandbox here protects against accidental damage, not against an agent that tries to escape.
 - **A Codex native review can fail in a sandboxed Claude session.** Codex runs its tool commands in its own Seatbelt sandbox, and a nested sandbox fails with `sandbox_apply: Operation not permitted`. A nested Claude reviewer (`claude -p`) can fail in the same way. The reviewer then goes through the escape. This is not tested. Do not exclude `codex *` or `claude -p *`, because that lets an agent run any prompt outside the sandbox without review.
 - **Excluded commands run with full access** and with an environment that the caller controls. The settings exclude no command. Do not add patterns for helpers, interpreters, package scripts, or files in the working directory.
-- **The force-push rules match the command text.** A force push inside a script or an alias does not match.
+- **The force-push and delete rules match the command text.** A command inside a script or an alias does not match.
 - **The Write and Edit tools** are outside the sandbox. They cannot delete directories.
 - **The working directory, including the repository root and `.git`, stays writable.**
 - **All projects in the project roots are writable from every session.** The sandbox does not keep one project's agent out of another project there. It still protects the home directory, system paths, configuration, and other folders.

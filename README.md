@@ -267,7 +267,7 @@ Keep a backup of the machine, such as Time Machine, because neither mode is an O
 The installer keeps existing provider and host permissions and rules. It adds the `.env` deny rules below, but no workspace scope, other credential denies, or Git guards. Approval prompts are not an OS sandbox.
 To use the optional sandbox, the [Claude sandbox guide](docs/claude-sandbox.md) gives settings that keep Git, `gh`, package managers, and tests working.
 `scripts/apply-claude-sandbox.sh` applies them from a trusted human terminal. Use `--off` to turn the sandbox off, and `--restore <backup>` to restore a backup.
-The script also adds rules that apply with the sandbox off: deny rules for force pushes, and ask rules for `ssh`, `scp`, and `rsync` to production servers.
+The script also adds rules that apply with the sandbox off: deny rules for force pushes and permanent deletes, and ask rules for `ssh`, `scp`, and `rsync` to production servers.
 With the sandbox on, a blocked command can be retried once outside it, with classifier review in auto mode, and `denyWrite` protects the helpers and shell startup files.
 
 ### Secret .env files
