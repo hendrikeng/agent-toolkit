@@ -49,6 +49,12 @@ test('fast failures and skipped tests do not lower the time of passed full runs'
   assert.deepEqual(result.minutes, [{ label: 'linux-2', jobs: 3, all: 32, inFailedRuns: 1, inCancelledRuns: 0 }])
 })
 
+test('runs with another number of shards are not compared with each other', () => {
+  const shards = (id, count, minutes) => Array.from({ length: count }, (_, i) => job(id, 'success', minutes, { name: `Tests ${i + 1}/${count}` }))
+  const result = analyze([run(1, 'success'), run(2, 'success')], [...shards(1, 4, 30), ...shards(2, 6, 20)])
+  assert.deepEqual(result.shapes.map(shape => [shape.jobs, shape.passed.n, shape.passed.p50]), [[4, 1, 1810], [6, 1, 1210]])
+})
+
 test('a failed first attempt stays visible after a green rerun', () => {
   const result = analyze(
     [run(1, 'success', { run_attempt: 2 })],

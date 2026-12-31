@@ -152,8 +152,9 @@ function analyze(allRuns, allJobs) {
   result.passedAfterRerun = runs.filter(run => run.conclusion === 'success' &&
     range(1, run.run_attempt - 1).some(attempt => outcomes.get(`${run.id}/${attempt}`) === 'failure')).length
   result.attempts = tally(attempts, a => a.outcome)
-  result.shapes = [...group(attempts, a => a.shape)].map(([shape, list]) => ({
-    shape, jobs: Math.max(...list.map(a => a.jobs)),
+  // The number of jobs is part of the key, because the names hide a change from 4 to 6 shards.
+  result.shapes = [...group(attempts, a => `${a.jobs} ${a.shape}`).values()].map(list => ({
+    shape: list[0].shape, jobs: list[0].jobs,
     passed: wall(list.filter(a => a.outcome === 'success' && a.first)),
     failed: wall(list.filter(a => a.outcome === 'failure')),
     cancelled: list.filter(a => a.outcome === 'cancelled').length,

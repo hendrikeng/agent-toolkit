@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 Usage: `/ci-audit [repository or workflow]`
 
-This skill finds why CI fails, waits, and costs money, and reports each finding with a fix. It reads the run history, the logs, and the workflow files. If the user names no workflow, audit the one that gates pull requests, and list the others with their run counts.
+This skill finds why CI fails, waits, and costs money, and reports each finding with a fix. It reads the run history, the logs, and the workflow files. If the user names no workflow, audit the one that gates pull requests. List the others with their run and failure counts, and name the worst one as the next target.
 
 It does not judge single tests (`/test-audit`) or find the cause of one hard bug (`/diagnosing-bugs`). Never start another explicit-request skill from here.
 
@@ -23,7 +23,7 @@ It does not judge single tests (`/test-audit`) or find the cause of one hard bug
 1. Send only read requests to GitHub. Never start, rerun, or cancel a CI run, and never push, label, or change a pull request, without a yes from the user for that action.
 2. Change no project files before the user chooses fixes.
 3. The full suite passes before a change is merged. Test selection only makes the feedback on a pull request smaller.
-4. Never weaken a required check. Do not add retries, skipped tests, or longer timeouts. If a check needs a retry, it has a bug.
+4. Never weaken a required check. Do not add test retries, skipped tests, or longer timeouts. If a test needs a retry, it has a bug. A limited retry of a safe network read, for example a download, is allowed.
 5. Replace a tool only after a side-by-side run on the same commit finds the same errors.
 6. Set the time target for each repository from its measured baseline. No general target applies.
 7. Do not propose test selection by an AI model, or a limit on test lines.
@@ -85,6 +85,7 @@ Always give waiting time and cost together. A change that saves one can raise th
 After the table, write these sections:
 
 - `Target:` a proposed time to the result for this repository, with the baseline and the findings that reach it.
+- `Trend:` this period against the last recorded audit: time to the result at p50, runner minutes, failure rate, number of test files, and number of database servers that one full run starts. If no record exists, say that this is the first one. Offer to store the numbers with their date in the CI document of the project.
 - `Decisions for you:` numbered D1, D2, and so on. These are a new runner provider or machine size, a new tool or runtime, a change to a required check, an account or billing change, and test selection.
 - `Next audit:` `/test-audit` with the names of the weak tests, `/diagnosing-bugs` for a flaky test without a known cause, or `none`.
 - `Already fixed:` problems in the measured period that a later commit solved.

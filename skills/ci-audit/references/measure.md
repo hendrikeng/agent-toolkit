@@ -21,9 +21,10 @@ The second command sends one request for each run that was not skipped. GitHub a
 
 ## Read the report
 
-- Compare only runs with the same shape. A shape is the set of jobs that ran. A run that checks only documents makes the median too low.
+- Compare only runs with the same shape. A shape is the set of jobs that ran and their number, so 4 shards and 6 shards are two shapes. A run that checks only documents makes the median too low.
 - Report passed and failed runs separately. A fast failure also makes the median too low.
 - A rerun hides the first failure, because GitHub shows only the last result. The script reads each attempt, and it counts a job that GitHub copied into the new attempt only once.
+- A test that passes on a retry inside the job leaves the job green, so the script cannot see it. If Playwright or another runner has retries, read the flaky count in its report.
 - `Wait` is the time from the creation of a job to its start on a machine. The time that a job waits for another job is not in it.
 - The step names decide the part (setup, cache, build, test). If `other` is large, read the names of the largest steps.
 - For a finding about parallel jobs, follow the longest chain of jobs. The sum of all jobs is the cost, not the waiting time.

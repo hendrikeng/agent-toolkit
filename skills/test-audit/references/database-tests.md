@@ -41,6 +41,7 @@ A rollback is the fastest reset, but it is a weaker check. Deferred constraints,
 **Template database**
 
 - The harness creates the databases with its own login. The role that the tests use keeps its restricted rights.
+- No `pg-test` profile can create more databases. With `pg-test`, use one server for each worker. If the repository already uses a container that can create them, keep it.
 - Close all connections to the template before the copy.
 - `CREATE DATABASE ... TEMPLATE` does not copy settings from `ALTER DATABASE ... SET` or grants on the database. Apply them again.
 - Build under a temporary name, and rename at the end. A failed build then leaves no half template.
@@ -48,8 +49,9 @@ A rollback is the fastest reset, but it is a weaker check. Deferred constraints,
 
 **Copy of a prepared data folder**
 
-This is one step of the fixture tool, not of each project, because the tool owns the port, the password, and the cleanup. On a Mac with the Toolkit, use `pg-test start --build-template`, `pg-test save-template <id> <key>`, and `pg-test start --template <key>`. They follow the rules below. The project supplies the key and runs its migrations. In CI on Linux, the project's own helper must follow the same rules.
+This is one step of the fixture tool, not of each project, because the tool owns the port, the password, and the cleanup. On a Mac with the Toolkit, use `pg-test start --build-template`, `pg-test save-template <id> <key>`, and `pg-test start --template <key>`. These commands follow the rules below. The project supplies the key and runs its migrations. In CI on Linux, the project's own helper must follow the same rules.
 
+- Use the profile that the tests need, and use the same one for the build and for each copy. If the tests or the migrations change roles, use `start-migration` or `start-admin` instead of `start`, because `start` cannot create roles.
 - Run the migrations once, and stop the server in `fast` mode. A stop in `immediate` mode makes each copy start with a recovery.
 - Do not run `VACUUM` or `ANALYZE` before the stop, unless the present setup does. They change the row estimates of the tables, so queries can get other plans than on a server that ran the migrations.
 - Copy the folder without `postmaster.pid` and `postmaster.opts`. Give each copy its own port, socket folder, and password. The role that `pg-test` creates has no password in the prepared folder. Roles that the migrations create keep theirs, so use only test passwords.
@@ -60,7 +62,7 @@ This is one step of the fixture tool, not of each project, because the tool owns
 
 **Any copy**
 
-- Name it by a hash of everything that changes the schema or the first rows: all migrations, the files that they import, the lock file, and the helper itself. Add the exact PostgreSQL version and the platform for a data folder.
+- Name it by a hash of everything that changes the schema or the first rows: all migrations, the files that they import, the lock file, and the helper itself. Add the exact PostgreSQL version and the platform for a data folder. If the first rows contain the present time, add the UTC day too, because each use keeps a prepared folder alive.
 - In CI, build it once for each job, and do not cache it between runs. An old copy hides an error in a migration.
 - If you build it from a dump or a squashed schema, one job compares it with the real migrations: tables, roles, grants, default rights, first rows, and extension versions.
 - One job always runs the real migrations.
@@ -84,13 +86,3 @@ This is one step of the fixture tool, not of each project, because the tool owns
 - Break one migration and one query on purpose. Both forms must fail.
 - Run the files in random order, and run them with the highest number of workers.
 - Report the time of each part before and after, and say on which machine you measured it.
-
-## Measured examples
-
-These numbers come from December 2026. They show the size of an effect and are not targets.
-
-| Project type | Measured | Result |
-| --- | --- | --- |
-| 752 tables, tests change roles, about 330 servers in one run | Start 1.1 s and migrations 4.9 s on a Mac. On Linux with 2 CPUs, the migrations took 4.6 s, a copy of the 186 MB folder 0.06 s, and its start 0.1 s. | Copy of a prepared folder. The copy can take longer on a disk without cheap file clones. |
-| 63 migrations, 55 files, one file at a time | Migrations 0.2 s, tests about 600 s | No template. Run files in parallel, and share seed data. |
-| Template database, 3 shards | 1,580 s without shards, 642 s with 3 | Already good. One long seed test now sets the time. |
